@@ -10,6 +10,7 @@ import { Card, Pill } from "@/components/datags/primitives";
 import { FilingAlert, Reveal } from "@/components/datags/overview-sections";
 import { ChangeIndicator, HealthBadge } from "@/components/datags/kpi/change";
 import { SoonPill } from "@/components/datags/nav";
+import { AskDatags } from "@/components/datags/ask-datags";
 
 function LiveKpiCard({ kpi }: { kpi: KpiListItemDTO }) {
   const h = kpi.headline!;
@@ -76,7 +77,7 @@ export default function OverviewPage() {
     <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-6 px-4 pb-24 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
       <Reveal i={0}>
         {/* Greeting hero: orb + headline over light beams */}
-        <header className="relative isolate -mx-4 overflow-hidden px-4 pb-6 pt-8 text-center sm:-mx-6 sm:px-6 sm:pt-12 lg:-mx-10 lg:px-10">
+        <header className="relative isolate -mx-4 overflow-hidden px-4 pb-2 pt-8 text-center sm:-mx-6 sm:px-6 sm:pt-12 lg:-mx-10 lg:px-10">
           <div aria-hidden className="beams pointer-events-none absolute inset-0 -z-10 opacity-80" />
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(40%_60%_at_50%_30%,color-mix(in_oklab,var(--color-aura-violet)_45%,transparent),transparent_75%)]" />
           <div aria-hidden className="orb mx-auto size-20 sm:size-24" />
@@ -90,16 +91,17 @@ export default function OverviewPage() {
           </p>
         </header>
       </Reveal>
-      <Reveal i={1}><FilingAlert /></Reveal>
-      <Reveal i={2}>
-        <section aria-labelledby="live-title">
+      <Reveal i={1}><AskDatags /></Reveal>
+      <Reveal i={2}><FilingAlert /></Reveal>
+      <Reveal i={3}>
+        <section aria-labelledby="live-title" className="pt-4">
           <h2 id="live-title" className="mb-3 text-[13px] font-medium text-ink-3">Live · {live.length}</h2>
           <div className={cn("grid gap-4 sm:gap-5", live.length > 1 ? "md:grid-cols-2" : "lg:grid-cols-[minmax(0,640px)]")}>
             {live.map((k) => <LiveKpiCard key={k.id} kpi={k} />)}
           </div>
         </section>
       </Reveal>
-      <Reveal i={3}>
+      <Reveal i={4}>
         <section aria-labelledby="soon-title">
           <h2 id="soon-title" className="mb-3 text-[13px] font-medium text-ink-3">Coming soon · {soon.length}</h2>
           <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
