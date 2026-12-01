@@ -1,0 +1,78 @@
+import { useEffect, useMemo } from "react";
+import { useParams } from "react-router-dom";
+import { findKpi, kpiLabel, metricAnchor } from "@/config/kpis";
+import { getKpiDetail } from "@/data/mock/kpi-api";
+import { useHashScroll } from "@/lib/use-hash-scroll";
+import { useScrollSpy } from "@/lib/use-scroll-spy";
+import { FilingAlert, HealthCard, NextMoves, Reveal } from "@/components/datags/overview-sections";
+import { KpiHeader } from "@/components/datags/kpi/kpi-header";
+import { MetricGroupSection } from "@/components/datags/kpi/metric-section";
+import { OnThisPage, OnThisPageSelect, SUMMARY_ID } from "@/components/datags/kpi/on-this-page";
+import NotBuilt from "./NotBuilt";
+
+/**
+ * KPI page — /kpi/:kpiId.
+ * Desktop (xl): app sidebar | sticky "On this page" metric navigation | main content.
+ * Narrower: the metric navigation becomes a sticky dropdown above the content.
+ */
+export default function KpiPage() {
+  const { kpiId } = useParams();
+  const kpi = findKpi(kpiId);
+  const detail = kpi?.enabled ? getKpiDetail(kpi.id)?.data : undefined;
+  const groups = useMemo(() => detail?.metricGroups ?? [], [detail]);
+  const spyIds = useMemo(() => [SUMMARY_ID, ...groups.flatMap((g) => g.metrics.map(metricAnchor))], [groups]);
+  const { activeId, scrollTo } = useScrollSpy(spyIds);
+  useHashScroll();
+
+  useEffect(() => {
+    if (kpi && detail) document.title = `${kpiLabel(kpi)} · ${kpi.name} · Datags`;
+  }, [kpi, detail]);
+
+  if (!kpi || !detail) return <NotBuilt />;
+
+  return (
+    <div className="mx-auto w-full max-w-[1400px] px-4 pb-24 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
+      <Reveal i={0}>
+        <KpiHeader kpi={kpi} detail={detail} />
+      </Reveal>
+
+      {/* Narrow screens: "On this page" as a sticky dropdown */}
+      <div className="sticky top-[76px] z-20 mt-4 xl:hidden">
+        <OnThisPageSelect groups={groups} activeId={activeId} onSelect={scrollTo} />
+      </div>
+
+      <div className="mt-6 grid gap-10 xl:grid-cols-[216px_minmax(0,1fr)]">
+        {/* Desktop: sticky metric navigation, to the left of the main content */}
+        <aside className="hidden xl:block">
+          <div className="sticky top-[96px] max-h-[calc(100dvh-120px)] overflow-y-auto pb-6 [scrollbar-width:thin]">
+            <OnThisPage groups={groups} activeId={activeId} onSelect={scrollTo} />
+          </div>
+        </aside>
+
+        <main className="flex min-w-0 flex-col gap-12">
+          <section
+            id={SUMMARY_ID}
+            aria-labelledby="summary-title"
+            tabIndex={-1}
+            className="flex scroll-mt-[156px] flex-col gap-4 outline-none xl:scroll-mt-[104px]"
+          >
+            <h2 id="summary-title" className="pt-2 text-[22px] font-medium tracking-[-0.02em] text-ink">Summary</h2>
+            <Reveal i={1}><FilingAlert /></Reveal>
+            <Reveal i={2}><HealthCard /></Reveal>
+            <Reveal i={3}><NextMoves /></Reveal>
+          </section>
+
+          <div id="kpi-metrics" tabIndex={-1} className="flex scroll-mt-[156px] flex-col gap-12 outline-none xl:scroll-mt-[104px]">
+            {groups.map((g, i) => (
+              <MetricGroupSection key={g.id} kpi={kpi} group={g} index={i} />
+            ))}
+          </div>
+          {/* Room to scroll the last metric up to the reading line, so the scroll-spy and
+              "On this page" links can land on every section, not just the ones above the fold. */}
+          <div aria-hidden className="h-[45dvh]" />
+        </main>
+
+      </div>
+    </div>
+  );
+}
