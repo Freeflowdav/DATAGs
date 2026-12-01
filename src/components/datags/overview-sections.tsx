@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowUpRight, Check, Menu } from "lucide-react";
+import { ArrowClockwiseIcon, ArrowDownIcon, ArrowUpRightIcon, CheckIcon, CopySimpleIcon, InfoIcon, ListIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Gauge } from "@/components/charts/gauge";
@@ -21,9 +21,6 @@ import { KPIS, kpiLabel, metricPath, type Kpi } from "@/config/kpis";
 
 const RFH = KPIS[0] as Kpi;
 
-import arrowClockwise from "@/assets/figma/arrow-clockwise.svg";
-import copySimple from "@/assets/figma/copy-simple.svg";
-import info from "@/assets/figma/info.svg";
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -64,7 +61,7 @@ function CinChip() {
     >
       <span className="text-ink-3">CIN</span>
       <span className="tabular font-medium text-ink">{company.cin}</span>
-      {copied ? <Check className="size-3.5 text-pos" aria-hidden /> : <img alt="" src={copySimple} width={14} height={14} />}
+      {copied ? <CheckIcon className="size-3.5 text-pos" aria-hidden /> : <CopySimpleIcon className="size-3.5" aria-hidden />}
       <span className="sr-only" aria-live="polite">{copied ? "Copied" : ""}</span>
     </button>
   );
@@ -82,7 +79,7 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
         <div className="flex min-w-0 items-center gap-3">
           {onOpenMenu ? (
             <IconButton label="Open navigation" onClick={onOpenMenu} className="lg:hidden" aria-haspopup="dialog">
-              <Menu className="size-[18px]" aria-hidden />
+              <ListIcon className="size-[18px]" aria-hidden />
             </IconButton>
           ) : null}
           <span className="lg:hidden">
@@ -96,7 +93,7 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
             {checking ? "Checking MCA for new filings…" : `Last checked ${company.lastChecked}`}
           </p>
           <IconButton label="Check for new filings" onClick={check}>
-            <img alt="" src={arrowClockwise} width={16} height={16} className={cn("block", checking && "animate-spin")} />
+            <ArrowClockwiseIcon className={cn("block size-4", checking && "animate-spin")} aria-hidden />
           </IconButton>
           <NotificationsMenu />
         </div>
@@ -233,7 +230,7 @@ export function SubmetricExtremes() {
       </dl>
       <Button className="mt-auto self-start" onClick={() => scrollToMeasures(reduce)}>
         View all metrics
-        <ArrowDown className="size-3.5" aria-hidden />
+        <ArrowDownIcon className="size-3.5" aria-hidden />
       </Button>
     </section>
   );
@@ -261,7 +258,7 @@ export function HealthCard() {
       <p className="mt-7 flex flex-wrap items-center gap-x-1.5 border-t border-line pt-5 text-sm text-ink-2">
         Ahead of <b className="font-medium text-ink">{Math.round(health.peerShare * 100)}%</b> of {health.peerCount} similar companies
         <button type="button" aria-label="About comparable companies" className="grid place-items-center opacity-70 hover:opacity-100">
-          <img alt="" src={info} width={14} height={14} />
+          <InfoIcon className="size-3.5" aria-hidden />
         </button>
       </p>
     </Card>
@@ -319,7 +316,7 @@ export function NextMoves() {
                 className="mt-auto inline-flex items-center gap-1 self-start text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
               >
                 Start
-                <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />
+                <ArrowUpRightIcon className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />
               </Link>
             </li>
           ))}
@@ -369,7 +366,7 @@ export function MeasureDetail({ m }: { m: ScoredMeasure }) {
         <ul className="mt-2 flex flex-col gap-2.5">
           {m.tips.map((tip) => (
             <li key={tip} className="flex gap-2.5 text-[13px] leading-[1.45] text-ink">
-              <Check className="mt-0.5 size-3.5 shrink-0 text-pos" strokeWidth={2.5} aria-hidden />
+              <CheckIcon className="mt-0.5 size-3.5 shrink-0 text-pos" weight="bold" aria-hidden />
               {tip}
             </li>
           ))}

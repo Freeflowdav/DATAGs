@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ChartSpline } from "lucide-react";
+import { ArrowUpRightIcon, ChartLineIcon } from "@phosphor-icons/react";
 import { metricAnchor, metricPath, type Kpi } from "@/config/kpis";
 import type { MetricDTO, MetricGroupDTO } from "@/data/mock/kpi-api";
 import { Card } from "../primitives";
@@ -19,7 +19,7 @@ function ChartPlaceholder({ metric, accent }: { metric: MetricDTO; accent: Group
     >
       <div aria-hidden className={cn("hatch absolute inset-0", accent.hatch)} />
       <div className="relative flex flex-col items-center gap-1 text-center">
-        <ChartSpline className={cn("size-5", accent.tone)} strokeWidth={1.6} aria-hidden />
+        <ChartLineIcon className={cn("size-5", accent.tone)} aria-hidden />
         <p className="text-xs font-medium text-ink-2">Chart placeholder</p>
         <p className="text-[11px] text-ink-3">
           {periods.length ? `${periods[0]} – ${periods[periods.length - 1]}` : "No data yet"}
@@ -61,7 +61,7 @@ export function MetricSection({ kpi, metric, accent }: { kpi: Kpi; metric: Metri
           className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
         >
           View details
-          <ArrowUpRight className="size-3.5" aria-hidden />
+          <ArrowUpRightIcon className="size-3.5" aria-hidden />
           <span className="sr-only"> for {metric.name}</span>
         </Link>
       </div>
@@ -106,7 +106,7 @@ export function MetricGroupSection({ kpi, group, index }: { kpi: Kpi; group: Met
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <div id={id} tabIndex={-1} className="flex scroll-mt-[156px] items-center gap-3.5 pt-2 outline-none xl:scroll-mt-[104px]">
         <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl border border-white shadow-[inset_0_1px_0_#fff,0_6px_16px_-8px_rgb(60_40_140/0.35)]", accent.tint, accent.tone)}>
-          <Icon className="size-5" strokeWidth={1.8} />
+          <Icon className="size-5" />
         </span>
         <div>
           <h2 id={`${id}-title`} className="text-[22px] font-medium tracking-[-0.02em] text-ink">{group.name}</h2>

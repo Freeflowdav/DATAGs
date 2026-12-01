@@ -4,10 +4,9 @@
 */
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FileWarning, Upload, X } from "lucide-react";
+import { BellIcon, FileXIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { alerts } from "@/data/overview";
-import bell from "@/assets/figma/bell.svg";
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -58,7 +57,7 @@ export function NotificationsMenu() {
           open && "border-ink/30",
         )}
       >
-        <img alt="" src={bell} width={16} height={16} className="block" />
+        <BellIcon className="block size-4" aria-hidden />
         {unread ? (
           <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-warn px-1 text-[10px] font-medium leading-none text-white ring-2 ring-white">
             {unread}
@@ -85,7 +84,7 @@ export function NotificationsMenu() {
                 {items.map((a) => (
                   <li key={a.id} className="group relative flex gap-3 rounded-xl px-3 py-2.5 hover:bg-sunk">
                     <span aria-hidden className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-tint-peach text-warn">
-                      <FileWarning className="size-3.5" />
+                      <FileXIcon className="size-3.5" />
                     </span>
                     <div className="min-w-0 flex-1 pr-5">
                       <p className="text-[13px] font-medium leading-snug text-ink">{a.title}</p>
@@ -94,7 +93,7 @@ export function NotificationsMenu() {
                         type="button"
                         className="mt-2 inline-flex h-7 items-center gap-1.5 rounded-full bg-ink px-3 text-xs font-medium text-white transition hover:bg-ink/85"
                       >
-                        <Upload aria-hidden className="size-3" />
+                        <UploadSimpleIcon aria-hidden className="size-3" />
                         {a.action}
                       </button>
                     </div>
@@ -104,7 +103,7 @@ export function NotificationsMenu() {
                       onClick={() => setItems((list) => list.filter((x) => x.id !== a.id))}
                       className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-ink-3 opacity-60 transition hover:bg-white hover:text-ink hover:opacity-100 focus-visible:opacity-100"
                     >
-                      <X aria-hidden className="size-3.5" />
+                      <XIcon aria-hidden className="size-3.5" />
                     </button>
                   </li>
                 ))}

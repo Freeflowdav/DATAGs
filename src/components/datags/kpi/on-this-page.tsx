@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { metricAnchor } from "@/config/kpis";
 import { groupAccent } from "@/config/group-accents";
@@ -91,7 +91,7 @@ export function OnThisPageSelect({ groups, activeId, onSelect, className }: Prop
             </optgroup>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
+        <CaretDownIcon className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
       </div>
     </div>
   );

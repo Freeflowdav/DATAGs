@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search } from "lucide-react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { COMING_SOON_KPIS, ENABLED_KPIS, kpiLabel, kpiPath, metricAnchor, metricPath } from "@/config/kpis";
 import { getKpiDetail } from "@/data/mock/kpi-api";
 import { useHashScroll } from "@/lib/use-hash-scroll";
@@ -42,7 +42,7 @@ export default function MetricsLibrary() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <label className="relative block w-full max-w-[420px]">
             <span className="sr-only">Search metrics</span>
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <MagnifyingGlassIcon className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
             <input
               type="search"
               value={query}

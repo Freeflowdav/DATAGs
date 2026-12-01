@@ -1,31 +1,16 @@
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import {
-  ChevronDown,
-  CircleHelp,
-  CloudUpload,
-  Layers,
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { AngleIcon, BuildingsIcon, CaretDownIcon, ClockClockwiseIcon, CloudArrowUpIcon, FileTextIcon, GaugeIcon, QuestionIcon, SidebarSimpleIcon, SignOutIcon, StackIcon, XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { company } from "@/data/overview";
 import { KPIS, kpiPath, type Kpi } from "@/config/kpis";
 
-import speedometer from "@/assets/figma/speedometer.png";
-import angle from "@/assets/figma/angle.svg";
-import clockClockwise from "@/assets/figma/clock-clockwise.svg";
-import buildings from "@/assets/figma/buildings.svg";
-import fileText from "@/assets/figma/file-text.svg";
 import datagsLogo from "@/assets/datags-logo.png";
 
 /* ---------- Structure ---------- */
 
-type IconSpec = { mask: string } | { lucide: LucideIcon };
+type IconSpec = PhosphorIcon;
 
 interface LinkEntry {
   kind: "link";
@@ -38,16 +23,16 @@ type NavEntry = LinkEntry | { kind: "kpis" };
 
 /** Sidebar order. "kpis" is the collapsible KPI group, built from the KPI registry. */
 const NAV: NavEntry[] = [
-  { kind: "link", key: "overview", label: "Overview", to: "/overview", icon: { mask: speedometer } },
+  { kind: "link", key: "overview", label: "Overview", to: "/overview", icon: GaugeIcon },
   { kind: "kpis" },
-  { kind: "link", key: "metrics", label: "Metrics", to: "/metrics", icon: { mask: angle } },
-  { kind: "link", key: "assessments", label: "Assessments", to: "/assessments", icon: { mask: clockClockwise } },
-  { kind: "link", key: "company", label: "Company", to: "/company", icon: { mask: buildings } },
-  { kind: "link", key: "report", label: "Report", to: "/report", icon: { mask: fileText } },
-  { kind: "link", key: "documents", label: "Documents", to: "/documents", icon: { lucide: CloudUpload } },
+  { kind: "link", key: "metrics", label: "Metrics", to: "/metrics", icon: AngleIcon },
+  { kind: "link", key: "assessments", label: "Assessments", to: "/assessments", icon: ClockClockwiseIcon },
+  { kind: "link", key: "company", label: "Company", to: "/company", icon: BuildingsIcon },
+  { kind: "link", key: "report", label: "Report", to: "/report", icon: FileTextIcon },
+  { kind: "link", key: "documents", label: "Documents", to: "/documents", icon: CloudArrowUpIcon },
 ];
 
-const KPIS_ICON: IconSpec = { lucide: Layers };
+const KPIS_ICON: IconSpec = StackIcon;
 
 const COLLAPSED = 72;
 const EXPANDED = 256;
@@ -69,32 +54,8 @@ const isActiveLink = (entry: LinkEntry, pathname: string) =>
 
 /* ---------- Icons and logo ---------- */
 
-/** Figma icons drawn through a CSS mask, so their colour follows `currentColor`. */
-function MaskIcon({ src, className }: { src: string; className?: string }) {
-  // Vite inlines small SVGs as data: URLs with spaces and quotes, so the url() must be quoted.
-  const url = `url(${JSON.stringify(src)})`;
-  return (
-    <span
-      aria-hidden
-      className={cn("block size-5 shrink-0 bg-current", className)}
-      style={{
-        maskImage: url,
-        WebkitMaskImage: url,
-        maskRepeat: "no-repeat",
-        WebkitMaskRepeat: "no-repeat",
-        maskPosition: "center",
-        WebkitMaskPosition: "center",
-        maskSize: "contain",
-        WebkitMaskSize: "contain",
-      }}
-    />
-  );
-}
-
-function NavIcon({ spec }: { spec: IconSpec }) {
-  if ("mask" in spec) return <MaskIcon src={spec.mask} />;
-  const Icon = spec.lucide;
-  return <Icon className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />;
+function NavIcon({ icon: Icon }: { icon: PhosphorIcon }) {
+  return <Icon className="size-5 shrink-0" aria-hidden />;
 }
 
 /* The supplied DATAGs logo (1234×338, transparent). The mark occupies x 0–336, the wordmark x 380 onward. */
@@ -197,7 +158,7 @@ function TopItem({
       {active ? <motion.span layoutId={`${layoutScope}-active`} transition={SPRING} aria-hidden className={cn("absolute inset-0 rounded-xl", ACTIVE_BG)} /> : null}
       {active ? <AccentBar light /> : null}
       <span className="relative flex min-w-0 flex-1 items-center gap-3">
-        <NavIcon spec={entry.icon} />
+        <NavIcon icon={entry.icon} />
         <Label show={expanded}>{entry.label}</Label>
       </span>
       {!expanded ? <Tooltip label={entry.label} show /> : null}
@@ -237,7 +198,7 @@ function KpiGroup({
       >
         {parentActive ? <AccentBar /> : null}
         <span className="relative flex min-w-0 flex-1 items-center gap-3">
-          <NavIcon spec={KPIS_ICON} />
+          <NavIcon icon={KPIS_ICON} />
           <Label show={expanded}>KPIs</Label>
         </span>
         <motion.span
@@ -246,7 +207,7 @@ function KpiGroup({
           transition={DISCLOSE}
           className="relative grid shrink-0 place-items-center text-ink-3"
         >
-          <ChevronDown className="size-4" aria-hidden />
+          <CaretDownIcon className="size-4" aria-hidden />
         </motion.span>
         {!expanded ? <Tooltip label={"KPIs"} show /> : null}
       </button>
@@ -359,7 +320,7 @@ function NavContent({
       <div className="flex shrink-0 flex-col gap-1 border-t border-white/80 px-2 pt-2">
         <TopItem
           expanded={expanded}
-          entry={{ kind: "link", key: "help", label: "Help", to: "/help", icon: { lucide: CircleHelp } }}
+          entry={{ kind: "link", key: "help", label: "Help", to: "/help", icon: QuestionIcon }}
           active={pathname.startsWith("/help")}
           layoutScope={idPrefix}
           onNavigate={onNavigate}
@@ -371,7 +332,7 @@ function NavContent({
           className={cn(ROW, "text-ink-3 hover:text-ink", HOVER_BG)}
         >
           <span className="relative flex min-w-0 flex-1 items-center gap-3">
-            <LogOut className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
+            <SignOutIcon className="size-5 shrink-0" aria-hidden />
             <Label show={expanded}>Log out</Label>
           </span>
           {!expanded ? <Tooltip label={"Log out"} show /> : null}
@@ -388,7 +349,7 @@ function Brand({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () =>
       to="/overview"
       onClick={onNavigate}
       aria-label="DATAGs overview"
-      className="relative mx-2 flex h-16 shrink-0 items-center rounded-xl pl-[17px] outline-offset-2"
+      className="relative mx-2 mb-5 flex h-16 shrink-0 items-center rounded-xl pl-[17px] outline-offset-2"
     >
       <Logo height={32} full={expanded} />
       <span className="absolute left-[17px] top-[50px] max-w-[200px]">
@@ -496,9 +457,9 @@ export function Sidebar() {
               >
                 <span className="relative flex min-w-0 flex-1 items-center gap-3">
                   {pinned ? (
-                    <PanelLeftClose className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
+                    <SidebarSimpleIcon className="size-5 shrink-0" aria-hidden />
                   ) : (
-                    <PanelLeftOpen className="size-5 shrink-0" strokeWidth={1.6} aria-hidden />
+                    <SidebarSimpleIcon className="size-5 shrink-0" aria-hidden />
                   )}
                   <Label show={expanded}>{pinned ? "Collapse" : "Keep expanded"}</Label>
                 </span>
@@ -590,7 +551,7 @@ export function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () 
                   aria-label="Close navigation"
                   className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-sunk hover:text-ink"
                 >
-                  <X className="size-5" aria-hidden />
+                  <XIcon className="size-5" aria-hidden />
                 </button>
               </div>
               <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-2">

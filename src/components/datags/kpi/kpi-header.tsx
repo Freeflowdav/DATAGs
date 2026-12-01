@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, Check, ChevronDown } from "lucide-react";
+import { CalendarBlankIcon, CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { KPIS, kpiLabel, kpiPath, type Kpi } from "@/config/kpis";
 import type { KpiDetailDTO } from "@/data/mock/kpi-api";
@@ -45,7 +45,7 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
         className="inline-flex h-10 items-center gap-2 rounded-full border border-line-2 bg-white pl-4 pr-3 text-[13px] font-medium text-ink transition hover:border-ink/30"
       >
         Switch KPI
-        <ChevronDown className={cn("size-4 text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
+        <CaretDownIcon className={cn("size-4 text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open ? (
         <div id={listId} className="absolute left-0 top-[calc(100%+8px)] z-40 w-[288px] rounded-2xl border border-line bg-white p-1.5 shadow-float">
@@ -64,7 +64,7 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
                     )}
                   >
                     <span className="flex-1">{k.name}</span>
-                    {k.id === current.id ? <Check className="size-4" aria-hidden /> : null}
+                    {k.id === current.id ? <CheckIcon className="size-4" aria-hidden /> : null}
                   </Link>
                 </li>
               ) : (
@@ -92,7 +92,7 @@ export function DateRangeSelector({ period }: { period: KpiDetailDTO["period"] }
       title="Custom date ranges are coming soon"
       className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-line bg-white pl-4 pr-2 text-[13px] text-ink-2"
     >
-      <CalendarDays className="size-4 text-ink-3" aria-hidden />
+      <CalendarBlankIcon className="size-4 text-ink-3" aria-hidden />
       <span className="font-medium text-ink">{period.label}</span>
       <span className="text-ink-3">vs {period.comparedTo}</span>
       <SoonPill />

@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { findKpi, kpiLabel, kpiPath, metricPath } from "@/config/kpis";
 import { bandLabel, measures, peerLabel } from "@/data/overview";
 import { useHashScroll } from "@/lib/use-hash-scroll";
@@ -80,12 +80,12 @@ export default function MetricView() {
       <nav aria-label="Other metrics" className="flex items-center justify-between gap-4 text-[13px]">
         {prev ? (
           <Link to={metricPath(kpi, prev)} className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink">
-            <ArrowLeft className="size-3.5" aria-hidden /> {prev.name}
+            <ArrowLeftIcon className="size-3.5" aria-hidden /> {prev.name}
           </Link>
         ) : <span />}
         {next ? (
           <Link to={metricPath(kpi, next)} className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink">
-            {next.name} <ArrowRight className="size-3.5" aria-hidden />
+            {next.name} <ArrowRightIcon className="size-3.5" aria-hidden />
           </Link>
         ) : <span />}
       </nav>

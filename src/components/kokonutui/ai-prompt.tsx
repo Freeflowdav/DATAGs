@@ -10,20 +10,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import {
-  AlignLeft,
-  ArrowUp,
-  Bot,
-  Check,
-  ChevronDown,
-  Code2,
-  FileText,
-  Languages,
-  Lightbulb,
-  Plus,
-  Slash,
-  X,
-} from "lucide-react";
+import { ArrowUpIcon, CaretDownIcon, CheckIcon, CodeIcon, CommandIcon, FileTextIcon, LightbulbIcon, PlusIcon, RobotIcon, TextAlignLeftIcon, TranslateIcon, XIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
@@ -113,25 +100,25 @@ const DEFAULT_COMMANDS: PromptCommand[] = [
     id: "summarize",
     label: "Summarize",
     description: "Shorten text or files",
-    icon: <AlignLeft className="size-4" />,
+    icon: <TextAlignLeftIcon className="size-4" />,
   },
   {
     id: "translate",
     label: "Translate",
     description: "Into another language",
-    icon: <Languages className="size-4" />,
+    icon: <TranslateIcon className="size-4" />,
   },
   {
     id: "explain",
     label: "Explain",
     description: "Step by step, in plain words",
-    icon: <Lightbulb className="size-4" />,
+    icon: <LightbulbIcon className="size-4" />,
   },
   {
     id: "code",
     label: "Write code",
     description: "Functions, tests and fixes",
-    icon: <Code2 className="size-4" />,
+    icon: <CodeIcon className="size-4" />,
   },
 ];
 
@@ -224,7 +211,7 @@ const getModelIcon = (model: string) =>
   model.startsWith("Claude") ? (
     CLAUDE_ICON
   ) : (
-    <Bot aria-hidden="true" className="h-4 w-4 opacity-50" />
+    <RobotIcon aria-hidden="true" className="h-4 w-4 opacity-50" />
   );
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -300,7 +287,7 @@ function AttachmentChip({
             width={36}
           />
         ) : (
-          <FileText aria-hidden="true" className="size-4" />
+          <FileTextIcon aria-hidden="true" className="size-4" />
         )}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
@@ -317,7 +304,7 @@ function AttachmentChip({
         onClick={onRemove}
         type="button"
       >
-        <X aria-hidden="true" className="size-3.5" />
+        <XIcon aria-hidden="true" className="size-3.5" />
       </button>
     </motion.li>
   );
@@ -393,7 +380,7 @@ function CommandMenu({
             tabIndex={-1}
           >
             <span className="flex size-6 shrink-0 items-center justify-center text-black/50 dark:text-white/60 [&_svg]:size-4">
-              {command.icon ?? <Slash />}
+              {command.icon ?? <CommandIcon />}
             </span>
             <span className="shrink-0 text-black/80 text-sm dark:text-white/80">
               <MatchedLabel label={command.label} query={query ?? ""} />
@@ -455,7 +442,7 @@ function CommandPill({
         onClick={onRemove}
         type="button"
       >
-        <X aria-hidden="true" className="size-3.5" />
+        <XIcon aria-hidden="true" className="size-3.5" />
       </button>
     </motion.li>
   );
@@ -500,7 +487,7 @@ function SendButton({
           responding ? "opacity-0 blur-[2px]" : "opacity-100 blur-0"
         )}
       >
-        <ArrowUp className="size-4" strokeWidth={2.25} />
+        <ArrowUpIcon className="size-4" weight="bold" />
       </span>
       <span
         aria-hidden="true"
@@ -555,7 +542,7 @@ function PromoHeader({
         >
           {inUse ? (
             <>
-              <Check aria-hidden="true" className="size-3" />
+              <CheckIcon aria-hidden="true" className="size-3" />
               In use
             </>
           ) : (
@@ -629,7 +616,7 @@ function ModelMenu({
                           {selected}
                         </motion.span>
                       </AnimatePresence>
-                    </span><ChevronDown
+                    </span><CaretDownIcon
                       aria-hidden="true"
                       className="size-3 opacity-50 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]:rotate-180"
                     /></DropdownMenuTrigger>
@@ -665,7 +652,7 @@ function ModelMenu({
                 </span>
               )}
             </span>
-            <Check
+            <CheckIcon
               aria-hidden="true"
               className={cn(
                 "size-3.5 shrink-0 text-black dark:text-white",
@@ -727,7 +714,7 @@ function EffortMenu({
                     </span>
                   )}
                 </span>
-                <Check
+                <CheckIcon
                   aria-hidden="true"
                   className={cn(
                     "size-3.5 shrink-0 text-black dark:text-white",
@@ -1126,7 +1113,7 @@ export default function AI_Prompt({
                 }}
                 type="file"
               />
-              <Plus aria-hidden="true" className="size-4" />
+              <PlusIcon aria-hidden="true" className="size-4" />
             </label>
             <ModelMenu
               models={models}
