@@ -4,7 +4,7 @@ import { findKpi, kpiLabel, metricAnchor } from "@/config/kpis";
 import { getKpiDetail } from "@/data/mock/kpi-api";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { useScrollSpy } from "@/lib/use-scroll-spy";
-import { FilingAlert, HealthCard, NextMoves, Reveal } from "@/components/datags/overview-sections";
+import { HealthCard, NextMoves, Reveal } from "@/components/datags/overview-sections";
 import { KpiHeader } from "@/components/datags/kpi/kpi-header";
 import { MetricGroupSection } from "@/components/datags/kpi/metric-section";
 import { OnThisPage, OnThisPageSelect, SUMMARY_ID } from "@/components/datags/kpi/on-this-page";
@@ -57,7 +57,6 @@ export default function KpiPage() {
             className="flex scroll-mt-[156px] flex-col gap-4 outline-none xl:scroll-mt-[104px]"
           >
             <h2 id="summary-title" className="pt-2 text-[22px] font-medium tracking-[-0.02em] text-ink">Summary</h2>
-            <Reveal i={1}><FilingAlert /></Reveal>
             <Reveal i={2}><HealthCard /></Reveal>
             <Reveal i={3}><NextMoves /></Reveal>
           </section>

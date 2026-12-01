@@ -5,14 +5,14 @@
 */
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BarChart3, CircleAlert, FileSearch, Sparkles, Target, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, BarChart3, FileSearch, Sparkles, Target, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import AI_Prompt, { type PromptCommand, type PromptModel } from "@/components/kokonutui/ai-prompt";
 import AITextLoading from "@/components/kokonutui/ai-text-loading";
-import { getKpiDetail, type MetricDTO } from "@/data/mock/kpi-api";
+import { getKpiDetail, type Change, type MetricDTO } from "@/data/mock/kpi-api";
 import { askDatags, type AskAnswer } from "@/data/mock/ask";
-import { ChangeIndicator, HealthBadge } from "./kpi/change";
+import { ChangeIndicator } from "./kpi/change";
 
 const MODELS: PromptModel[] = [{ name: "Datags Analyst", description: "Answers from your filings and scores" }];
 
@@ -30,43 +30,56 @@ const SUGGESTIONS = [
   "What should I fix first?",
 ];
 
-/* ---------------- Overview cards ---------------- */
+/* ---------------- Overview cards ----------------
+   Kept to four things: metric name, value, change, and a question to ask about it. */
 
 function OverviewCard({
   tint,
   tone,
-  icon,
-  label,
-  children,
+  name,
+  value,
+  unit,
+  change,
+  askLabel,
   question,
   onAsk,
 }: {
   tint: string;
   tone: string;
-  icon: React.ReactNode;
-  label: string;
-  children: React.ReactNode;
+  name: string;
+  value: string;
+  unit?: string;
+  change: Change | null;
+  askLabel: string;
   question: string;
   onAsk: (q: string) => void;
 }) {
   return (
-    <li className={cn("flex flex-col gap-4 rounded-[24px] border border-white/90 p-5 shadow-[inset_0_1px_0_#fff,0_10px_30px_-22px_rgb(60_40_140/0.45)]", tint)}>
-      <div className="flex items-center gap-2.5">
-        <span aria-hidden className={cn("grid size-8 place-items-center rounded-xl bg-white/80 shadow-[inset_0_1px_0_#fff]", tone)}>
-          {icon}
-        </span>
-        <h3 className="text-[13px] font-medium text-ink-2">{label}</h3>
+    <li
+      className={cn(
+        "group/card flex flex-col overflow-hidden rounded-[24px] border border-white/90 shadow-[inset_0_1px_0_#fff,0_12px_32px_-24px_rgb(60_40_140/0.5)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_#fff,0_20px_40px_-24px_rgb(60_40_140/0.55)]",
+        tint,
+      )}
+    >
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-[13px] font-medium text-ink-2">{name}</h3>
+        <p className="mt-3 flex items-baseline gap-1.5">
+          <span className="tabular text-[32px] font-medium leading-none tracking-[-0.04em] text-ink">{value}</span>
+          {unit ? <span className="text-sm text-ink-3">{unit}</span> : null}
+        </p>
+        <p className="mt-2.5 text-[13px]"><ChangeIndicator change={change} /></p>
       </div>
-      <div className="flex-1">{children}</div>
       <button
         type="button"
         onClick={() => onAsk(question)}
-        className="group inline-flex min-h-10 items-center justify-between gap-2 rounded-2xl bg-white/80 px-3.5 py-2 text-left text-[13px] text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+        className="flex min-h-12 items-center gap-2 border-t border-white/80 bg-white/55 px-5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data"
       >
-        <span>
-          <span className="sr-only">Ask: </span>“{question}”
+        <Sparkles aria-hidden className={cn("size-3.5 shrink-0", tone)} />
+        <span className="flex-1">
+          {askLabel}
+          <span className="sr-only">: {question}</span>
         </span>
-        <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />
+        <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-3 transition-transform group-hover/card:translate-x-0.5" />
       </button>
     </li>
   );
@@ -78,62 +91,40 @@ function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
   const scored = d.metricGroups.flatMap((g) => g.metrics).filter((m): m is MetricDTO & { score: number } => m.score !== null);
   const best = [...scored].sort((a, b) => b.score - a.score)[0];
   const worst = [...scored].sort((a, b) => a.score - b.score)[0];
-  const unscored = d.metricGroups.flatMap((g) => g.metrics).length - scored.length;
 
   return (
     <ul className="grid gap-4 md:grid-cols-3">
       <OverviewCard
         tint="bg-tint-violet"
         tone="text-tone-violet"
-        icon={<Sparkles className="size-4" />}
-        label="Your score"
+        name={d.name}
+        value={h.value.display}
+        unit={h.value.unit}
+        change={h.change}
+        askLabel="Why did it go up?"
         question="Why did my score go up?"
         onAsk={onAsk}
-      >
-        <p className="flex items-baseline gap-1">
-          <span className="tabular text-[40px] leading-none tracking-[-0.04em] text-ink">{h.value.display}</span>
-          <span className="text-sm text-ink-3">{h.value.unit}</span>
-          <span className="ml-auto"><HealthBadge tone={h.health.tone} label={h.health.label} /></span>
-        </p>
-        <p className="mt-2 text-[13px]"><ChangeIndicator change={h.change} /></p>
-        <p className="mt-1 text-[13px] text-ink-2">
-          Ahead of <span className="font-medium text-ink">{Math.round(d.peers.aheadOfShare * 100)}%</span> of {d.peers.groupSize} similar companies.
-        </p>
-      </OverviewCard>
-
+      />
       <OverviewCard
         tint="bg-tint-sky"
         tone="text-tone-sky"
-        icon={<TrendingUp className="size-4" />}
-        label="What’s working"
+        name={best.name}
+        value={best.value.display}
+        change={best.change}
+        askLabel={`What’s behind ${best.name.toLowerCase()}?`}
         question={`What’s behind my ${best.name.toLowerCase()} score?`}
         onAsk={onAsk}
-      >
-        <p className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink">{best.name}</p>
-        <p className="mt-1 text-[13px] text-ink-2">
-          {best.value.display} · score <span className="tabular font-medium text-ink">{best.score}</span>
-        </p>
-        <p className="mt-2 text-[13px] text-ink-2">
-          Revenue is up <span className="font-medium text-pos">{scored.find((m) => m.id === "ar")?.change?.display}</span> and margins stay above target.
-        </p>
-      </OverviewCard>
-
+      />
       <OverviewCard
         tint="bg-tint-rose"
         tone="text-tone-rose"
-        icon={<CircleAlert className="size-4" />}
-        label="Needs attention"
+        name={worst.name}
+        value={worst.value.display}
+        change={worst.change}
+        askLabel={`How do I get to ${worst.target?.display}?`}
         question={`How can I bring ${worst.name.toLowerCase()} under ${worst.target?.display ?? "target"}?`}
         onAsk={onAsk}
-      >
-        <p className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink">{worst.name}</p>
-        <p className="mt-1 text-[13px] text-ink-2">
-          {worst.value.display} · target {worst.target?.display}
-        </p>
-        <p className="mt-2 text-[13px] text-ink-2">
-          {unscored} {unscored === 1 ? "metric isn’t" : "metrics aren’t"} scored yet. Add the missing data to complete your score.
-        </p>
-      </OverviewCard>
+      />
     </ul>
   );
 }
@@ -217,29 +208,11 @@ export function AskDatags() {
   };
 
   return (
-    <section aria-labelledby="ask-title" className="flex flex-col gap-6">
+    <section aria-label="Ask Datags" className="flex flex-col gap-6">
       <OverviewCards onAsk={ask} />
 
-      <div ref={box} className="mx-auto flex w-full max-w-[760px] flex-col gap-4 pt-4">
-        <div className="text-center">
-          <h2 id="ask-title" className="text-[26px] font-medium tracking-[-0.03em] text-ink sm:text-[30px]">
-            What do you want to know?
-          </h2>
-          <p className="mt-1.5 text-[14px] text-ink-2">Ask about your score, a metric or how you compare. Type / for shortcuts.</p>
-        </div>
-
+      <div ref={box} className="mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-6">
         <Conversation turns={turns} />
-
-        <AI_Prompt
-          className="max-w-none py-0"
-          models={MODELS}
-          defaultModel={MODELS[0].name}
-          headerText=""
-          commands={COMMANDS}
-          placeholder="Ask about your company…"
-          draft={draft}
-          onSubmit={(value, model, { signal }) => submit(value, model, { signal })}
-        />
 
         <ul aria-label="Suggested questions" className="flex flex-wrap justify-center gap-2">
           {SUGGESTIONS.map((s) => (
@@ -254,6 +227,18 @@ export function AskDatags() {
             </li>
           ))}
         </ul>
+
+        <AI_Prompt
+          className="max-w-none py-0"
+          models={MODELS}
+          defaultModel={MODELS[0].name}
+          headerText=""
+          commands={COMMANDS}
+          placeholder="Ask about your company…"
+          draft={draft}
+          onSubmit={(value, model, { signal }) => submit(value, model, { signal })}
+        />
+
       </div>
     </section>
   );

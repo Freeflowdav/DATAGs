@@ -29,6 +29,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -640,6 +641,8 @@ function ModelMenu({
         side="top"
         sideOffset={8}
       >
+        {/* DATAGS fix: Base UI needs labels inside a group. */}
+        <DropdownMenuGroup>
         <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-black/40 dark:text-white/40">
           Model
         </DropdownMenuLabel>
@@ -671,6 +674,7 @@ function ModelMenu({
             />
           </DropdownMenuItem>
         ))}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -699,11 +703,11 @@ function EffortMenu({
         side="top"
         sideOffset={8}
       >
-        <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-black/40 dark:text-white/40">
-          Effort
-        </DropdownMenuLabel>
         {/* Highest first, so the list reads like the bars: up is more. */}
         <DropdownMenuRadioGroup onValueChange={onChange} value={value}>
+          <DropdownMenuLabel className="px-2 pt-1.5 pb-1 font-normal text-[11px] text-black/40 dark:text-white/40">
+            Effort
+          </DropdownMenuLabel>
           {[...efforts].reverse().map((effort) => {
             const index = efforts.indexOf(effort);
             return (

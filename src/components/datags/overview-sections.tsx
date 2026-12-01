@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Gauge } from "@/components/charts/gauge";
 import {
-  alerts,
   BANDS,
   bandLabel,
   company,
@@ -16,13 +15,13 @@ import {
 } from "@/data/overview";
 import { Button, Card, CardTitle, IconButton, Pill, RankBadge, ScoreNumber, TextLink } from "./primitives";
 import { Logo } from "./nav";
+import { NotificationsMenu } from "./notifications";
 import { getKpiReport, reportAnchors } from "@/data/report";
 import { KPIS, kpiLabel, metricPath, type Kpi } from "@/config/kpis";
 
 const RFH = KPIS[0] as Kpi;
 
 import arrowClockwise from "@/assets/figma/arrow-clockwise.svg";
-import bell from "@/assets/figma/bell.svg";
 import copySimple from "@/assets/figma/copy-simple.svg";
 import info from "@/assets/figma/info.svg";
 
@@ -99,29 +98,10 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
           <IconButton label="Check for new filings" onClick={check}>
             <img alt="" src={arrowClockwise} width={16} height={16} className={cn("block", checking && "animate-spin")} />
           </IconButton>
-          <IconButton label="Notifications" className="relative">
-            <img alt="" src={bell} width={16} height={16} className="block" />
-            <span aria-hidden className="absolute right-2 top-2 size-1.5 rounded-full bg-warn" />
-          </IconButton>
+          <NotificationsMenu />
         </div>
       </div>
     </header>
-  );
-}
-
-/* ---------- Alert ---------- */
-
-export function FilingAlert() {
-  const a = alerts[0];
-  return (
-    <div role="status" className="card flex flex-col gap-3 rounded-[20px] px-5 py-4 sm:flex-row sm:items-center sm:gap-5">
-      <Pill tone="warn" className="self-start sm:self-auto">Needs attention</Pill>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-ink">{a.title}</p>
-        <p className="mt-0.5 text-[13px] text-ink-2">{a.body}</p>
-      </div>
-      <Button className="self-start sm:self-auto">{a.action}</Button>
-    </div>
   );
 }
 
