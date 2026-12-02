@@ -59,7 +59,7 @@ function CinChip() {
       type="button"
       onClick={copy}
       aria-label={`Copy CIN ${company.cin}`}
-      className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-white px-3 text-xs transition hover:border-ink/25"
+      className="glass-control inline-flex h-8 items-center gap-2 rounded-full px-3 text-xs transition hover:border-white"
     >
       <span className="text-ink-3">CIN</span>
       <span className="tabular font-medium text-ink">{company.cin}</span>
@@ -76,11 +76,11 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
     setTimeout(() => setChecking(false), 1400);
   };
   return (
-    <header className="sticky top-0 z-30 bg-white/55 backdrop-blur-xl lg:rounded-t-[32px]">
+    <header className="sticky top-0 z-30 border-b border-white/60 bg-[linear-gradient(180deg,rgb(255_255_255/0.62),rgb(255_255_255/0.32))] shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_0_rgb(18_17_24/0.04),0_8px_24px_-16px_rgb(60_40_140/0.25)] backdrop-blur-2xl backdrop-saturate-150 lg:rounded-t-[31px]">
       <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         <div className="flex min-w-0 items-center gap-3">
           {onOpenMenu ? (
-            <IconButton label="Open navigation" onClick={onOpenMenu} className="lg:hidden" aria-haspopup="dialog">
+            <IconButton label="Open navigation" onClick={onOpenMenu} className="glass-control lg:hidden" aria-haspopup="dialog">
               <ListIcon className="size-[18px]" aria-hidden />
             </IconButton>
           ) : null}
@@ -94,7 +94,7 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
           <p className="mr-2 hidden text-[13px] text-ink-3 md:block" aria-live="polite">
             {checking ? "Checking MCA for new filings…" : `Last checked ${company.lastChecked}`}
           </p>
-          <IconButton label="Check for new filings" onClick={check}>
+          <IconButton label="Check for new filings" onClick={check} className="glass-control">
             <ArrowClockwiseIcon className={cn("block size-4", checking && "animate-spin")} aria-hidden />
           </IconButton>
           <NotificationsMenu />

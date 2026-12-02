@@ -64,12 +64,12 @@ export function OverviewCard({
   return (
     <li
       className={cn(
-        "group/card flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] sm:w-auto border border-white/90 shadow-[inset_0_1px_0_#fff] transition-colors",
+        "group/card flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] ring-1 ring-ink/[0.07] shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(40_30_90/0.05),0_8px_20px_-14px_rgb(60_40_140/0.22)] transition-shadow hover:shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(40_30_90/0.06),0_12px_28px_-14px_rgb(60_40_140/0.3)] sm:w-auto",
         tint,
       )}
     >
-      <div className="flex flex-1 flex-col px-4 pb-3 pt-3.5" aria-busy={state === "loading" || undefined}>
-        <h3 className="truncate text-xs text-ink-3">{name}</h3>
+      <div className="flex flex-1 flex-col px-5 pb-4 pt-4" aria-busy={state === "loading" || undefined}>
+        <h3 className="truncate text-[13px] font-medium text-ink-2">{name}</h3>
         {state === "loading" ? (
           <>
             <LoadingLabel>Loading {name}</LoadingLabel>
@@ -80,35 +80,35 @@ export function OverviewCard({
           <div className="mt-2.5"><InlineError onRetry={onRetry}>Couldn’t load this.</InlineError></div>
         ) : state === "empty" ? (
           <>
-            <p className="mt-1.5 text-[20px] font-medium leading-none tracking-[-0.03em] text-ink-3">—</p>
-            <p className="mt-1.5 text-xs text-ink-3">Not scored yet</p>
+            <p className="mt-2.5 text-[24px] font-medium leading-none tracking-[-0.03em] text-ink-3">—</p>
+            <p className="mt-2 text-xs text-ink-2">Not scored yet</p>
           </>
         ) : (
           <>
-            <p className="mt-1.5 flex items-baseline gap-1">
-              <span className="tabular text-[20px] font-medium leading-none tracking-[-0.03em] text-ink">{value}</span>
-              {unit ? <span className="text-xs text-ink-3">{unit}</span> : null}
+            <p className="mt-2.5 flex items-baseline gap-1">
+              <span className="tabular text-[24px] font-medium leading-none tracking-[-0.03em] text-ink">{value}</span>
+              {unit ? <span className="text-[13px] text-ink-2">{unit}</span> : null}
             </p>
-            <p className="mt-1.5 text-xs"><ChangeIndicator change={change} /></p>
+            <p className="mt-2 text-xs"><ChangeIndicator change={change} /></p>
           </>
         )}
       </div>
       {state === "loading" || state === "error" ? (
-        <div className="flex min-h-10 items-center border-t border-white/80 bg-white/40 px-4">
+        <div className="flex min-h-11 items-center border-t border-ink/[0.06] bg-white/50 px-5">
           {state === "loading" ? <Skeleton className="h-3 w-32" /> : <span className="text-xs text-ink-3">Ask unavailable</span>}
         </div>
       ) : (
       <button
         type="button"
         onClick={() => onAsk(question)}
-        className="flex min-h-10 items-center gap-1.5 border-t border-white/80 bg-white/55 px-4 text-left text-xs font-medium text-ink-2 hover:text-ink transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data"
+        className="flex min-h-11 items-center gap-2 border-t border-ink/[0.06] bg-white/60 px-5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data"
       >
-        <SparkleIcon aria-hidden className={cn("size-3 shrink-0", tone)} />
+        <SparkleIcon aria-hidden weight="fill" className={cn("size-3.5 shrink-0", tone)} />
         <span className="min-w-0 flex-1 truncate">
           {askLabel}
           <span className="sr-only">: {question}</span>
         </span>
-        <ArrowRightIcon aria-hidden className="size-3.5 shrink-0 text-ink-3 transition-transform group-hover/card:translate-x-0.5" />
+        <ArrowRightIcon aria-hidden className="size-3.5 shrink-0 text-ink-2 transition-transform group-hover/card:translate-x-0.5" />
       </button>
       )}
     </li>
@@ -124,7 +124,7 @@ function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
 
   // Phones: a swipeable row, so the page still fits one screen. sm+: three columns.
   return (
-    <ul className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+    <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
       <OverviewCard
         tint="bg-tint-violet"
         tone="text-tone-violet"
@@ -262,7 +262,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
         </section>
       </Reveal>
 
-      <section aria-label="Ask Datags" className={cn("mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-4", turns.length ? "min-h-0 flex-1" : "shrink-0")}>
+      <section aria-label="Ask Datags" className={cn("mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-5", turns.length ? "min-h-0 flex-1" : "shrink-0")}>
         {turns.length ? (
           <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-2 [scrollbar-width:thin]">
             <Conversation turns={turns} onRetry={retry} />
@@ -275,7 +275,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => ask(s)}
-                className="min-h-9 whitespace-nowrap rounded-full border border-line bg-white/70 px-3.5 text-[13px] text-ink-2 transition hover:border-data/30 hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+                className="min-h-10 whitespace-nowrap rounded-full border border-line-2 bg-white px-4 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(40_30_90/0.04)] transition hover:border-data/40 hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
               >
                 {s}
               </button>
@@ -285,7 +285,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
       </section>
 
       {/* Chat box at the bottom of the screen, fixed 760px width. */}
-      <div className="shrink-0 pb-4 pt-3 sm:pb-6">
+      <div className="shrink-0 pb-4 pt-4 sm:pb-6">
         <AI_Prompt
           className="mx-auto w-full max-w-[760px] py-0"
           models={MODELS}

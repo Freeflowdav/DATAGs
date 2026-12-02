@@ -54,7 +54,7 @@ export function NotificationsMenu() {
         aria-controls={panelId}
         aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}
         className={cn(
-          "relative grid size-10 place-items-center rounded-full border border-line-2 bg-white text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data",
+          "glass-control relative grid size-10 place-items-center rounded-full text-ink transition hover:border-ink/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data",
           open && "border-ink/30",
         )}
       >
