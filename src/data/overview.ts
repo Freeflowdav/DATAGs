@@ -42,7 +42,7 @@ export interface UnscoredMeasure {
 export type Measure = ScoredMeasure | UnscoredMeasure;
 
 export const company = {
-  user: "Lavanya",
+  user: "Aditiya",
   name: "SAMPARKISU PRIVATE LIMITED",
   cin: "U80100KA2021PTC154319",
   lastChecked: "06 Nov 2026",

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRightIcon, ChartLineIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { metricAnchor, metricPath, type Kpi } from "@/config/kpis";
 import type { MetricDTO, MetricGroupDTO } from "@/data/mock/kpi-api";
 import { Card } from "../primitives";
@@ -7,27 +7,7 @@ import { cn } from "@/lib/utils";
 import { groupAccent, type GroupAccent } from "@/config/group-accents";
 import { ChangeIndicator, HealthBadge } from "./change";
 import { MetricChart } from "./metric-chart";
-
-/** Stand-in for the trend chart until charts are wired to `metric.series`. */
-function ChartPlaceholder({ metric, accent }: { metric: MetricDTO; accent: GroupAccent }) {
-  const periods = metric.series.map((p) => p.period);
-  return (
-    <div
-      role="img"
-      aria-label={`Chart placeholder for ${metric.name}`}
-      className={cn("relative grid h-32 place-items-center overflow-hidden rounded-2xl border border-dashed border-line-2", accent.tint)}
-    >
-      <div aria-hidden className={cn("hatch absolute inset-0", accent.hatch)} />
-      <div className="relative flex flex-col items-center gap-1 text-center">
-        <ChartLineIcon className={cn("size-5", accent.tone)} aria-hidden />
-        <p className="text-xs font-medium text-ink-2">Chart placeholder</p>
-        <p className="text-[11px] text-ink-3">
-          {periods.length ? `${periods[0]} – ${periods[periods.length - 1]}` : "No data yet"}
-        </p>
-      </div>
-    </div>
-  );
-}
+import { ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -38,7 +18,23 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-export function MetricSection({ kpi, metric, accent }: { kpi: Kpi; metric: MetricDTO; accent: GroupAccent }) {
+export function MetricSection({
+  kpi,
+  metric,
+  accent,
+  state = "ready",
+  onRetry,
+}: {
+  kpi: Kpi;
+  metric: MetricDTO;
+  accent: GroupAccent;
+  /** loading: skeleton facts + chart · error: card-level error with Retry · empty: no value yet. */
+  state?: DataState;
+  onRetry?: () => void;
+}) {
+  // Empty = nothing to show at all. A metric with no value but sample chart data (e.g. Growth on track) is not empty.
+  const hasChartData = metric.series.length > 0 || (metric.breakdown?.length ?? 0) > 0;
+  const empty = state === "empty" || (state === "ready" && metric.value.raw === null && !hasChartData);
   const id = metricAnchor(metric);
   const titleId = `${id}-title`;
   return (
@@ -46,13 +42,14 @@ export function MetricSection({ kpi, metric, accent }: { kpi: Kpi; metric: Metri
       id={id}
       aria-labelledby={titleId}
       tabIndex={-1}
+      aria-busy={state === "loading" || undefined}
       className="scroll-mt-[156px] p-6 outline-none focus-visible:ring-2 focus-visible:ring-data/40 xl:scroll-mt-[104px]"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <h3 id={titleId} className="text-[17px] font-medium tracking-[-0.015em] text-ink">{metric.name}</h3>
-            <HealthBadge tone={metric.status.tone} label={metric.status.label} />
+            {state === "loading" ? <Skeleton className="h-5 w-16 rounded-full" /> : state === "error" ? null : <HealthBadge tone={empty ? "not_scored" : metric.status.tone} label={empty ? "Not scored" : metric.status.label} />}
           </div>
           <p className="mt-1 max-w-[62ch] text-[13px] leading-[1.5] text-ink-2">{metric.definition}</p>
         </div>
@@ -66,41 +63,46 @@ export function MetricSection({ kpi, metric, accent }: { kpi: Kpi; metric: Metri
         </Link>
       </div>
 
+      {state === "error" ? (
+        <ErrorState
+          className="mt-5 rounded-2xl border border-neg/20 bg-[#fdeeec]/60"
+          title={`Couldn’t load ${metric.name.toLowerCase()}`}
+          body="We couldn’t reach the scoring service. Your filings and scores are safe."
+          onRetry={onRetry}
+        />
+      ) : (
       <div className="mt-5 flex flex-col gap-5">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:divide-x sm:divide-line [&>div:not(:first-child)]:sm:pl-5">
           <Fact label="Current">
-            <span className="tabular text-[22px] leading-tight tracking-[-0.03em] text-ink">{metric.value.display}</span>
+            {state === "loading" ? <Skeleton className="mt-1 h-6 w-24" /> : <span className="tabular text-[22px] leading-tight tracking-[-0.03em] text-ink">{empty ? "—" : metric.value.display}</span>}
           </Fact>
           <Fact label="Change">
-            <ChangeIndicator change={metric.change} showComparison={false} />
-            {metric.change ? <span className="block text-[11px] text-ink-3">vs {metric.change.comparedTo}</span> : null}
+            {state === "loading" ? <Skeleton className="mt-1.5 h-4 w-20" /> : <ChangeIndicator change={empty ? null : metric.change} showComparison={false} />}
+            {!empty && state !== "loading" && metric.change ? <span className="block text-[11px] text-ink-3">vs {metric.change.comparedTo}</span> : null}
           </Fact>
           <Fact label="Target">
-            <span className="text-sm font-medium text-ink">{metric.target?.display ?? "—"}</span>
-            {metric.target && metric.target.met !== null ? (
+            {state === "loading" ? <Skeleton className="mt-1.5 h-4 w-16" /> : <span className="text-sm font-medium text-ink">{metric.target?.display ?? "—"}</span>}
+            {state !== "loading" && !empty && metric.target && metric.target.met !== null ? (
               <span className={metric.target.met ? "block text-[11px] text-pos" : "block text-[11px] text-ink-3"}>
                 {metric.target.met ? "Met" : "Not yet"}
               </span>
             ) : null}
           </Fact>
         </dl>
-        {metric.series.length || metric.breakdown?.length ? (
-          <MetricChart metric={metric} accent={accent} />
-        ) : (
-          <ChartPlaceholder metric={metric} accent={accent} />
-        )}
+        <MetricChart metric={empty ? { ...metric, series: [], breakdown: undefined, unavailableReason: undefined } : metric} accent={accent} state={state === "loading" ? "loading" : "ready"} />
       </div>
-
-      {metric.unavailableReason ? (
+      )}
+      {state === "loading" ? <LoadingLabel>Loading {metric.name}</LoadingLabel> : null}
+      {state !== "loading" && state !== "error" && metric.unavailableReason ? (
         <p className="mt-4 rounded-xl bg-sunk px-3.5 py-2.5 text-[13px] text-ink-2">{metric.unavailableReason}</p>
       ) : null}
     </Card>
   );
 }
 
-export function MetricGroupSection({ kpi, group, index }: { kpi: Kpi; group: MetricGroupDTO; index: number }) {
+export function MetricGroupSection({ kpi, group }: { kpi: Kpi; group: MetricGroupDTO }) {
   const id = `group-${group.id}`;
-  const accent = groupAccent(group.id, index);
+  const accent = groupAccent(group.id);
   const Icon = accent.icon;
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">

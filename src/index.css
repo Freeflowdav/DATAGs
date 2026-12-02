@@ -39,6 +39,15 @@
   --color-data-700: color-mix(in oklab, var(--color-data) 62%, black);
   --color-data-800: color-mix(in oklab, var(--color-data) 45%, black);
 
+  /* Secondary (warm coral), the complement of the violet. Charts only, used sparingly:
+     targets, goal lines, the forecast path and below-zero values. Text uses the -ink shade (4.5:1 on white). */
+  --color-data-2: #e8633a;
+  --color-data-2-soft: #fdece5;
+  --color-data-2-ink: #a8401c;
+  /* Chart surface: a near-white warm grey with a dotted texture, like graph paper. */
+  --color-plot: #f7f7f8;
+  --color-plot-dot: #d6d4de;
+
   /* Aurora washes — backgrounds and tints only, never text. */
   --color-aura-violet: #cbc3ff;
   --color-aura-rose: #ffc8e4;

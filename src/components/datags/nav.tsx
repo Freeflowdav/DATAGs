@@ -361,11 +361,12 @@ function Brand({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () =>
   );
 }
 
+/** Collapsed by default; expanded only when the person chose "Keep expanded". */
 function readPinned() {
   try {
-    return window.localStorage.getItem(PIN_KEY) !== "false";
+    return window.localStorage.getItem(PIN_KEY) === "true";
   } catch {
-    return true;
+    return false;
   }
 }
 

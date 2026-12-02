@@ -1,7 +1,8 @@
 /*
-  Pastel accents for metric groups, so long KPI pages are easier to scan.
-  Each accent is a pale tint (surfaces) plus a deep tone that passes 4.5:1 on that tint.
-  Known groups get a fixed colour; new groups cycle through the set.
+  Metric-group styling for KPI pages.
+  Every group uses the same primary (violet) so the page reads as one system; groups are told apart
+  by their icon and heading, not by colour. The chart palette (primary + coral secondary) lives in
+  metric-chart.tsx.
 */
 import { ChartLineIcon, PercentIcon, TrendUpIcon, UsersIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 
@@ -16,20 +17,15 @@ export interface GroupAccent {
   icon: PhosphorIcon;
 }
 
-const VIOLET = { tint: "bg-tint-violet", tone: "text-tone-violet", dot: "bg-tone-violet", hatch: "text-tone-violet/15", color: "var(--color-tone-violet)" };
-const ROSE = { tint: "bg-tint-rose", tone: "text-tone-rose", dot: "bg-tone-rose", hatch: "text-tone-rose/15", color: "var(--color-tone-rose)" };
-const PEACH = { tint: "bg-tint-peach", tone: "text-tone-peach", dot: "bg-tone-peach", hatch: "text-tone-peach/15", color: "var(--color-tone-peach)" };
-const SKY = { tint: "bg-tint-sky", tone: "text-tone-sky", dot: "bg-tone-sky", hatch: "text-tone-sky/15", color: "var(--color-tone-sky)" };
+const PRIMARY = { tint: "bg-data-50", tone: "text-data", dot: "bg-data", hatch: "text-data/15", color: "var(--color-data)" };
 
-const KNOWN: Record<string, GroupAccent> = {
-  revenue: { ...VIOLET, icon: TrendUpIcon },
-  profitability: { ...ROSE, icon: PercentIcon },
-  cash: { ...PEACH, icon: WalletIcon },
-  customers: { ...SKY, icon: UsersIcon },
+const ICONS: Record<string, PhosphorIcon> = {
+  revenue: TrendUpIcon,
+  profitability: PercentIcon,
+  cash: WalletIcon,
+  customers: UsersIcon,
 };
 
-const CYCLE = [VIOLET, ROSE, PEACH, SKY];
-
-export function groupAccent(groupId: string, index: number): GroupAccent {
-  return KNOWN[groupId] ?? { ...CYCLE[index % CYCLE.length], icon: ChartLineIcon };
+export function groupAccent(groupId: string): GroupAccent {
+  return { ...PRIMARY, icon: ICONS[groupId] ?? ChartLineIcon };
 }

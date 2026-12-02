@@ -45,11 +45,11 @@ export function OnThisPage({ groups, activeId, onSelect }: Props) {
       <p id="on-this-page-title" className="mb-2 px-3 text-xs font-medium text-ink-3">On this page</p>
       <ul className="flex flex-col gap-0.5 border-l border-line">
         <li>{link(SUMMARY_ID, "Summary", 1, activeId === SUMMARY_ID)}</li>
-        {groups.map((g, i) => {
+        {groups.map((g) => {
           const groupActive = g.metrics.some((m) => metricAnchor(m) === activeId);
           return (
             <li key={g.id} className="mt-2">
-              {link(`group-${g.id}`, g.name, 1, activeId === `group-${g.id}`, groupActive, groupAccent(g.id, i).dot)}
+              {link(`group-${g.id}`, g.name, 1, activeId === `group-${g.id}`, groupActive, groupAccent(g.id).dot)}
               <ul className="mt-0.5 flex flex-col gap-0.5">
                 {g.metrics.map((m) => (
                   <li key={m.id}>{link(metricAnchor(m), m.name, 2, activeId === metricAnchor(m))}</li>

@@ -10,6 +10,7 @@ import MetricView from "@/pages/MetricView";
 import Report from "@/pages/Report";
 import { AssessmentsPage, CompanyPage, DocumentsPage } from "@/pages/KpiPages";
 import NotBuilt from "@/pages/NotBuilt";
+import StatesPage from "./pages/StatesPage";
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/company" element={<CompanyPage />} />
           <Route path="/report" element={<Report />} />
           <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/states" element={<StatesPage />} />
           {/* Old paths */}
           <Route path="/history" element={<Navigate to="/assessments" replace />} />
           <Route path="*" element={<NotBuilt />} />

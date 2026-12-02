@@ -1,0 +1,60 @@
+{
+  "file": "TtC9uhXzx3T1jUMG2owdFO",
+  "session": "c6a9d509-8b88-456c-8c50-80e7bcdd0fc7",
+  "section": "13825:11044",
+  "page": "13753:703",
+  "collections": {
+    "Primitives": "VariableCollectionId:13827:2",
+    "Color": "VariableCollectionId:13827:41"
+  },
+  "semantic": {
+    "bg/canvas": "VariableID:13827:42",
+    "bg/panel": "VariableID:13827:43",
+    "bg/surface": "VariableID:13827:44",
+    "bg/sunk": "VariableID:13827:45",
+    "bg/inverse": "VariableID:13827:46",
+    "bg/brand": "VariableID:13827:47",
+    "bg/brand-subtle": "VariableID:13827:48",
+    "bg/danger-subtle": "VariableID:13827:49",
+    "text/primary": "VariableID:13827:50",
+    "text/secondary": "VariableID:13827:51",
+    "text/tertiary": "VariableID:13827:52",
+    "text/disabled": "VariableID:13827:53",
+    "text/on-inverse": "VariableID:13827:54",
+    "text/brand": "VariableID:13827:55",
+    "text/positive": "VariableID:13827:56",
+    "text/negative": "VariableID:13827:57",
+    "text/warning": "VariableID:13827:58",
+    "text/developing": "VariableID:13827:59",
+    "text/critical": "VariableID:13827:60",
+    "border/default": "VariableID:13827:61",
+    "border/strong": "VariableID:13827:62",
+    "border/hover": "VariableID:13827:63",
+    "border/focus": "VariableID:13827:64",
+    "border/danger": "VariableID:13827:65"
+  },
+  "completed": [
+    "variables (39 primitives incl. neutral/1100, 37 semantic incl. bg/inverse-hover)",
+    "colour board",
+    "4 component sets, 36 variants"
+  ],
+  "boards": {
+    "Foundations / Colour": "13828:1000",
+    "Components / Library": "13829:1002"
+  },
+  "componentSets": {
+    "Button": "13829:1063",
+    "Text field": "13829:1106",
+    "Suggestion chip": "13829:1120",
+    "Status badge": "13829:1145"
+  },
+  "icons": {
+    "WarningCircle": "13829:1008",
+    "CircleNotch": "13829:1011",
+    "ArrowRight": "13829:1014",
+    "Sparkle": "13829:1017"
+  },
+  "pending": [
+    "Run local plugin design-system/figma/plugin (1. Fix components, 2. Build documentation board) in the Figma desktop app, then screenshot QA"
+  ]
+}

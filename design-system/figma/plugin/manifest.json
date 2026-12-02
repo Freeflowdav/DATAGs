@@ -1,0 +1,13 @@
+{
+  "name": "DATAGS design system builder",
+  "id": "datags-ds-builder-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "menu": [
+    { "name": "1. Fix components", "command": "fix" },
+    { "name": "2. Build documentation board", "command": "docs" }
+  ]
+}

@@ -16,6 +16,8 @@ import {
 import { Button, Card, CardTitle, IconButton, Pill, RankBadge, ScoreNumber, TextLink } from "./primitives";
 import { Logo } from "./nav";
 import { NotificationsMenu } from "./notifications";
+import { EmptyState, ErrorState, LoadingLabel, Skeleton, type DataState } from "./states";
+import { GaugeIcon } from "@phosphor-icons/react";
 import { getKpiReport, reportAnchors } from "@/data/report";
 import { KPIS, kpiLabel, metricPath, type Kpi } from "@/config/kpis";
 
@@ -163,6 +165,34 @@ function ScoreDial() {
   );
 }
 
+/** Score dial in a given data state (used by the States page; HealthCard renders the ready dial). */
+export function ScoreDialState({ state, onRetry }: { state: DataState; onRetry?: () => void }) {
+  if (state === "ready") return <ScoreDial />;
+  if (state === "error") {
+    return <ErrorState compact title="Couldn’t load your score" body="Your filings are safe. Try again in a moment." onRetry={onRetry} className="min-h-[190px]" />;
+  }
+  if (state === "loading") {
+    return (
+      <div aria-busy className="relative mx-auto grid h-[190px] w-full max-w-[300px] place-items-center">
+        <LoadingLabel>Loading your score</LoadingLabel>
+        <Skeleton className="absolute left-1/2 top-4 h-[150px] w-[260px] -translate-x-1/2 rounded-t-full rounded-b-none bg-transparent ring-[26px] ring-inset ring-ink/[0.06] [clip-path:inset(0_0_0_0)]" />
+        <div className="relative mt-10 flex flex-col items-center gap-2">
+          <Skeleton className="h-8 w-14" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="relative mx-auto w-full max-w-[300px]">
+      <div aria-hidden className="opacity-60">
+        <Gauge value={0} totalNotches={44} spacing={34} notchCornerRadius={1.5} notchLengthPercent={16} activeFill="var(--color-data)" inactiveFill="var(--color-data-100)" inactiveFillOpacity={1} activeFillOpacity={1} minWidth={200} />
+      </div>
+      <EmptyState compact icon={<GaugeIcon />} title="Not scored yet" body="Upload at least one year of filings to get your score." className="absolute inset-x-0 bottom-0" />
+    </div>
+  );
+}
+
 /** Investor readiness — shown on the report page only (not on the KPI overview). */
 export function InvestorReadinessPanel({ linkToReport = false }: { linkToReport?: boolean }) {
   return (
@@ -267,12 +297,9 @@ export function HealthCard() {
 
 /* ---------- Next moves ---------- */
 
-/* Pastel washes for the three moves — violet, rose, peach — as in the references' numbered steps. */
-const MOVE_TINTS = [
-  "bg-[radial-gradient(120%_100%_at_0%_0%,#ffffff_0%,var(--color-tint-violet)_55%,color-mix(in_oklab,var(--color-aura-violet)_55%,white)_100%)]",
-  "bg-[radial-gradient(120%_100%_at_0%_0%,#ffffff_0%,var(--color-tint-rose)_55%,color-mix(in_oklab,var(--color-aura-rose)_55%,white)_100%)]",
-  "bg-[radial-gradient(120%_100%_at_0%_0%,#ffffff_0%,var(--color-tint-peach)_55%,color-mix(in_oklab,var(--color-aura-peach)_55%,white)_100%)]",
-];
+/* One shared wash for every move, in the primary (violet), so the three read as one set. */
+const MOVE_TINT =
+  "bg-[radial-gradient(120%_100%_at_0%_0%,#ffffff_0%,var(--color-data-50)_55%,var(--color-data-100)_100%)]";
 
 export function NextMoves() {
   const report = getKpiReport(RFH.id);
@@ -297,12 +324,12 @@ export function NextMoves() {
         <p className="mt-6 border-t border-line pt-6 text-sm text-ink-2">No suggestions yet. They appear once your report is ready.</p>
       ) : (
         <ol className="mt-6 grid gap-3 lg:grid-cols-3 lg:gap-4">
-          {moves.map((m, i) => (
+          {moves.map((m) => (
             <li
               key={m.id}
               className={cn(
                 "group flex flex-col gap-3 rounded-[20px] border border-white p-5 shadow-[inset_0_1px_0_#fff] transition-transform duration-200 hover:-translate-y-0.5",
-                MOVE_TINTS[i % MOVE_TINTS.length],
+                MOVE_TINT,
               )}
             >
               <div className="flex items-center justify-between gap-3">

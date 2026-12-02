@@ -14,6 +14,7 @@ import { getKpiDetail, type Change, type MetricDTO } from "@/data/mock/kpi-api";
 import { askDatags, type AskAnswer } from "@/data/mock/ask";
 import { ChangeIndicator } from "./kpi/change";
 import { Reveal } from "./overview-sections";
+import { InlineError, LoadingLabel, Skeleton, type DataState } from "./states";
 
 const MODELS: PromptModel[] = [{ name: "Datags Analyst", description: "Answers from your filings and scores" }];
 
@@ -24,8 +25,8 @@ const COMMANDS: PromptCommand[] = [
   { id: "trend", label: "Trend", description: "How a metric moved over time", icon: <ChartBarIcon /> },
 ];
 
+// Three, none repeating a card's own question ("Why did my score go up?" lives on the score card).
 const SUGGESTIONS = [
-  "Why did my score go up?",
   "How do I compare with similar companies?",
   "How are my margins holding up?",
   "What should I fix first?",
@@ -34,7 +35,7 @@ const SUGGESTIONS = [
 /* ---------------- Overview cards ----------------
    Kept to four things: metric name, value, change, and a question to ask about it. */
 
-function OverviewCard({
+export function OverviewCard({
   tint,
   tone,
   name,
@@ -44,7 +45,12 @@ function OverviewCard({
   askLabel,
   question,
   onAsk,
+  state = "ready",
+  onRetry,
 }: {
+  /** loading: skeleton · empty: not scored yet, asks how to get scored · error: inline error with Retry. */
+  state?: DataState;
+  onRetry?: () => void;
   tint: string;
   tone: string;
   name: string;
@@ -58,18 +64,40 @@ function OverviewCard({
   return (
     <li
       className={cn(
-        "group/card flex flex-col overflow-hidden rounded-[18px] border border-white/90 shadow-[inset_0_1px_0_#fff] transition-colors",
+        "group/card flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] sm:w-auto border border-white/90 shadow-[inset_0_1px_0_#fff] transition-colors",
         tint,
       )}
     >
-      <div className="flex flex-1 flex-col px-4 pb-3 pt-3.5">
+      <div className="flex flex-1 flex-col px-4 pb-3 pt-3.5" aria-busy={state === "loading" || undefined}>
         <h3 className="truncate text-xs text-ink-3">{name}</h3>
-        <p className="mt-1.5 flex items-baseline gap-1">
-          <span className="tabular text-[20px] font-medium leading-none tracking-[-0.03em] text-ink">{value}</span>
-          {unit ? <span className="text-xs text-ink-3">{unit}</span> : null}
-        </p>
-        <p className="mt-1.5 text-xs"><ChangeIndicator change={change} /></p>
+        {state === "loading" ? (
+          <>
+            <LoadingLabel>Loading {name}</LoadingLabel>
+            <Skeleton className="mt-2 h-5 w-20" />
+            <Skeleton className="mt-2 h-3 w-28" />
+          </>
+        ) : state === "error" ? (
+          <div className="mt-2.5"><InlineError onRetry={onRetry}>Couldn’t load this.</InlineError></div>
+        ) : state === "empty" ? (
+          <>
+            <p className="mt-1.5 text-[20px] font-medium leading-none tracking-[-0.03em] text-ink-3">—</p>
+            <p className="mt-1.5 text-xs text-ink-3">Not scored yet</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-1.5 flex items-baseline gap-1">
+              <span className="tabular text-[20px] font-medium leading-none tracking-[-0.03em] text-ink">{value}</span>
+              {unit ? <span className="text-xs text-ink-3">{unit}</span> : null}
+            </p>
+            <p className="mt-1.5 text-xs"><ChangeIndicator change={change} /></p>
+          </>
+        )}
       </div>
+      {state === "loading" || state === "error" ? (
+        <div className="flex min-h-10 items-center border-t border-white/80 bg-white/40 px-4">
+          {state === "loading" ? <Skeleton className="h-3 w-32" /> : <span className="text-xs text-ink-3">Ask unavailable</span>}
+        </div>
+      ) : (
       <button
         type="button"
         onClick={() => onAsk(question)}
@@ -82,6 +110,7 @@ function OverviewCard({
         </span>
         <ArrowRightIcon aria-hidden className="size-3.5 shrink-0 text-ink-3 transition-transform group-hover/card:translate-x-0.5" />
       </button>
+      )}
     </li>
   );
 }
@@ -93,8 +122,9 @@ function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
   const best = [...scored].sort((a, b) => b.score - a.score)[0];
   const worst = [...scored].sort((a, b) => a.score - b.score)[0];
 
+  // Phones: a swipeable row, so the page still fits one screen. sm+: three columns.
   return (
-    <ul className="grid gap-2.5 sm:grid-cols-3">
+    <ul className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
       <OverviewCard
         tint="bg-tint-violet"
         tone="text-tone-violet"
@@ -132,14 +162,17 @@ function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
 
 /* ---------------- Conversation ---------------- */
 
-interface Turn {
+export interface Turn {
   id: number;
   question: string;
   answer: AskAnswer | null;
+  /** The user pressed Stop. */
   stopped?: boolean;
+  /** The answer failed to load. */
+  failed?: boolean;
 }
 
-function Conversation({ turns }: { turns: Turn[] }) {
+export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (turn: Turn) => void }) {
   if (!turns.length) return null;
   return (
     <ol aria-label="Conversation" className="flex flex-col gap-4">
@@ -151,7 +184,7 @@ function Conversation({ turns }: { turns: Turn[] }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-            className="flex scroll-mb-48 flex-col gap-2.5"
+            className="flex scroll-mb-2 flex-col gap-2.5"
           >
             <p className="ml-auto max-w-[85%] rounded-[20px] rounded-br-md bg-ink px-4 py-2.5 text-[14px] text-white">{t.question}</p>
             <div className="max-w-[92%] rounded-[20px] rounded-bl-md border border-line bg-white px-4 py-3 text-[14px] leading-relaxed text-ink">
@@ -165,8 +198,10 @@ function Conversation({ turns }: { turns: Turn[] }) {
                     </Link>
                   ) : null}
                 </>
+              ) : t.failed ? (
+                <InlineError onRetry={onRetry ? () => onRetry(t) : undefined}>I couldn’t answer that just now. Check your connection and try again.</InlineError>
               ) : t.stopped ? (
-                <p className="text-ink-3">Stopped.</p>
+                <p className="text-ink-3">Stopped. Ask again or pick a suggestion.</p>
               ) : (
                 <AITextLoading
                   className="justify-start text-[14px] font-medium text-ink-3"
@@ -185,10 +220,10 @@ function Conversation({ turns }: { turns: Turn[] }) {
 
 /* ---------------- Section ---------------- */
 
-/** Cards, conversation and suggestions flow with the page; the chat box stays pinned to the
-    bottom of the screen at a fixed width. Renders as siblings so the sticky box is bounded by
-    the page's <main>, not by a short wrapper. */
-export function AskDatags() {
+/** Fills a fixed-height flex column (the Overview <main>), so the page never scrolls.
+    Before the first question: hero (flexes to fit) → cards → suggestions → chat box.
+    Once a conversation starts, the hero gives its space to the conversation, which scrolls on its own. */
+export function AskDatags({ hero }: { hero?: React.ReactNode }) {
   const [draft, setDraft] = useState<{ text: string } | undefined>();
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(0);
@@ -206,29 +241,41 @@ export function AskDatags() {
       const answer = await askDatags(question, signal);
       setTurns((t) => t.map((x) => (x.id === id ? { ...x, answer } : x)));
       requestAnimationFrame(() => document.getElementById(`turn-${id}`)?.scrollIntoView({ behavior: "smooth", block: "end" }));
-    } catch {
-      setTurns((t) => t.map((x) => (x.id === id ? { ...x, stopped: true } : x)));
+    } catch (e) {
+      // Stop (abort) and a failed request look different: only a failure offers Retry.
+      const aborted = e instanceof DOMException && e.name === "AbortError";
+      setTurns((t) => t.map((x) => (x.id === id ? { ...x, ...(aborted ? { stopped: true } : { failed: true }) } : x)));
     }
+  };
+
+  const retry = (turn: Turn) => {
+    setTurns((t) => t.filter((x) => x.id !== turn.id));
+    void submit(turn.question, MODELS[0].name, { signal: new AbortController().signal });
   };
 
   return (
     <>
-      <Reveal i={1}>
+      {turns.length ? null : hero}
+      <Reveal i={1} className="shrink-0">
         <section aria-label="Where you stand" className="mx-auto w-full max-w-[760px]">
           <OverviewCards onAsk={ask} />
         </section>
       </Reveal>
 
-      <section aria-label="Ask Datags" className="mx-auto flex w-full max-w-[760px] flex-1 flex-col justify-end gap-3 pt-6">
-        <Conversation turns={turns} />
+      <section aria-label="Ask Datags" className={cn("mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-4", turns.length ? "min-h-0 flex-1" : "shrink-0")}>
+        {turns.length ? (
+          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-2 [scrollbar-width:thin]">
+            <Conversation turns={turns} onRetry={retry} />
+          </div>
+        ) : null}
 
-        <ul aria-label="Suggested questions" className="flex flex-wrap justify-center gap-2">
+        <ul aria-label="Suggested questions" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
           {SUGGESTIONS.map((s) => (
-            <li key={s}>
+            <li key={s} className="shrink-0">
               <button
                 type="button"
                 onClick={() => ask(s)}
-                className="min-h-9 rounded-full border border-line bg-white/70 px-3.5 text-[13px] text-ink-2 transition hover:border-data/30 hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+                className="min-h-9 whitespace-nowrap rounded-full border border-line bg-white/70 px-3.5 text-[13px] text-ink-2 transition hover:border-data/30 hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
               >
                 {s}
               </button>
@@ -237,8 +284,8 @@ export function AskDatags() {
         </ul>
       </section>
 
-      {/* Pinned chat box: fixed 760px width, content fades out beneath it. */}
-      <div className="sticky bottom-0 z-20 -mx-4 -mt-3 bg-gradient-to-t from-canvas from-55% to-transparent px-4 pb-4 pt-5 sm:-mx-6 sm:px-6 sm:pb-6 lg:-mx-10 lg:px-10">
+      {/* Chat box at the bottom of the screen, fixed 760px width. */}
+      <div className="shrink-0 pb-4 pt-3 sm:pb-6">
         <AI_Prompt
           className="mx-auto w-full max-w-[760px] py-0"
           models={MODELS}

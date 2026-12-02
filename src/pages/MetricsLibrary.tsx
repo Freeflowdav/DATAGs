@@ -6,6 +6,7 @@ import { getKpiDetail } from "@/data/mock/kpi-api";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { Card, Pill } from "@/components/datags/primitives";
 import { ComingSoonKpis, PageTitle } from "@/components/datags/kpi-section";
+import { EmptyState } from "@/components/datags/states";
 import { Reveal } from "@/components/datags/overview-sections";
 import { ChangeIndicator, HealthBadge } from "@/components/datags/kpi/change";
 
@@ -56,7 +57,14 @@ export default function MetricsLibrary() {
       </Reveal>
 
       {sections.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-ink-2">No metrics match “{query}”.</Card>
+        <Card>
+          <EmptyState
+            icon={<MagnifyingGlassIcon />}
+            title={`No metrics match “${query}”`}
+            body="Try a shorter word, like “cash” or “margin”."
+            action={<button type="button" onClick={() => setQuery("")} className="inline-flex h-8 items-center rounded-full border border-line-2 bg-white px-3.5 text-xs font-medium text-ink hover:border-ink/30">Clear search</button>}
+          />
+        </Card>
       ) : (
         sections.map(({ kpi, groups }, i) => (
           <Reveal key={kpi.id} i={i + 2}>

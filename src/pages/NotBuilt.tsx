@@ -1,17 +1,27 @@
-import { useLocation, Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { CompassIcon } from "@phosphor-icons/react";
 import { Card } from "@/components/datags/primitives";
+import { EmptyState } from "@/components/datags/states";
 
+/** Any route that doesn't exist. Same empty-state pattern as the rest of the portal. */
 export default function NotBuilt() {
-  const { pathname } = useLocation();
-  const name = pathname.split("/").filter(Boolean).pop()?.replace(/-/g, " ") || "This page";
+  useEffect(() => {
+    document.title = "Page not found · Datags";
+  }, []);
   return (
-    <main className="mx-auto w-full max-w-[1104px] px-4 pt-10 sm:px-6 lg:px-0">
-      <Card className="p-8">
-        <h1 className="text-3xl font-medium capitalize tracking-[-0.03em] text-ink">{name}</h1>
-        <p className="mt-2 text-sm text-ink-2">This page isn’t available yet.</p>
-        <Link to="/overview" className="mt-4 inline-block text-sm font-medium text-ink underline underline-offset-4">
-          Back to Overview →
-        </Link>
+    <main className="mx-auto w-full max-w-[720px] px-4 pt-16 sm:px-6">
+      <Card>
+        <EmptyState
+          icon={<CompassIcon />}
+          title="This page doesn’t exist"
+          body="The link may be old or mistyped. Your dashboard is one click away."
+          action={
+            <Link to="/overview" className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-[13px] font-medium text-white hover:bg-black">
+              Back to Overview
+            </Link>
+          }
+        />
       </Card>
     </main>
   );

@@ -7,6 +7,7 @@ import type { KpiDetailDTO } from "@/data/mock/kpi-api";
 import { Card, Pill } from "../primitives";
 import { SoonPill } from "../nav";
 import { ChangeIndicator, HealthBadge } from "./change";
+import { ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 
 /** Jump between live KPIs. Coming-soon KPIs are listed but can't be chosen. */
 export function KpiSwitcher({ current }: { current: Kpi }) {
@@ -109,8 +110,19 @@ function HeadStat({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-export function KpiHeader({ kpi, detail }: { kpi: Kpi; detail: KpiDetailDTO }) {
-  const h = detail.headline;
+export function KpiHeader({
+  kpi,
+  detail,
+  state = "ready",
+  onRetry,
+}: {
+  kpi: Kpi;
+  detail: KpiDetailDTO;
+  /** Stats row only: loading skeleton, not-scored empty row, or error with Retry. Title and switcher stay usable. */
+  state?: DataState;
+  onRetry?: () => void;
+}) {
+  const h = state === "empty" ? null : detail.headline;
   return (
     <Card className="relative overflow-hidden p-6 sm:p-8">
       {/* Aurora wash + light beams behind the title — decorative only */}
@@ -130,7 +142,29 @@ export function KpiHeader({ kpi, detail }: { kpi: Kpi; detail: KpiDetailDTO }) {
         </div>
       </div>
 
-      {h ? (
+      {state === "loading" ? (
+        <div aria-busy className="relative mt-7 grid gap-6 rounded-2xl border border-white/90 bg-white/75 p-5 sm:grid-cols-2 lg:grid-cols-4">
+          <LoadingLabel>Loading {kpi.name} score</LoadingLabel>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex flex-col gap-2">
+              <Skeleton className="h-3 w-14" />
+              <Skeleton className={i === 0 ? "h-10 w-20" : "h-5 w-24"} />
+              <Skeleton className="h-2.5 w-28" />
+            </div>
+          ))}
+        </div>
+      ) : state === "error" ? (
+        <div className="relative mt-7 rounded-2xl border border-neg/20 bg-white/80">
+          <ErrorState compact title="Couldn’t load this KPI’s score" body="The scoring service didn’t respond. Your filings are safe." onRetry={onRetry} />
+        </div>
+      ) : !h ? (
+        <div className="relative mt-7 rounded-2xl border border-dashed border-line-2 bg-white/70 p-5">
+          <div>
+            <p className="text-sm font-medium text-ink">Not scored yet</p>
+            <p className="text-[13px] text-ink-3">Upload at least one year of MCA filings and we’ll score this KPI.</p>
+          </div>
+        </div>
+      ) : (
         <dl className="relative mt-7 grid gap-6 rounded-2xl border border-white/90 bg-white/75 p-5 shadow-[inset_0_1px_0_#fff] backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
           <HeadStat label="Score">
             <span className="inline-flex items-baseline gap-1">
@@ -159,7 +193,7 @@ export function KpiHeader({ kpi, detail }: { kpi: Kpi; detail: KpiDetailDTO }) {
             </HeadStat>
           </div>
         </dl>
-      ) : null}
+      )}
     </Card>
   );
 }
