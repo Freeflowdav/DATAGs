@@ -8,7 +8,7 @@ import { useScrollSpy } from "@/lib/use-scroll-spy";
 import { Card } from "@/components/datags/primitives";
 import { FinancialGapSection } from "@/components/datags/report/financial-gap";
 import { ReportIndex, ReportIndexSelect, type ReportIndexGroup } from "@/components/datags/report/report-index";
-import { ComingSoonKpis, KpiSection, PageTitle } from "@/components/datags/kpi-section";
+import { KpiSection, PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
 
 const SCROLL_MT = "scroll-mt-[156px] xl:scroll-mt-[104px]";
@@ -58,7 +58,7 @@ function StillToCome({ report, startAt }: { report: KpiReport; startAt: number }
       <p className="mt-1 text-[13px] text-ink-3">These sections appear here as they're added to your report.</p>
       <ol className="mt-5 grid gap-2 sm:grid-cols-3">
         {report.upcomingSections.map((s, i) => (
-          <li key={s.id} className="flex flex-col gap-2 rounded-[14px] bg-sunk/70 p-4">
+          <li key={s.id} className="flex flex-col gap-2 rounded-[14px] bg-plot p-4">
             <span className="tabular text-[13px] font-medium text-ink-3">{String(startAt + i).padStart(2, "0")}</span>
             <span className="text-[15px] font-medium leading-snug text-ink-2">{s.title}</span>
             <span className="mt-auto inline-flex items-center gap-1 text-xs text-ink-3">
@@ -141,7 +141,6 @@ export default function Report() {
               </KpiSection>
             </Reveal>
           ))}
-          <ComingSoonKpis kpis={COMING_SOON_KPIS} what="Reports" />
           {/* Room to scroll the last section up to the reading line, so the index can land on it. */}
           <div aria-hidden className="h-[30dvh]" />
         </main>

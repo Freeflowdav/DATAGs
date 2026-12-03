@@ -13,7 +13,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatLakhValue, lakhToRupees } from "@/lib/format-inr";
-import { BlockTitle, Caption, DrawBar, ProvenanceTags, SrTable } from "./shared";
+import { BlockTitle, ChartFrame, Caption, DrawBar, ProvenanceTags, SrTable } from "./shared";
 import { STAGGER, useDrawn } from "./motion";
 import { shareOf100 } from "./maths";
 import { Pictogram } from "./pictogram";
@@ -35,7 +35,8 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
   return (
     <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-4">
       <BlockTitle id={titleId} index={index}>Where FY25 revenue went (₹ lakh)</BlockTitle>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_212px] lg:items-start lg:gap-10">
+      {/* The chart and the pictogram share one neutral panel; the pictogram sits on white inside it. */}
+      <ChartFrame className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_212px] lg:items-start lg:gap-10">
       <div className="flex min-w-0 flex-col gap-4">
       <ol
         ref={ref}
@@ -60,7 +61,7 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
                   delay={i * STAGGER * 2}
                   className={cn(
                     "absolute inset-y-0 rounded-[6px]",
-                    r.kind === "total" && "bg-data-400",
+                    r.kind === "total" && "hatch-violet",
                     r.kind === "change" && "border-[1.5px] border-data-2-ink bg-data-2-soft",
                     r.kind === "result" && "bg-data",
                   )}
@@ -87,7 +88,7 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
         rows={rows.map((r) => [r.label, formatLakhValue(r.startLakh), formatLakhValue(r.endLakh), formatLakhValue(r.valueLakh)])}
       />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] bg-data-400" />Total</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch-violet size-2.5 rounded-[3px]" />Total</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] border-[1.5px] border-data-2-ink bg-data-2-soft" />Cost</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] bg-data" />Operating income</span>
       </div>
@@ -108,7 +109,7 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
           { label: "Operating income", count: incomeShare, shape: "solid", tone: "income" },
         ]}
       />
-      </div>
+      </ChartFrame>
     </section>
   );
 }

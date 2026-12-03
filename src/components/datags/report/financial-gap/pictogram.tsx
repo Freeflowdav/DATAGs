@@ -28,7 +28,7 @@ export function Pictogram({ title, parts }: { title: string; parts: PictogramPar
   const summary = `${title}: ${parts.map((p) => `₹${p.count} ${p.label.toLowerCase()}`).join(", ")}.`;
 
   return (
-    <figure className="flex flex-col gap-4 rounded-[16px] bg-panel p-5">
+    <figure className="flex flex-col gap-4 rounded-[12px] bg-white p-5 ring-1 ring-inset ring-line">
       <figcaption className="text-[13px] font-medium text-ink">{title}</figcaption>
       <div ref={ref} role="img" aria-label={summary} className="grid w-fit grid-cols-10 gap-[5px]">
         {dots.map((d, i) => (

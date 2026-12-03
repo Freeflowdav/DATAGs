@@ -111,7 +111,7 @@ function ActionCard({ kpiId, action, defaultOpen, targeted }: { kpiId: string; a
             })}
           </ul>
         </fieldset>
-        <div className="flex flex-col items-start gap-2 rounded-2xl bg-panel px-4 py-3 sm:flex-row sm:gap-x-3">
+        <div className="flex flex-col items-start gap-2 rounded-2xl bg-plot px-4 py-3 sm:flex-row sm:gap-x-3">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-ink-3">Impact</p>
             <p className="tabular mt-1 max-w-[68ch] text-[13px] font-medium leading-[1.5] text-ink">{action.impact}</p>

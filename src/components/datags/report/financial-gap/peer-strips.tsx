@@ -13,7 +13,7 @@ import { useId } from "react";
 import { motion } from "motion/react";
 import type { FinancialGap, PeerMeasure } from "@/data/report";
 import { formatINR, formatPct } from "@/lib/format-inr";
-import { BlockTitle, DrawBar, ProvenanceTags, SrTable } from "./shared";
+import { BlockTitle, ChartFrame, DrawBar, ProvenanceTags, SrTable } from "./shared";
 import { DRAW, EASE, useDrawn } from "./motion";
 
 function fmt(m: PeerMeasure, v: number) {
@@ -64,7 +64,7 @@ function Strip({ m }: { m: PeerMeasure }) {
           You {fmt(m, m.you)}
         </motion.span>
         {/* Track */}
-        <span className="absolute inset-x-0 top-[27px] h-1.5 rounded-full bg-sunk" />
+        <span className="absolute inset-x-0 top-[27px] h-1.5 rounded-full bg-ink/[0.07]" />
         {band ? (
           <span
             className="absolute top-[24px] h-3 rounded-full border border-data-600 bg-data-200"
@@ -123,11 +123,13 @@ export function PeerStrips({ gap, index, anchorId }: { gap: FinancialGap; index?
   return (
     <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-4">
       <BlockTitle id={titleId} index={index} sub="Your value against early-stage companies and sector ranges">How you compare</BlockTitle>
+      <ChartFrame>
       <ul className="flex flex-col gap-4">
         {gap.peers.map((m) => (
           <Strip key={m.id} m={m} />
         ))}
       </ul>
+      </ChartFrame>
       <SrTable
         caption="How you compare"
         head={["Measure", "You", "Median", "Range", "Rating", "Basis"]}

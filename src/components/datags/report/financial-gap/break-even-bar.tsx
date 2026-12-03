@@ -16,7 +16,7 @@ import { CaretDownIcon, CheckCircleIcon, WarningCircleIcon } from "@phosphor-ico
 import { cn } from "@/lib/utils";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatPct, lakhToRupees } from "@/lib/format-inr";
-import { BlockTitle, Caption, SourceTag, SrTable } from "./shared";
+import { BlockTitle, ChartFrame, Caption, SourceTag, SrTable } from "./shared";
 import { DRAW, EASE, useDrawn } from "./motion";
 import { cushion, scenario } from "./maths";
 
@@ -60,6 +60,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
         How close FY25 came to break-even
       </BlockTitle>
 
+      <ChartFrame className="flex flex-col gap-5">
       <div ref={ref} role="img" aria-label={`Break-even bar. ${summary} Operating income ${formatINR(oi)}.`}>
         <div className="relative h-6 text-xs">
           <motion.span
@@ -75,7 +76,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
         <div className="relative h-11 rounded-[12px] bg-white ring-1 ring-inset ring-line">
           {/* Revenue up to break-even */}
           <motion.div
-            className="absolute inset-0 rounded-[10px] bg-data-400"
+            className="hatch-violet absolute inset-0 rounded-[10px]"
             initial={{ clipPath: span(0, 0) }}
             animate={{ clipPath: span(0, neutralTo) }}
             transition={touched ? move : enter}
@@ -124,13 +125,14 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
       </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] bg-data-400" />Revenue up to break-even</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch-violet size-2.5 rounded-[3px]" />Revenue up to break-even</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] bg-data" />Cushion</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch size-2.5 rounded-[3px] border border-data-2-ink text-data-2" />Shortfall</span>
       </div>
 
+      </ChartFrame>
       {readOnly ? null : (
-        <div className="flex flex-col gap-3 rounded-[16px] border border-line bg-panel p-4 sm:p-5">
+        <div className="flex flex-col gap-3 rounded-[16px] border border-line bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor={sliderId} className="text-sm font-medium text-ink">If revenue fell by</label>
             <output htmlFor={sliderId} className="tabular text-sm font-medium text-ink">{formatINR(loss)}</output>

@@ -96,6 +96,17 @@
   background-image: repeating-linear-gradient(-45deg, currentColor 0 1.5px, transparent 1.5px 5px);
 }
 
+/* Report charts: context marks are a fine diagonal hatch in a data colour on its pale tint; the number that
+   matters is solid. Violet = data, coral = costs and projections. */
+@utility hatch-violet {
+  background-color: var(--color-data-50);
+  background-image: repeating-linear-gradient(-45deg, var(--color-data-400) 0 1.5px, transparent 1.5px 6px);
+}
+@utility hatch-coral {
+  background-color: var(--color-data-2-soft);
+  background-image: repeating-linear-gradient(-45deg, var(--color-data-2) 0 1.5px, transparent 1.5px 6px);
+}
+
 /* Vertical light beams, faded out downwards — the hero texture from the references. */
 @utility beams {
   background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.7) 0 1px, rgb(255 255 255 / 0) 1px 6.25%);

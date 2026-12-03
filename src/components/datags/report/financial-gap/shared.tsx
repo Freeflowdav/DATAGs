@@ -99,6 +99,11 @@ export function BlockTitle({ id, children, sub, index }: { id?: string; children
   );
 }
 
+/** The neutral panel every chart sits on: the plot surface, a faint inset edge, even padding. */
+export function ChartFrame({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("rounded-[16px] bg-plot p-4 ring-1 ring-inset ring-ink/[0.04] sm:p-6", className)}>{children}</div>;
+}
+
 /** Muted caption under a chart. */
 export function Caption({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={cn("max-w-[68ch] text-[13px] leading-[1.5] text-ink-2", className)}>{children}</p>;

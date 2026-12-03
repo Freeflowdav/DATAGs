@@ -55,7 +55,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
     <div>
       {/* The verdict leads the section: headline and its one supporting line on the left, the cushion graphic
           on the right showing the same point. Stacks on smaller screens, text first. */}
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-10">
+      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-10">
         <div>
           {/* text-effect adds its own screen-reader copy of the sentence and hides the animated words. */}
           <p id={titleId} className="max-w-[20ch] text-balance text-[30px] font-medium leading-[1.08] tracking-[-0.035em] text-ink sm:text-[38px]">
@@ -81,7 +81,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
             <dt className={cn("flex items-center gap-2.5 text-[13px]", f.emphasis ? "font-medium text-data" : "text-ink-2")}>
               <span
                 aria-hidden
-                className={cn("grid size-8 shrink-0 place-items-center rounded-[10px]", f.emphasis ? "bg-data text-white" : "bg-sunk text-ink-2")}
+                className={cn("grid size-8 shrink-0 place-items-center rounded-[10px]", f.emphasis ? "bg-data text-white" : "bg-ink/[0.05] text-ink-2")}
               >
                 <f.icon className="size-4" weight={f.emphasis ? "fill" : "regular"} />
               </span>

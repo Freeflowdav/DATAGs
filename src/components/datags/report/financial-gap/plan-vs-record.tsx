@@ -1,8 +1,8 @@
 /*
   4. Plan vs record: the founder's deck projections against the filed accounts, drawn like a report spread.
   Each row is a large value, a dotted leader and a bar labelled at its end. Filed revenue is the primary (solid
-  violet); deck projections are the complementary coral, fading out along the bar, with a dashed edge so
-  "projected" never relies on colour. A vertical filed line drops through the deck rows, so each projection reads
+  violet); deck projections are the complementary coral as a hatch with a dashed edge, so "projected" never
+  relies on colour. A vertical filed line drops through the deck rows, so each projection reads
   against what was actually filed, and the first year's overshoot is called out (+12.1 vs filed).
 
   Motion: the filed bar draws first, the filed line drops, the deck bars draw in sequence, the call-out fades in.
@@ -15,11 +15,11 @@ import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { FinancialGap } from "@/data/report";
 import { formatLakhValue } from "@/lib/format-inr";
-import { BlockTitle, Caption, DrawBar, SourceTag, SrTable } from "./shared";
+import { BlockTitle, ChartFrame, Caption, DrawBar, SourceTag, SrTable } from "./shared";
 import { DRAW, EASE, STAGGER, useDrawn } from "./motion";
 
-/** Coral, strong at ₹0 and fading toward the projection's end, as in the reference spread. */
-const DECK_FILL = "bg-[linear-gradient(90deg,var(--color-data-2)_0%,color-mix(in_oklab,var(--color-data-2)_55%,white)_55%,color-mix(in_oklab,var(--color-data-2)_14%,white)_100%)]";
+/** Deck projections: coral hatch with a dashed edge, never a solid bar, so "projected" reads by texture and line. */
+const DECK_FILL = "hatch-coral";
 const ROW = "grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 sm:grid-cols-[88px_minmax(0,1fr)]";
 
 export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; index?: number; anchorId?: string }) {
@@ -57,6 +57,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
         </button>
       </div>
 
+      <ChartFrame className="flex flex-col gap-5">
       <ol
         ref={ref}
         role="img"
@@ -86,7 +87,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
                   ) : split ? (
                     <>
                       <span className={cn("h-full border-[1.5px] border-r-0 border-dashed border-data-2-ink", DECK_FILL)} style={{ width: `${(r.online / r.total) * 100}%` }} />
-                      <span className="hatch h-full border-[1.5px] border-dashed border-data-2-ink bg-white text-data-2/45" style={{ width: `${(r.product / r.total) * 100}%` }} />
+                      <span className="h-full border-[1.5px] border-dashed border-data-2-ink bg-data-2-soft" style={{ width: `${(r.product / r.total) * 100}%` }} />
                     </>
                   ) : (
                     <span className={cn("h-full w-full rounded-[4px] border-[1.5px] border-dashed border-data-2-ink", DECK_FILL)} />
@@ -94,7 +95,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
                 </DrawBar>
                 {/* Label at the bar's end, on the leader line */}
                 <motion.span
-                  className="absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap bg-surface pl-2 pr-1 text-[13px] text-ink-2 sm:block"
+                  className="absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap bg-plot pl-2 pr-1 text-[13px] text-ink-2 sm:block"
                   style={{ left: `${pct(r.total)}%` }}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: drawn ? 1 : 0 }}
@@ -147,10 +148,11 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
           Projected in deck{split ? ": online classes" : ""}
         </span>
         {split ? (
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch size-2.5 rounded-[3px] border border-dashed border-data-2-ink text-data-2/45" />Projected in deck: product</span>
+          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] border border-dashed border-data-2-ink bg-data-2-soft" />Projected in deck: product</span>
         ) : null}
         <SourceTag source="deck" />
       </div>
+      </ChartFrame>
       <Caption>
         Filed accounts don't separate service from product, so the deck's 70/30 mix and Padakattu kit growth can't be checked yet.
       </Caption>

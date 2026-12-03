@@ -9,6 +9,7 @@
   zoom → the zoomed column fills to break-even → the cushion fills above it → the bracket and labels appear.
   Instant with prefers-reduced-motion. Same encoding as the break-even bar: grey up to break-even, violet cushion.
 */
+import { useId } from "react";
 import { motion } from "motion/react";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatPct, lakhToRupees } from "@/lib/format-inr";
@@ -28,6 +29,7 @@ const Z_BOT = ZOOM.y + ZOOM.h - PAD.bottom;
 
 export function CushionGraphic({ gap }: { gap: FinancialGap }) {
   const { ref, drawn, instant } = useDrawn<HTMLDivElement>();
+  const hatchId = `hatch-${useId().replace(/:/g, "")}`;
   const revenue = gap.revenueLakh;
   const be = gap.breakEven.breakEvenRevenueLakh;
   const c = cushion(gap);
@@ -48,8 +50,15 @@ export function CushionGraphic({ gap }: { gap: FinancialGap }) {
   )}, leaving a cushion of ${formatINR(c.rupees)}, ${formatPct(c.pct)} of revenue.`;
 
   return (
-    <div ref={ref} className="w-full max-w-[440px]">
+    <div ref={ref} className="w-full max-w-[480px] rounded-[16px] bg-plot p-4 ring-1 ring-inset ring-ink/[0.04] sm:p-6">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full overflow-visible">
+        {/* Context in violet hatch (the hatch-violet utility, drawn as an SVG pattern); the cushion in solid violet. */}
+        <defs>
+          <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" className="fill-data-50" />
+            <rect width="1.5" height="6" className="fill-data-400" />
+          </pattern>
+        </defs>
         {/* ---- Full column, ₹0 to revenue ---- */}
         <text x={COL.x + COL.w / 2} y={BASE + 16} textAnchor="middle" className="fill-ink-3 text-[11px]">₹0</text>
         <motion.g
@@ -58,7 +67,7 @@ export function CushionGraphic({ gap }: { gap: FinancialGap }) {
           animate={{ scaleY: show }}
           transition={at(0, 0.9)}
         >
-          <rect x={COL.x} y={y(be) + 1} width={COL.w} height={BASE - y(be) - 1} className="fill-data-400" />
+          <rect x={COL.x} y={y(be) + 1} width={COL.w} height={BASE - y(be) - 1} fill={`url(#${hatchId})`} />
           <rect x={COL.x} y={y(revenue)} width={COL.w} height={y(be) - y(revenue)} className="fill-data" />
         </motion.g>
         <motion.text
@@ -113,7 +122,7 @@ export function CushionGraphic({ gap }: { gap: FinancialGap }) {
           animate={{ opacity: show, scale: drawn ? 1 : 0.96 }}
           transition={at(1.2, 0.45)}
         >
-          <rect x={ZOOM.x} y={ZOOM.y} width={ZOOM.w} height={ZOOM.h} rx={14} className="fill-panel stroke-line" strokeWidth={1} />
+          <rect x={ZOOM.x} y={ZOOM.y} width={ZOOM.w} height={ZOOM.h} rx={14} className="fill-white stroke-line" strokeWidth={1} />
           <text x={ZOOM.x + ZOOM.w / 2} y={ZOOM.y + ZOOM.h + 16} textAnchor="middle" className="fill-ink-3 text-[11px]">
             Zoomed: {formatINR(lakhToRupees(lo))} to {formatINR(lakhToRupees(top))}
           </text>
@@ -126,7 +135,7 @@ export function CushionGraphic({ gap }: { gap: FinancialGap }) {
           width={ZCOL.w}
           height={Z_BOT - zy(be)}
           rx={4}
-          className="fill-data-400"
+          fill={`url(#${hatchId})`}
           style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
           initial={{ scaleY: 0 }}
           animate={{ scaleY: show }}

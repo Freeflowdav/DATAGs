@@ -100,13 +100,13 @@ export function DataCompleteness({ gap, variant = "founder", index, anchorId }: 
           </p>
         </div>
       </div>
-      <ul className="rounded-[16px] bg-sunk/70 p-5">
+      <ul className="rounded-[16px] bg-plot p-5">
         {gap.dataSources.map((row) => (
           <Row key={row.id} row={row} investor={investor} />
         ))}
       </ul>
       {gap.notAPriority.length && !investor ? (
-        <div className="rounded-[20px] border border-line bg-panel px-5 py-4">
+        <div className="rounded-[20px] border border-line bg-plot px-5 py-4">
           <Disclosure label="Not a priority right now">
             <ul className="flex flex-col gap-3">
               {gap.notAPriority.map((n) => (
