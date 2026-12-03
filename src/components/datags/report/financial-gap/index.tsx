@@ -21,7 +21,7 @@ export type GapVariant = "founder" | "investor";
 function SourceFooter({ report }: { report: KpiReport }) {
   const { sources, plan } = report.financialGap;
   return (
-    <footer className="flex flex-col gap-1.5 border-t border-line pt-5 text-xs leading-[1.5] text-ink-3">
+    <footer className="flex flex-col gap-1.5 border-t border-line pt-6 text-xs leading-[1.5] text-ink-3">
       <p className="max-w-[68ch]">
         Sources: {sources.filing}, pitch deck {plan.deckDate ?? "(date not on file)"}, DATAgs cohorts {sources.cohorts.join(" / ")},{" "}
         {sources.reference} · Last rescored {report.generatedOn}
@@ -52,11 +52,12 @@ export function FinancialGapSection({
 }) {
   const gap = report.financialGap;
   const at = (block: GapBlock) => reportAnchors.gapBlock(report.kpiId, block);
+  // One rhythm for the whole section: blocks sit 96px (phones) / 128px apart, with a hairline halfway.
   const divider = <hr className="border-line" />;
 
   if (variant === "investor") {
     return (
-      <div className="flex flex-col gap-10 sm:gap-12">
+      <div className="flex flex-col gap-12 sm:gap-16">
         <PlanVsRecord gap={gap} index={1} anchorId={at("plan")} />
         {divider}
         <BreakEvenBar gap={gap} readOnly index={2} anchorId={at("break-even")} />
@@ -70,8 +71,9 @@ export function FinancialGapSection({
   }
 
   return (
-    <div className="flex flex-col gap-10 sm:gap-12">
+    <div className="flex flex-col gap-12 sm:gap-16">
       <VerdictBand gap={gap} titleId={verdictId} />
+      {divider}
       <BreakEvenBar gap={gap} index={1} anchorId={at("break-even")} />
       {divider}
       <CostWaterfall gap={gap} index={2} anchorId={at("waterfall")} />

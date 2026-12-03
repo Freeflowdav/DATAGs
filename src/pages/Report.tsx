@@ -82,7 +82,7 @@ function KpiReportBody({ kpiId }: { kpiId: string }) {
           Financial gap and opportunity
           <span aria-hidden className="ml-1 align-top text-[0.7em] text-data-2">*</span>
         </h2>
-        <div className="mt-6 border-t border-line pt-8">
+        <div className="mt-8 border-t border-line pt-12">
           <FinancialGapSection report={report} variant="founder" targetId={targetId} />
         </div>
       </Card>

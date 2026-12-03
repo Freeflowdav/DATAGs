@@ -123,7 +123,7 @@ function Strip({ m }: { m: PeerMeasure }) {
 export function PeerStrips({ gap, index, anchorId }: { gap: FinancialGap; index?: number; anchorId?: string }) {
   const titleId = useId();
   return (
-    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-4">
+    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-6 sm:gap-8">
       <BlockTitle id={titleId} index={index} sub="Your value against early-stage companies and sector ranges">How you compare</BlockTitle>
       <ChartFrame>
       <ul className="flex flex-col gap-4">

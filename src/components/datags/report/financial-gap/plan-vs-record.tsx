@@ -41,7 +41,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
   ];
 
   return (
-    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-5">
+    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-6 sm:gap-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <BlockTitle id={titleId} index={index}>Deck projections vs filed accounts (₹ lakh, total revenue)</BlockTitle>
         <button

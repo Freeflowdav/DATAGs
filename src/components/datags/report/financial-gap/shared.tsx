@@ -85,15 +85,15 @@ export function SrTable({ caption, head, rows }: { caption: string; head: string
 export function BlockTitle({ id, children, sub, index }: { id?: string; children: ReactNode; sub?: ReactNode; index?: number }) {
   return (
     <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[36px_minmax(0,1fr)]">
-      <span aria-hidden className="tabular text-[13px] font-medium text-ink-3 sm:pt-[5px]">
+      <span aria-hidden className="tabular text-[13px] font-medium text-ink-3 sm:pt-[7px]">
         {index !== undefined ? String(index).padStart(2, "0") : ""}
       </span>
       <div className="min-w-0">
-        <h3 id={id} className="text-balance text-[20px] font-medium leading-[1.2] tracking-[-0.025em] text-ink sm:text-[22px]">
+        <h3 id={id} className="text-balance text-[21px] font-medium leading-[1.2] tracking-[-0.025em] text-ink sm:text-[24px]">
           {children}
           <span aria-hidden className="ml-1 align-top text-[0.8em] text-data-2">*</span>
         </h3>
-        {sub ? <p className="mt-1.5 max-w-[68ch] text-[13px] leading-[1.5] text-ink-2">{sub}</p> : null}
+        {sub ? <p className="mt-2 max-w-[68ch] text-sm leading-[1.55] text-ink-2">{sub}</p> : null}
       </div>
     </div>
   );

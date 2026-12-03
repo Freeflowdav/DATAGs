@@ -126,7 +126,7 @@ function ActionCard({ kpiId, action, defaultOpen, targeted }: { kpiId: string; a
 export function ActionList({ kpiId, actions, targetId, index, anchorId }: { kpiId: string; actions: GapAction[]; targetId?: string; index?: number; anchorId?: string }) {
   const titleId = useId();
   return (
-    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-4">
+    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-6 sm:gap-8">
       <BlockTitle id={titleId} index={index} sub="Ranked by how much each protects or grows operating income">Where to act</BlockTitle>
       <ol className="flex flex-col gap-3">
         {actions.map((a, i) => (

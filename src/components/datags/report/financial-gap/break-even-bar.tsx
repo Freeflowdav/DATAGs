@@ -55,7 +55,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
     : `Revenue ${formatINR(lakhToRupees(s.revenueLakh))} is ${formatINR(lakhToRupees(s.revenueLakh - beLakh))} above break-even ${formatINR(lakhToRupees(beLakh))}.`;
 
   return (
-    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-5">
+    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-6 sm:gap-8">
       <BlockTitle id={titleId} index={index} sub="Revenue against the point where FY25 would have made neither a profit nor a loss">
         How close FY25 came to break-even
       </BlockTitle>

@@ -101,22 +101,22 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
           <motion.p
             {...enter(0.08)}
             id={titleId}
-            className="isolate mt-5 max-w-[19ch] text-balance text-[30px] font-medium leading-[1.1] tracking-[-0.035em] text-ink sm:text-[40px]"
+            className="isolate mt-6 max-w-[19ch] text-balance text-[32px] font-medium leading-[1.08] tracking-[-0.04em] text-ink sm:text-[44px]"
           >
             <Headline text={gap.verdict.headline} emphasis={gap.verdict.emphasis} />
           </motion.p>
-          <motion.p {...enter(0.16)} className="mt-5 max-w-[48ch] text-[15px] leading-[1.65] text-ink-2 sm:text-base">
+          <motion.p {...enter(0.16)} className="mt-6 max-w-[48ch] text-[15px] leading-[1.65] text-ink-2 sm:text-base">
             {gap.verdict.supporting}
           </motion.p>
         </div>
         <CushionGraphic gap={gap} />
       </div>
 
-      <dl className="mt-10 grid border-y border-line sm:grid-cols-[1fr_1fr_1.25fr] sm:divide-x sm:divide-line max-sm:divide-y max-sm:divide-line">
+      <dl className="mt-14 grid border-y border-line sm:grid-cols-[1fr_1fr_1.25fr] sm:divide-x sm:divide-line max-sm:divide-y max-sm:divide-line">
         {figures.map((f) => (
           <div
             key={f.label}
-            className={cn("flex flex-col gap-1 py-5 sm:px-6 sm:first:pl-0", f.emphasis && "bg-data-50 max-sm:-mx-6 max-sm:px-6 sm:rounded-none")}
+            className={cn("flex flex-col gap-1 py-6 sm:px-7 sm:first:pl-0", f.emphasis && "bg-data-50 max-sm:-mx-6 max-sm:px-6 sm:rounded-none")}
           >
             <dt className={cn("flex items-center gap-2.5 text-[13px]", f.emphasis ? "font-medium text-data" : "text-ink-2")}>
               <span
@@ -127,7 +127,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
               </span>
               {f.label}
             </dt>
-            <dd className={cn("tabular mt-3 flex items-center gap-3 font-medium leading-none tracking-[-0.035em]", f.emphasis ? "text-[44px] text-data sm:text-[52px]" : "text-[36px] text-ink sm:text-[40px]")}>
+            <dd className={cn("tabular mt-3 flex items-center gap-3 font-medium leading-none tracking-[-0.035em]", f.emphasis ? "text-[34px] text-data sm:text-[40px]" : "text-[28px] text-ink sm:text-[32px]")}>
               {f.value}
               {f.badge ? (
                 <span
@@ -141,8 +141,8 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
                 </span>
               ) : null}
             </dd>
-            <dd className="tabular mt-1 text-[13px] text-ink-2">{f.note}</dd>
-            <dd className="mt-2">
+            <dd className="tabular mt-2 text-[13px] text-ink-2">{f.note}</dd>
+            <dd className="mt-3">
               <ProvenanceTags provenance={f.provenance} />
             </dd>
           </div>

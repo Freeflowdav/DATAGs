@@ -33,7 +33,7 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
   ]);
 
   return (
-    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-4">
+    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-6 sm:gap-8">
       <BlockTitle id={titleId} index={index}>Where FY25 revenue went (₹ lakh)</BlockTitle>
       {/* The chart and the pictogram share one neutral panel; the pictogram sits on white inside it. */}
       <ChartFrame className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_212px] lg:items-start lg:gap-10">
