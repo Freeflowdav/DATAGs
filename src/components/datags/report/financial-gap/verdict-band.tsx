@@ -1,16 +1,16 @@
 /*
-  1. Verdict: the headline, one supporting line and the three figures everything else explains.
-  The headline is the section's one text entrance (words fade in from a blur). The figures sit in one row
-  divided by hairlines rather than three equal cards; the cushion, the number that matters, carries the accent.
+  1. Verdict: a status chip (profit or loss), the headline with its key figure highlighted, one supporting line,
+  and the margin graphic beside it showing the same point. Then the three figures everything else explains, in one
+  row divided by hairlines; the cushion, the number that matters, carries the accent.
 */
 import type { Icon } from "@phosphor-icons/react";
-import { CoinsIcon, LifebuoyIcon, TrendUpIcon } from "@phosphor-icons/react";
-import { useReducedMotion } from "motion/react";
+import { ArrowUpIcon, CheckCircleIcon, CoinsIcon, LifebuoyIcon, TrendUpIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { FinancialGap, Provenance } from "@/data/report";
 import { formatINR, formatPct, lakhToRupees } from "@/lib/format-inr";
-import { TextEffect } from "@/components/motion-primitives/text-effect";
 import { ProvenanceTags } from "./shared";
+import { EASE } from "./motion";
 import { cushion } from "./maths";
 import { CushionGraphic } from "./cushion-graphic";
 
@@ -21,6 +21,24 @@ interface Figure {
   provenance: Provenance;
   icon: Icon;
   emphasis?: boolean;
+  /** A small "Profit" / "Loss" badge beside the value. */
+  badge?: "profit" | "loss";
+}
+
+/** The headline with `emphasis` set in violet and underlined by a soft violet bar. */
+function Headline({ text, emphasis }: { text: string; emphasis: string }) {
+  const at = text.indexOf(emphasis);
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="relative whitespace-nowrap text-data">
+        <span aria-hidden className="absolute inset-x-0 bottom-[0.06em] -z-10 h-[0.28em] rounded-full bg-data-100" />
+        {emphasis}
+      </span>
+      {text.slice(at + emphasis.length)}
+    </>
+  );
 }
 
 export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: string }) {
@@ -40,6 +58,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
       note: `${formatPct((gap.operatingIncomeLakh / gap.revenueLakh) * 100)} of revenue`,
       provenance: { source: "filed", confidence: "high" },
       icon: CoinsIcon,
+      badge: gap.operatingIncomeLakh >= 0 ? "profit" : "loss",
     },
     {
       label: "Cushion above break-even",
@@ -51,23 +70,44 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
     },
   ];
 
+  const profitable = gap.operatingIncomeLakh >= 0;
+  const enter = (delay: number) =>
+    reduce ? { initial: false as const } : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: EASE, delay } };
+
   return (
     <div>
-      {/* The verdict leads the section: headline and its one supporting line on the left, the cushion graphic
+      {/* The verdict leads the section: status, headline and one supporting line on the left, the margin graphic
           on the right showing the same point. Stacks on smaller screens, text first. */}
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-10">
-        <div>
-          {/* text-effect adds its own screen-reader copy of the sentence and hides the animated words. */}
-          <p id={titleId} className="max-w-[20ch] text-balance text-[30px] font-medium leading-[1.08] tracking-[-0.035em] text-ink sm:text-[38px]">
-            {reduce ? (
-              gap.verdict.headline
-            ) : (
-              <TextEffect as="span" per="word" preset="fade-in-blur" speedReveal={1.6} speedSegment={0.7}>
-                {gap.verdict.headline}
-              </TextEffect>
+      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-12">
+        <div className="flex flex-col items-start">
+          <motion.p
+            {...enter(0)}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-full pl-2 pr-3 text-[13px] font-medium",
+              profitable ? "bg-data-50 text-data ring-1 ring-inset ring-data-200" : "bg-data-2-soft text-data-2-ink ring-1 ring-inset ring-data-2/30",
             )}
-          </p>
-          <p className="mt-5 max-w-[46ch] text-base leading-[1.6] text-ink-2">{gap.verdict.supporting}</p>
+          >
+            {profitable ? (
+              <CheckCircleIcon aria-hidden weight="fill" className="size-[18px]" />
+            ) : (
+              <WarningCircleIcon aria-hidden weight="fill" className="size-[18px]" />
+            )}
+            {gap.verdict.status}
+            <span aria-hidden className="mx-0.5 h-3.5 w-px bg-current opacity-25" />
+            <span className="tabular">
+              {formatINR(lakhToRupees(gap.operatingIncomeLakh))} operating {profitable ? "profit" : "loss"}
+            </span>
+          </motion.p>
+          <motion.p
+            {...enter(0.08)}
+            id={titleId}
+            className="isolate mt-5 max-w-[19ch] text-balance text-[30px] font-medium leading-[1.1] tracking-[-0.035em] text-ink sm:text-[40px]"
+          >
+            <Headline text={gap.verdict.headline} emphasis={gap.verdict.emphasis} />
+          </motion.p>
+          <motion.p {...enter(0.16)} className="mt-5 max-w-[48ch] text-[15px] leading-[1.65] text-ink-2 sm:text-base">
+            {gap.verdict.supporting}
+          </motion.p>
         </div>
         <CushionGraphic gap={gap} />
       </div>
@@ -87,8 +127,19 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
               </span>
               {f.label}
             </dt>
-            <dd className={cn("tabular mt-3 font-medium leading-none tracking-[-0.035em]", f.emphasis ? "text-[44px] text-data sm:text-[52px]" : "text-[36px] text-ink sm:text-[40px]")}>
+            <dd className={cn("tabular mt-3 flex items-center gap-3 font-medium leading-none tracking-[-0.035em]", f.emphasis ? "text-[44px] text-data sm:text-[52px]" : "text-[36px] text-ink sm:text-[40px]")}>
               {f.value}
+              {f.badge ? (
+                <span
+                  className={cn(
+                    "inline-flex h-6 items-center gap-1 rounded-full pl-1.5 pr-2.5 text-xs tracking-normal",
+                    f.badge === "profit" ? "bg-data-50 text-data" : "bg-data-2-soft text-data-2-ink",
+                  )}
+                >
+                  <ArrowUpIcon aria-hidden weight="bold" className={cn("size-3", f.badge === "loss" && "rotate-180")} />
+                  {f.badge === "profit" ? "Profit" : "Loss"}
+                </span>
+              ) : null}
             </dd>
             <dd className="tabular mt-1 text-[13px] text-ink-2">{f.note}</dd>
             <dd className="mt-2">

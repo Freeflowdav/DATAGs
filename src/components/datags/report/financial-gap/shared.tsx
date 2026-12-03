@@ -99,9 +99,20 @@ export function BlockTitle({ id, children, sub, index }: { id?: string; children
   );
 }
 
-/** The neutral panel every chart sits on: the plot surface, a faint inset edge, even padding. */
+/** The panel every chart sits on: a pale ground that warms toward violet at its base, even padding. */
 export function ChartFrame({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-[16px] bg-plot p-4 ring-1 ring-inset ring-ink/[0.04] sm:p-6", className)}>{children}</div>;
+  return <div className={cn("chart-ground rounded-[20px] p-4 sm:p-6", className)}>{children}</div>;
+}
+
+/** "Label | value" in a white pill, the read-out row above a chart. */
+export function StatPill({ label, value, tone = "data" }: { label: string; value: ReactNode; tone?: "data" | "warn" | "ink" }) {
+  return (
+    <span className="inline-flex h-8 items-center gap-2 rounded-full bg-white px-3 text-xs text-ink sm:h-9 sm:gap-2.5 sm:px-4 sm:text-[13px] shadow-[0_1px_2px_rgb(20_16_60/0.05),0_4px_12px_-4px_rgb(20_16_60/0.08)] ring-1 ring-ink/[0.04]">
+      {label}
+      <span aria-hidden className="h-3.5 w-px bg-line-2" />
+      <span className={cn("tabular font-medium", tone === "data" ? "text-data" : tone === "warn" ? "text-data-2-ink" : "text-ink")}>{value}</span>
+    </span>
+  );
 }
 
 /** Muted caption under a chart. */

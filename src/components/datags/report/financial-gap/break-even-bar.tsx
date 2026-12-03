@@ -16,7 +16,7 @@ import { CaretDownIcon, CheckCircleIcon, WarningCircleIcon } from "@phosphor-ico
 import { cn } from "@/lib/utils";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatPct, lakhToRupees } from "@/lib/format-inr";
-import { BlockTitle, ChartFrame, Caption, SourceTag, SrTable } from "./shared";
+import { BlockTitle, ChartFrame, Caption, SourceTag, SrTable, StatPill } from "./shared";
 import { DRAW, EASE, useDrawn } from "./motion";
 import { cushion, scenario } from "./maths";
 
@@ -61,10 +61,20 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
       </BlockTitle>
 
       <ChartFrame className="flex flex-col gap-5">
+      {/* Read-outs, like the reference's metric pills; they follow the slider. */}
+      <div aria-hidden className="flex flex-wrap justify-center gap-2">
+        <StatPill label="Revenue" value={`₹${s.revenueLakh.toFixed(2)}L`} tone="ink" />
+        <StatPill label="Break-even" value={`₹${beLakh.toFixed(2)}L`} tone="ink" />
+        <StatPill
+          label={s.below ? "Shortfall" : "Cushion"}
+          value={formatINR(lakhToRupees(Math.abs(s.revenueLakh - beLakh)))}
+          tone={s.below ? "warn" : "data"}
+        />
+      </div>
       <div ref={ref} role="img" aria-label={`Break-even bar. ${summary} Operating income ${formatINR(oi)}.`}>
-        <div className="relative h-6 text-xs">
+        <div className="relative h-7 text-xs">
           <motion.span
-            className="tabular absolute bottom-1 whitespace-nowrap font-medium text-ink"
+            className="tabular absolute bottom-2.5 whitespace-nowrap font-medium text-data-700"
             style={{ left: `${p(beLakh)}%`, x: "-85%" }}
             initial={{ opacity: 0 }}
             animate={{ opacity: drawn ? 1 : 0 }}
@@ -73,21 +83,24 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
             Break-even {formatINR(lakhToRupees(beLakh))}
           </motion.span>
         </div>
-        <div className="relative h-11 rounded-[12px] bg-white ring-1 ring-inset ring-line">
-          {/* Revenue up to break-even */}
+        <div className="relative h-12 rounded-[12px] bg-white ring-1 ring-inset ring-line">
+          {/* Revenue up to break-even: a ghost bar */}
           <motion.div
-            className="hatch-violet absolute inset-0 rounded-[10px]"
+            className="bar-ghost absolute inset-0 rounded-[10px]"
             initial={{ clipPath: span(0, 0) }}
             animate={{ clipPath: span(0, neutralTo) }}
             transition={touched ? move : enter}
           />
-          {/* Cushion, opens after the neutral part has drawn */}
-          <motion.div
-            className="absolute inset-0 rounded-[10px] bg-data"
-            initial={{ clipPath: span(p(beLakh), p(beLakh)) }}
-            animate={{ clipPath: cushionClip }}
-            transition={touched ? move : { ...enter, delay: instant ? 0 : DRAW * 0.8 }}
-          />
+          {/* Cushion: the glowing bar, opens after the ghost part has drawn. The glow sits on the wrapper so it
+              follows the clip-path. */}
+          <div className="glow-shadow absolute inset-0">
+            <motion.div
+              className="bar-glow-x absolute inset-0 rounded-[10px]"
+              initial={{ clipPath: span(p(beLakh), p(beLakh)) }}
+              animate={{ clipPath: cushionClip }}
+              transition={touched ? move : { ...enter, delay: instant ? 0 : DRAW * 0.8 }}
+            />
+          </div>
           {/* Shortfall: hatched, outlined, in the danger colour */}
           <AnimatePresence>
             {s.below ? (
@@ -102,13 +115,20 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
               />
             ) : null}
           </AnimatePresence>
-          {/* Break-even marker */}
+          {/* Break-even: a dashed line with the white knob where it meets the bar */}
           <motion.div
-            className="absolute -inset-y-2 w-[3px] -translate-x-1/2 rounded-full bg-data-2-ink ring-2 ring-white"
+            className="absolute -inset-y-2.5 -translate-x-1/2 border-l-2 border-dashed border-data-700"
             style={{ left: `${p(beLakh)}%`, originY: 1 }}
             initial={{ scaleY: 0 }}
             animate={{ scaleY: drawn ? 1 : 0 }}
             transition={{ ...enter, delay: instant ? 0 : 0.4 }}
+          />
+          <motion.div
+            className="chart-knob absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${p(beLakh)}%` }}
+            initial={{ opacity: 0, scale: 0.4 }}
+            animate={{ opacity: drawn ? 1 : 0, scale: drawn ? 1 : 0.4 }}
+            transition={{ ...enter, delay: instant ? 0 : 0.7 }}
           />
         </div>
         <div className="relative mt-1.5 h-5 text-[11px] text-ink-3">
@@ -125,9 +145,10 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
       </div>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch-violet size-2.5 rounded-[3px]" />Revenue up to break-even</span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] bg-data" />Cushion</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-ghost size-2.5 rounded-[3px]" />Revenue up to break-even</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-glow size-2.5 rounded-[3px]" />Cushion</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch size-2.5 rounded-[3px] border border-data-2-ink text-data-2" />Shortfall</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 border-l-2 border-dashed border-data-700" />Break-even</span>
       </div>
 
       </ChartFrame>

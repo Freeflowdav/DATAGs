@@ -87,7 +87,11 @@ export interface DataSourceRow {
 
 export interface FinancialGap {
   verdict: {
+    /** Short status above the headline, e.g. "Profitable in FY25". */
+    status: string;
     headline: string;
+    /** The part of the headline to highlight (must appear in it verbatim). */
+    emphasis: string;
     supporting: string;
   };
   /** FY25, from the AOC-4 filing. */
@@ -161,8 +165,12 @@ const RFH_REPORT: KpiReport = {
     "Revenue has grown each year and the latest filing is cash-positive. The gaps are in unit economics that are not yet on the record: pricing, collections and proof that the product works.",
   financialGap: {
     verdict: {
-      headline: "FY25 was profitable, but only ₹41,000 of revenue separates it from a loss",
-      supporting: "Revenue rose 68.3% to ₹9.93 lakh. Fixed costs take up most of it, so small revenue swings decide the year.",
+      status: "Profitable in FY25",
+      headline: "FY25 made a profit, but a ₹41,000 dip in revenue would have wiped it out",
+      emphasis: "₹41,000 dip",
+      // ₹41,000 ÷ (₹9.93L ÷ 52 weeks) ≈ 2.1 weeks, assuming sales spread evenly over the year.
+      supporting:
+        "That's 4.1% of the year's revenue, about two weeks of average sales. Fixed costs take ₹85 of every ₹100 earned, so a small swing in revenue decides whether the year ends in profit or loss.",
     },
     revenueLakh: 9.93,
     revenueGrowthPct: 68.3,

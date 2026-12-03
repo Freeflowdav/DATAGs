@@ -46,7 +46,7 @@ function Strip({ m }: { m: PeerMeasure }) {
     .join(", ");
 
   return (
-    <li className="grid gap-x-6 gap-y-2 border-t border-line pt-4 first:border-t-0 first:pt-0 sm:grid-cols-[200px_minmax(0,1fr)_160px] sm:items-center">
+    <li className="grid gap-x-6 gap-y-2 border-t border-ink/[0.06] pt-4 first:border-t-0 first:pt-0 sm:grid-cols-[200px_minmax(0,1fr)_160px] sm:items-center">
       <div>
         <p className="text-[13px] font-medium text-ink">{m.label}</p>
         <p className="mt-0.5 text-xs text-ink-3">{m.scale === "log" ? "Log scale" : "Linear scale"}{m.lowerIsBetter ? " · lower is better" : ""}</p>
@@ -64,16 +64,16 @@ function Strip({ m }: { m: PeerMeasure }) {
           You {fmt(m, m.you)}
         </motion.span>
         {/* Track */}
-        <span className="absolute inset-x-0 top-[27px] h-1.5 rounded-full bg-ink/[0.07]" />
+        <span className="bar-ghost absolute inset-x-0 top-[26px] h-2 rounded-full" />
         {band ? (
           <span
-            className="absolute top-[24px] h-3 rounded-full border border-data-600 bg-data-200"
+            className="absolute top-[23px] h-3.5 rounded-full bg-data-100 ring-1 ring-inset ring-data-300"
             style={{ left: `${position(m, band[0])}%`, width: `${position(m, band[1]) - position(m, band[0])}%` }}
           />
         ) : null}
         {m.median !== null ? (
           <>
-            <span className="absolute top-[20px] h-5 w-[3px] -translate-x-1/2 rounded-full bg-data-2-ink" style={{ left: `${position(m, m.median)}%` }} />
+            <span className="absolute top-[18px] h-6 -translate-x-1/2 border-l-2 border-dashed border-data-700" style={{ left: `${position(m, m.median)}%` }} />
             <span
               className="tabular absolute top-[44px] whitespace-nowrap text-xs text-ink-2"
               style={{ left: `${position(m, m.median)}%`, transform: `translateX(${position(m, m.median) > 80 ? "-100%" : "-50%"})` }}
@@ -92,19 +92,21 @@ function Strip({ m }: { m: PeerMeasure }) {
           instant={instant}
           from={you >= anchor ? "left" : "right"}
           delay={0.15}
-          className="absolute top-[29px] h-0.5 rounded-full bg-data"
+          className="glow-shadow absolute top-[28px] h-1 rounded-full bg-data"
           style={{ left: `${Math.min(you, anchor)}%`, width: `${Math.abs(you - anchor)}%` }}
         />
         {/* A full-width layer moved by x, so the dot travels in % of the track without animating left.
             The clipping box (8px wider than the track each side) keeps the shifted layer from widening the page. */}
-        <span aria-hidden className="pointer-events-none absolute -inset-x-2 top-[21px] h-[18px] overflow-hidden">
+        <span aria-hidden className="pointer-events-none absolute -inset-x-3 top-[15px] h-[30px] overflow-hidden">
           <motion.span
-            className="absolute inset-y-0 left-2 right-2"
+            className="absolute inset-y-0 left-3 right-3"
             initial={{ x: `${anchor}%` }}
             animate={{ x: `${drawn ? you : anchor}%` }}
             transition={travel}
           >
-            <span className="absolute left-0 top-[2px] size-3.5 -translate-x-1/2 rounded-full bg-data ring-2 ring-white" />
+            <span className="absolute left-0 top-[7px] grid size-4 -translate-x-1/2 place-items-center rounded-full bg-white shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-data)_24%,transparent),0_2px_6px_rgb(30_20_90/0.28)]">
+              <span className="size-1.5 rounded-full bg-data" />
+            </span>
           </motion.span>
         </span>
       </div>

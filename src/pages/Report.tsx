@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { ClockIcon } from "@phosphor-icons/react";
-import { COMING_SOON_KPIS, ENABLED_KPIS, kpiLabel } from "@/config/kpis";
+import { ENABLED_KPIS, kpiLabel } from "@/config/kpis";
 import { GAP_BLOCKS, getKpiReport, reportAnchors, type KpiReport } from "@/data/report";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { useScrollSpy } from "@/lib/use-scroll-spy";
@@ -14,8 +14,7 @@ import { Reveal } from "@/components/datags/overview-sections";
 const SCROLL_MT = "scroll-mt-[156px] xl:scroll-mt-[104px]";
 
 /**
- * The index for every KPI report: the sections that are ready (with the Financial gap's blocks nested), then the
- * report's upcoming sections, then one group for the KPIs whose reports haven't launched.
+ * The index for every KPI report: the Financial gap section with its blocks nested.
  */
 function buildIndex(): ReportIndexGroup[] {
   const groups: ReportIndexGroup[] = ENABLED_KPIS.flatMap((kpi) => {
@@ -33,19 +32,10 @@ function buildIndex(): ReportIndexGroup[] {
             status: "ready" as const,
             children: GAP_BLOCKS.map((b) => ({ id: reportAnchors.gapBlock(kpi.id, b.id), title: b.title })),
           },
-          ...report.upcomingSections.map((s) => ({ id: `${kpi.id}-upcoming-${s.id}`, title: s.title, status: "coming" as const })),
         ],
       },
     ];
   });
-  if (COMING_SOON_KPIS.length) {
-    groups.push({
-      id: "coming-kpis",
-      label: "Other KPIs",
-      title: "Reports to come",
-      items: COMING_SOON_KPIS.map((k) => ({ id: `${k.id}-report-coming`, title: `${kpiLabel(k)} · ${k.name}`, status: "coming" as const })),
-    });
-  }
   return groups;
 }
 

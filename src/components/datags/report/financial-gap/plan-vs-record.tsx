@@ -1,7 +1,7 @@
 /*
   4. Plan vs record: the founder's deck projections against the filed accounts, drawn like a report spread.
-  Each row is a large value, a dotted leader and a bar labelled at its end. Filed revenue is the primary (solid
-  violet); deck projections are the complementary coral as a hatch with a dashed edge, so "projected" never
+  Each row is a large value, a dotted leader and a bar labelled at its end. Filed revenue is the primary (a
+  glowing violet); deck projections are pale coral ghost bars with a dashed edge, so "projected" never
   relies on colour. A vertical filed line drops through the deck rows, so each projection reads
   against what was actually filed, and the first year's overshoot is called out (+12.1 vs filed).
 
@@ -18,8 +18,8 @@ import { formatLakhValue } from "@/lib/format-inr";
 import { BlockTitle, ChartFrame, Caption, DrawBar, SourceTag, SrTable } from "./shared";
 import { DRAW, EASE, STAGGER, useDrawn } from "./motion";
 
-/** Deck projections: coral hatch with a dashed edge, never a solid bar, so "projected" reads by texture and line. */
-const DECK_FILL = "hatch-coral";
+/** Deck projections: a pale coral ghost bar with a dashed edge, never solid, so "projected" reads by its edge too. */
+const DECK_FILL = "bar-ghost-coral";
 const ROW = "grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 sm:grid-cols-[88px_minmax(0,1fr)]";
 
 export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; index?: number; anchorId?: string }) {
@@ -72,30 +72,30 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
               <span className={cn("tabular text-right text-[24px] font-medium leading-none tracking-[-0.03em] sm:text-[28px]", r.deck ? "text-ink" : "text-data")}>
                 {formatLakhValue(r.total)}
               </span>
-              <span className="relative h-11">
+              <span className={cn("relative h-11", !r.deck && "glow-shadow")}>
                 {/* Dotted leader from the value across the row */}
-                <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dotted border-data-2/60" />
+                <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dotted border-data-300" />
                 <DrawBar
                   drawn={drawn}
                   instant={instant}
                   delay={r.deck ? 0.35 + i * STAGGER * 2 : 0}
-                  className="absolute inset-y-0 left-0 flex overflow-hidden rounded-[4px]"
+                  className="absolute inset-y-0 left-0 flex overflow-hidden rounded-[8px]"
                   style={{ width: `${pct(r.total)}%` }}
                 >
                   {!r.deck ? (
-                    <span className="h-full w-full bg-data" />
+                    <span className="bar-glow-x h-full w-full" />
                   ) : split ? (
                     <>
                       <span className={cn("h-full border-[1.5px] border-r-0 border-dashed border-data-2-ink", DECK_FILL)} style={{ width: `${(r.online / r.total) * 100}%` }} />
-                      <span className="h-full border-[1.5px] border-dashed border-data-2-ink bg-data-2-soft" style={{ width: `${(r.product / r.total) * 100}%` }} />
+                      <span className="h-full border-[1.5px] border-dashed border-data-2-ink hatch-coral" style={{ width: `${(r.product / r.total) * 100}%` }} />
                     </>
                   ) : (
-                    <span className={cn("h-full w-full rounded-[4px] border-[1.5px] border-dashed border-data-2-ink", DECK_FILL)} />
+                    <span className={cn("h-full w-full rounded-[8px] border-[1.5px] border-dashed border-data-2-ink", DECK_FILL)} />
                   )}
                 </DrawBar>
                 {/* Label at the bar's end, on the leader line */}
                 <motion.span
-                  className="absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap bg-plot pl-2 pr-1 text-[13px] text-ink-2 sm:block"
+                  className="absolute top-1/2 ml-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(20_16_60/0.05),0_4px_12px_-4px_rgb(20_16_60/0.08)] sm:block"
                   style={{ left: `${pct(r.total)}%` }}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: drawn ? 1 : 0 }}
@@ -108,13 +108,23 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
                 {r.deck ? (
                   <motion.span
                     aria-hidden
-                    className="absolute -inset-y-1 w-0.5 -translate-x-1/2 bg-data"
+                    className="absolute -inset-y-1 -translate-x-1/2 border-l-2 border-dashed border-data-700"
                     style={{ left: `${pct(filed)}%`, originY: 0 }}
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: drawn ? 1 : 0 }}
                     transition={t(0.3 + i * 0.12)}
                   />
-                ) : null}
+                ) : (
+                  /* The knob where the filed line starts, at the end of the filed bar */
+                  <motion.span
+                    aria-hidden
+                    className="chart-knob absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: `${pct(filed)}%` }}
+                    initial={{ opacity: 0, scale: 0.4 }}
+                    animate={{ opacity: drawn ? 1 : 0, scale: drawn ? 1 : 0.4 }}
+                    transition={t(DRAW * 0.8)}
+                  />
+                )}
               </span>
             </div>
             {r.deck && i === 1 && firstGap !== null ? (
@@ -141,14 +151,14 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
       />
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] bg-data" />Filed</span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 w-0.5 bg-data" />Filed FY25 line</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-glow size-2.5 rounded-[3px]" />Filed</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 border-l-2 border-dashed border-data-700" />Filed FY25 line</span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className={cn("size-2.5 rounded-[3px] border border-dashed border-data-2-ink", DECK_FILL)} />
           Projected in deck{split ? ": online classes" : ""}
         </span>
         {split ? (
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] border border-dashed border-data-2-ink bg-data-2-soft" />Projected in deck: product</span>
+          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] border border-dashed border-data-2-ink hatch-coral" />Projected in deck: product</span>
         ) : null}
         <SourceTag source="deck" />
       </div>

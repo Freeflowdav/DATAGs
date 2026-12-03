@@ -53,24 +53,24 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
           return (
             <li key={r.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[176px_minmax(0,1fr)_64px]">
               <span className="col-span-2 text-[13px] text-ink-2 sm:col-span-1">{r.label}</span>
-              <span className="relative h-7">
+              <span className={cn("relative h-7", r.kind === "result" && "glow-shadow")}>
                 <DrawBar
                   drawn={drawn}
                   instant={instant}
                   from={r.kind === "change" ? "right" : "left"}
                   delay={i * STAGGER * 2}
                   className={cn(
-                    "absolute inset-y-0 rounded-[6px]",
-                    r.kind === "total" && "hatch-violet",
-                    r.kind === "change" && "border-[1.5px] border-data-2-ink bg-data-2-soft",
-                    r.kind === "result" && "bg-data",
+                    "absolute inset-y-0 rounded-[8px]",
+                    r.kind === "total" && "bar-ghost",
+                    r.kind === "change" && "bar-ghost-coral border border-dashed border-data-2-ink",
+                    r.kind === "result" && "bar-glow-x",
                   )}
                   style={{ left: `${pct(lo)}%`, width: `max(4px, ${pct(hi - lo)}%)` }}
                 />
                 {connectAt !== null ? (
                   <span
                     aria-hidden
-                    className="absolute top-full hidden h-2 border-l border-dashed border-data-2 sm:block"
+                    className="absolute top-full hidden h-2 border-l border-dashed border-data-300 sm:block"
                     style={{ left: `${pct(connectAt)}%` }}
                   />
                 ) : null}
@@ -88,9 +88,9 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
         rows={rows.map((r) => [r.label, formatLakhValue(r.startLakh), formatLakhValue(r.endLakh), formatLakhValue(r.valueLakh)])}
       />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch-violet size-2.5 rounded-[3px]" />Total</span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] border-[1.5px] border-data-2-ink bg-data-2-soft" />Cost</span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-[3px] bg-data" />Operating income</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-ghost size-2.5 rounded-[3px]" />Total</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-ghost-coral size-2.5 rounded-[3px] border border-dashed border-data-2-ink" />Cost</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-glow size-2.5 rounded-[3px]" />Operating income</span>
       </div>
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-baseline sm:gap-x-3">
         <Caption className="flex-1">
