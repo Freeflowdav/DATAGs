@@ -42,20 +42,22 @@ const PIN_KEY = "datags.sidebar.expanded";
 const SPRING = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
 const DISCLOSE = { duration: 0.22, ease: [0.16, 1, 0.3, 1] } as const;
 
-/* Active: a glossy violet pill (white icon + label) with a light accent bar. Parent of the active
-   page: a frosted white tint. Hover: a lighter frost. Matches the glass rail around them. */
-const ACTIVE_BG =
-  "bg-[radial-gradient(120%_140%_at_0%_0%,#8f80ff_0%,#6a5cf0_45%,#4f41d8_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/0.35),inset_0_-1px_0_rgb(30_10_120/0.25),0_10px_22px_-10px_rgb(85_70_224/0.7)]";
-const PARENT_ACTIVE_BG = "bg-white/75 shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(40_30_90/0.06)]";
-const HOVER_BG = "hover:bg-white/65";
+/* States, quiet on the glass rail:
+   default — ink-2 icon and label, no surface
+   hover   — a light frost behind the row, ink text
+   active  — a solid white surface with a hairline edge and soft shadow, a violet bar at the left,
+             the icon filled in violet and the label in ink, medium weight
+   parent of the active page (KPIs while its list is open) — label in ink, icon in violet, no surface */
+const ACTIVE_BG = "bg-white shadow-[inset_0_0_0_1px_rgb(18_17_24/0.06),0_1px_2px_rgb(40_30_90/0.08),0_4px_12px_-6px_rgb(40_30_90/0.12)]";
+const HOVER_BG = "hover:bg-white/55";
 
 const isActiveLink = (entry: LinkEntry, pathname: string) =>
   pathname === entry.to || pathname.startsWith(`${entry.to}/`);
 
 /* ---------- Icons and logo ---------- */
 
-function NavIcon({ icon: Icon }: { icon: PhosphorIcon }) {
-  return <Icon className="size-5 shrink-0" aria-hidden />;
+function NavIcon({ icon: Icon, active = false }: { icon: PhosphorIcon; active?: boolean }) {
+  return <Icon className={cn("size-5 shrink-0", active && "text-data")} weight={active ? "fill" : "regular"} aria-hidden />;
 }
 
 /* The supplied DATAGs logo (1234×338, transparent). The mark occupies x 0–336, the wordmark x 380 onward. */
@@ -118,8 +120,8 @@ function Label({ show, children, className }: { show: boolean; children: ReactNo
   );
 }
 
-function AccentBar({ light = false }: { light?: boolean }) {
-  return <span aria-hidden className={cn("absolute inset-y-2.5 left-0 w-[3px] rounded-r-full", light ? "bg-white/85" : "bg-data")} />;
+function AccentBar() {
+  return <span aria-hidden className="absolute inset-y-2.5 left-0 w-[3px] rounded-r-full bg-data" />;
 }
 
 export function SoonPill() {
@@ -130,7 +132,11 @@ export function SoonPill() {
   );
 }
 
-const ROW = "group relative flex h-11 w-full shrink-0 items-center gap-3 rounded-xl px-[14px] text-left outline-offset-2 transition-colors duration-150";
+/**
+ * Every top-level row: 44px tall with 12px around the 20px icon, so in the collapsed 72px rail each row is a
+ * 44 × 44 square (1 border + 13 + 44 + 13 + 1). Expanded, the row widens to the right and the icon stays put.
+ */
+const ROW = "group relative flex h-11 w-full shrink-0 items-center gap-3 rounded-[12px] px-3 text-left outline-offset-2 transition-colors duration-150";
 
 /** Top-level row: icon, label, tooltip while collapsed, highlighted background + accent bar when active. */
 function TopItem({
@@ -153,12 +159,12 @@ function TopItem({
       onClick={onNavigate}
       aria-label={expanded ? undefined : entry.label}
       aria-current={active ? "page" : undefined}
-      className={cn(ROW, active ? "font-medium text-white" : cn("text-ink-2 hover:text-ink", HOVER_BG))}
+      className={cn(ROW, active ? "font-medium text-ink" : cn("text-ink-2 hover:text-ink", HOVER_BG))}
     >
-      {active ? <motion.span layoutId={`${layoutScope}-active`} transition={SPRING} aria-hidden className={cn("absolute inset-0 rounded-xl", ACTIVE_BG)} /> : null}
-      {active ? <AccentBar light /> : null}
+      {active ? <motion.span layoutId={`${layoutScope}-active`} transition={SPRING} aria-hidden className={cn("absolute inset-0 rounded-[12px]", ACTIVE_BG)} /> : null}
+      {active ? <AccentBar /> : null}
       <span className="relative flex min-w-0 flex-1 items-center gap-3">
-        <NavIcon icon={entry.icon} />
+        <NavIcon icon={entry.icon} active={active} />
         <Label show={expanded}>{entry.label}</Label>
       </span>
       {!expanded ? <Tooltip label={entry.label} show /> : null}
@@ -194,11 +200,13 @@ function KpiGroup({
         aria-expanded={showList}
         aria-controls={listId}
         aria-label={expanded ? undefined : "KPIs"}
-        className={cn(ROW, parentActive ? cn("font-medium text-data", PARENT_ACTIVE_BG) : cn("text-ink-2 hover:text-ink", HOVER_BG))}
+        className={cn(ROW, parentActive ? "font-medium text-ink" : "text-ink-2 hover:text-ink", !(parentActive && !showList) && HOVER_BG)}
       >
-        {parentActive ? <AccentBar /> : null}
+        {/* With its list closed (or the rail collapsed) the KPIs row is the only marker, so it takes the full active state. */}
+        {parentActive && !showList ? <span aria-hidden className={cn("absolute inset-0 rounded-[12px]", ACTIVE_BG)} /> : null}
+        {parentActive && !showList ? <AccentBar /> : null}
         <span className="relative flex min-w-0 flex-1 items-center gap-3">
-          <NavIcon icon={KPIS_ICON} />
+          <NavIcon icon={KPIS_ICON} active={parentActive} />
           <Label show={expanded}>KPIs</Label>
         </span>
         <motion.span
@@ -223,14 +231,14 @@ function KpiGroup({
             transition={DISCLOSE}
             className="overflow-hidden"
           >
-            <ul className="ml-[23px] flex flex-col gap-0.5 border-l border-data-200/70 py-1 pl-2">
+            <ul className="ml-[21px] flex flex-col gap-1 border-l border-ink/[0.08] py-1 pl-2">
               {KPIS.map((kpi) => {
                 if (!kpi.enabled) {
                   return (
                     <li key={kpi.id}>
                       <span
                         aria-disabled="true"
-                        className="flex min-h-9 w-full cursor-not-allowed items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] text-ink-3"
+                        className="flex min-h-9 w-full cursor-not-allowed items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] text-ink-3"
                       >
                         <span className="truncate">{kpi.name}</span>
                         <SoonPill />
@@ -246,8 +254,8 @@ function KpiGroup({
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative flex min-h-9 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] outline-offset-1 transition-colors",
-                        active ? "bg-white/85 font-medium text-data shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(40_30_90/0.06)]" : "text-ink-2 hover:bg-white/60 hover:text-ink",
+                        "relative flex min-h-9 w-full items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] outline-offset-1 transition-colors",
+                        active ? cn("font-medium text-ink", ACTIVE_BG) : cn("text-ink-2 hover:text-ink", HOVER_BG),
                       )}
                     >
                       {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-data" /> : null}
@@ -291,7 +299,7 @@ function NavContent({
   };
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 [scrollbar-width:thin]">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-[13px] [scrollbar-width:thin]">
         <ul className="flex flex-col gap-1">
           {NAV.map((entry) => (
             <li key={entry.kind === "kpis" ? "kpis" : entry.key}>
@@ -317,7 +325,8 @@ function NavContent({
           ))}
         </ul>
       </div>
-      <div className="flex shrink-0 flex-col gap-1 border-t border-white/80 px-2 pt-2">
+      <div className="flex shrink-0 flex-col gap-1 px-[13px]">
+        <div aria-hidden className="mx-1 mb-1 h-px bg-ink/[0.07]" />
         <TopItem
           expanded={expanded}
           entry={{ kind: "link", key: "help", label: "Help", to: "/help", icon: QuestionIcon }}
@@ -329,7 +338,7 @@ function NavContent({
           type="button"
           onClick={() => undefined /* hook up to sign-out */}
           aria-label={expanded ? undefined : "Log out"}
-          className={cn(ROW, "text-ink-3 hover:text-ink", HOVER_BG)}
+          className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}
         >
           <span className="relative flex min-w-0 flex-1 items-center gap-3">
             <SignOutIcon className="size-5 shrink-0" aria-hidden />
@@ -349,10 +358,10 @@ function Brand({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () =>
       to="/overview"
       onClick={onNavigate}
       aria-label="DATAGs overview"
-      className="relative mx-2 mb-5 flex h-16 shrink-0 items-center rounded-xl pl-[17px] outline-offset-2"
+      className="relative mx-2 mb-3 mt-2 flex h-14 shrink-0 items-center rounded-[12px] pl-[11px] outline-offset-2"
     >
       <Logo height={32} full={expanded} />
-      <span className="absolute left-[17px] top-[50px] max-w-[200px]">
+      <span className="absolute left-[11px] top-[46px] max-w-[200px]">
         <Label show={expanded} className="text-[11px] font-medium tracking-[0.01em] text-ink-3">
           {company.name}
         </Label>
@@ -439,7 +448,7 @@ export function Sidebar() {
           animate={{ width: expanded ? EXPANDED : COLLAPSED }}
           transition={SPRING}
           className={cn(
-            "glass sticky top-3 flex h-[calc(100dvh-24px)] flex-col gap-2 rounded-[28px] pb-2 transition-shadow duration-200",
+            "glass sticky top-3 flex h-[calc(100dvh-24px)] flex-col gap-2 rounded-[28px] pb-3 transition-shadow duration-200",
             floating && "shadow-[0_28px_56px_-18px_rgb(60_40_150/0.4),0_2px_6px_rgb(40_30_90/0.08)]",
           )}
         >
@@ -454,7 +463,7 @@ export function Sidebar() {
                 onClick={() => setPinnedPersist(!pinned)}
                 aria-label={expanded ? undefined : "Expand sidebar"}
                 aria-pressed={pinned}
-                className={cn(ROW, "text-ink-3 hover:text-ink", HOVER_BG)}
+                className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}
               >
                 <span className="relative flex min-w-0 flex-1 items-center gap-3">
                   {pinned ? (

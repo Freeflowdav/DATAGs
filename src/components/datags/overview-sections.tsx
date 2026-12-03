@@ -303,14 +303,14 @@ const MOVE_TINT =
 
 export function NextMoves() {
   const report = getKpiReport(RFH.id);
-  const moves = report?.financialGap.suggestions.slice(0, 3) ?? [];
+  const moves = report?.financialGap.actions ?? [];
   const planHref = `/report#${reportAnchors.financialGap(RFH.id)}`;
   return (
     <Card id="next-moves" className="scroll-mt-24 p-6 sm:p-8" aria-labelledby="moves-title">
       <CardTitle
         id="moves-title"
-        title="Your next three moves"
-        sub="From the Financial gap and opportunity section of your report, ranked by how much each would change your score"
+        title="Your next moves"
+        sub="From the Financial gap and opportunity section of your report, ranked by how much each protects or grows operating income"
         action={
           <Link
             to={planHref}
@@ -323,7 +323,7 @@ export function NextMoves() {
       {moves.length === 0 ? (
         <p className="mt-6 border-t border-line pt-6 text-sm text-ink-2">No suggestions yet. They appear once your report is ready.</p>
       ) : (
-        <ol className="mt-6 grid gap-3 lg:grid-cols-3 lg:gap-4">
+        <ol className={cn("mt-6 grid gap-3 lg:gap-4", moves.length >= 3 ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
           {moves.map((m) => (
             <li
               key={m.id}
@@ -332,14 +332,14 @@ export function NextMoves() {
                 MOVE_TINT,
               )}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
                 <RankBadge n={m.rank} />
-                <Pill tone={m.tone === "healthy" ? "healthy" : "accent"}>{m.impact}</Pill>
+                <span className="text-[13px] font-medium text-ink-2">{m.type === "protect" ? "Protect revenue" : "Grow revenue"}</span>
               </div>
               <h3 className="text-base font-medium tracking-[-0.01em] text-ink">{m.title}</h3>
-              <p className="line-clamp-3 text-[13px] leading-[1.5] text-ink-2">{m.detail}</p>
+              <p className="line-clamp-3 text-[13px] leading-[1.5] text-ink-2">{m.why}</p>
               <Link
-                to={`/report#${reportAnchors.suggestion(RFH.id, m.id)}`}
+                to={`/report#${reportAnchors.action(RFH.id, m.id)}`}
                 className="mt-auto inline-flex items-center gap-1 self-start text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
               >
                 Start

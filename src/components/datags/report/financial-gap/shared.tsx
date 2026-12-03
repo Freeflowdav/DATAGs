@@ -1,0 +1,141 @@
+/*
+  Building blocks shared by the Financial gap sections: provenance, chart data tables, headings, and the
+  bar that draws in (see motion.ts for the timing rules).
+*/
+import { useId, type CSSProperties, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { cn } from "@/lib/utils";
+import type { Confidence, Provenance, SourceKind } from "@/data/report";
+import { DRAW, EASE } from "./motion";
+
+const SOURCE_LABEL: Record<SourceKind, string> = { filed: "Filed", inferred: "Inferred", deck: "Deck" };
+const CONFIDENCE_LABEL: Record<Confidence, string> = { high: "high confidence", medium: "medium confidence", low: "low confidence" };
+export const SOURCE_DEFINITION =
+  "Filed = from statutory filings. Inferred = calculated by DATAgs from filed figures. Deck = from the founder's pitch deck.";
+
+/** "Filed" / "Inferred" / "Deck" as quiet text with a dotted underline; the definitions open on hover or focus.
+    `align="end"` opens the tooltip leftwards, for tags near the right edge. */
+export function SourceTag({ source, align = "start" }: { source: SourceKind; align?: "start" | "end" }) {
+  const tipId = useId();
+  return (
+    <span className="group/tag relative inline-flex">
+      <button
+        type="button"
+        aria-describedby={tipId}
+        className="cursor-help rounded-sm text-xs font-medium text-ink-2 underline decoration-ink-3 decoration-dotted underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+      >
+        {SOURCE_LABEL[source]}
+      </button>
+      <span
+        id={tipId}
+        role="tooltip"
+        className={cn(
+          // display:none until hover/focus, so the closed tooltip never widens the page.
+          "pointer-events-none absolute top-[calc(100%+8px)] z-40 hidden w-[min(280px,80vw)] rounded-xl bg-[#161616] px-3 py-2 text-left text-xs font-normal leading-[1.45] text-white shadow-float group-focus-within/tag:block group-hover/tag:block",
+          align === "end" ? "right-0" : "left-0",
+        )}
+      >
+        {SOURCE_DEFINITION}
+      </span>
+    </span>
+  );
+}
+
+/** "Filed · high confidence", as one quiet line. */
+export function ProvenanceTags({ provenance, className, align }: { provenance: Provenance; className?: string; align?: "start" | "end" }) {
+  return (
+    <span className={cn("inline-flex flex-wrap items-baseline gap-x-1.5 text-xs text-ink-3", className)}>
+      <SourceTag source={provenance.source} align={align} />
+      <span aria-hidden>·</span>
+      <span>{CONFIDENCE_LABEL[provenance.confidence]}</span>
+    </span>
+  );
+}
+
+/** The data behind a chart, for screen readers. The chart itself is role="img" with a one-line summary. */
+export function SrTable({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
+  return (
+    // The wrapper carries sr-only: a <table> ignores the 1px width and would widen the page.
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j}>{c}</td>))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Heading for one block inside the Financial gap card, in the report style of the references:
+ * a two-digit index, a tight display title and the coral asterisk that marks every section.
+ */
+export function BlockTitle({ id, children, sub, index }: { id?: string; children: ReactNode; sub?: ReactNode; index?: number }) {
+  return (
+    <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[36px_minmax(0,1fr)]">
+      <span aria-hidden className="tabular text-[13px] font-medium text-ink-3 sm:pt-[5px]">
+        {index !== undefined ? String(index).padStart(2, "0") : ""}
+      </span>
+      <div className="min-w-0">
+        <h3 id={id} className="text-balance text-[20px] font-medium leading-[1.2] tracking-[-0.025em] text-ink sm:text-[22px]">
+          {children}
+          <span aria-hidden className="ml-1 align-top text-[0.8em] text-data-2">*</span>
+        </h3>
+        {sub ? <p className="mt-1.5 max-w-[68ch] text-[13px] leading-[1.5] text-ink-2">{sub}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/** Muted caption under a chart. */
+export function Caption({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("max-w-[68ch] text-[13px] leading-[1.5] text-ink-2", className)}>{children}</p>;
+}
+
+/**
+ * A bar that draws in by opening a clip-path, once `drawn` is true. `from="right"` draws from its right edge,
+ * used for costs, which are taken away from the bar above them.
+ * Clip-path keeps the animation off layout (no width tweens) and keeps borders and corners intact.
+ */
+export function DrawBar({
+  drawn,
+  from = "left",
+  delay = 0,
+  instant = false,
+  className,
+  style,
+  children,
+}: {
+  drawn: boolean;
+  from?: "left" | "right";
+  delay?: number;
+  instant?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+}) {
+  const closed = from === "left" ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
+  return (
+    <motion.span
+      className={className}
+      style={style}
+      initial={{ clipPath: closed }}
+      animate={{ clipPath: drawn ? "inset(0 0% 0 0%)" : closed }}
+      transition={instant ? { duration: 0 } : { duration: DRAW, ease: EASE, delay }}
+    >
+      {children}
+    </motion.span>
+  );
+}

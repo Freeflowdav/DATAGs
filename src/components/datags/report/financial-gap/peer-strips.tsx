@@ -1,0 +1,145 @@
+/*
+  5. Peer strips: one strip per measure. Your value is the accent dot (labelled above), the cohort median a tick
+  (labelled below), and a band shows the cohort's p25–p75 or a reference range when there is one. The rating is
+  always written out, never shown by colour.
+
+  Motion: on first view your dot travels out from the median (or the middle of the range) to your value, drawing
+  the line between them, so the distance from typical is what you watch. Labels fade in once it lands.
+
+  TODO(data): the engine doesn't return p25/p75 for the revenue and cash conversion cohorts yet, so those strips
+  show the median only. Pass p25/p75 in the payload and the band appears.
+*/
+import { useId } from "react";
+import { motion } from "motion/react";
+import type { FinancialGap, PeerMeasure } from "@/data/report";
+import { formatINR, formatPct } from "@/lib/format-inr";
+import { BlockTitle, DrawBar, ProvenanceTags, SrTable } from "./shared";
+import { DRAW, EASE, useDrawn } from "./motion";
+
+function fmt(m: PeerMeasure, v: number) {
+  if (m.unit === "inr") return formatINR(v);
+  if (m.unit === "days") return `${v} ${v === 1 ? "day" : "days"}`;
+  return Number.isInteger(v) ? `${v}%` : formatPct(v);
+}
+
+function position(m: PeerMeasure, v: number) {
+  const [lo, hi] = m.domain;
+  const t = m.scale === "log" ? (Math.log(Math.max(v, lo)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (v - lo) / (hi - lo);
+  return Math.min(100, Math.max(0, t * 100));
+}
+
+function Strip({ m }: { m: PeerMeasure }) {
+  const band = m.p25 !== null && m.p75 !== null ? ([m.p25, m.p75] as const) : m.range;
+  const bandLabel = m.p25 !== null && m.p75 !== null ? "Middle half of the cohort" : "Reference range";
+  const you = position(m, m.you);
+  const anchor = m.median !== null ? position(m, m.median) : band ? (position(m, band[0]) + position(m, band[1])) / 2 : 0;
+  const { ref, drawn, instant } = useDrawn<HTMLDivElement>();
+  const travel = instant ? { duration: 0 } : { duration: DRAW * 1.2, ease: EASE, delay: 0.15 };
+  const settle = instant ? { duration: 0 } : { duration: 0.4, ease: EASE, delay: 0.15 + DRAW };
+  const summary = [
+    `${m.label}: you ${fmt(m, m.you)}`,
+    m.median !== null ? `median ${fmt(m, m.median)}` : null,
+    band ? `${bandLabel.toLowerCase()} ${fmt(m, band[0])} to ${fmt(m, band[1])}` : null,
+    m.rating,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <li className="grid gap-x-6 gap-y-2 border-t border-line pt-4 first:border-t-0 first:pt-0 sm:grid-cols-[200px_minmax(0,1fr)_160px] sm:items-center">
+      <div>
+        <p className="text-[13px] font-medium text-ink">{m.label}</p>
+        <p className="mt-0.5 text-xs text-ink-3">{m.scale === "log" ? "Log scale" : "Linear scale"}{m.lowerIsBetter ? " · lower is better" : ""}</p>
+      </div>
+
+      <div ref={ref} role="img" aria-label={summary} className="relative mx-2 h-[60px]">
+        {/* You, above the track: appears once the dot lands */}
+        <motion.span
+          className="tabular absolute top-0 whitespace-nowrap text-xs font-medium text-data"
+          style={{ left: `${you}%`, x: you < 12 ? "0%" : you > 88 ? "-100%" : "-50%" }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: drawn ? 1 : 0 }}
+          transition={settle}
+        >
+          You {fmt(m, m.you)}
+        </motion.span>
+        {/* Track */}
+        <span className="absolute inset-x-0 top-[27px] h-1.5 rounded-full bg-sunk" />
+        {band ? (
+          <span
+            className="absolute top-[24px] h-3 rounded-full border border-data-600 bg-data-200"
+            style={{ left: `${position(m, band[0])}%`, width: `${position(m, band[1]) - position(m, band[0])}%` }}
+          />
+        ) : null}
+        {m.median !== null ? (
+          <>
+            <span className="absolute top-[20px] h-5 w-[3px] -translate-x-1/2 rounded-full bg-data-2-ink" style={{ left: `${position(m, m.median)}%` }} />
+            <span
+              className="tabular absolute top-[44px] whitespace-nowrap text-xs text-ink-2"
+              style={{ left: `${position(m, m.median)}%`, transform: `translateX(${position(m, m.median) > 80 ? "-100%" : "-50%"})` }}
+            >
+              Median {fmt(m, m.median)}
+            </span>
+          </>
+        ) : band ? (
+          <span className="tabular absolute top-[44px] whitespace-nowrap text-xs text-ink-2" style={{ left: `${position(m, band[0])}%` }}>
+            Range {fmt(m, band[0])} to {fmt(m, band[1])}
+          </span>
+        ) : null}
+        {/* The distance from typical, drawn out from the anchor */}
+        <DrawBar
+          drawn={drawn}
+          instant={instant}
+          from={you >= anchor ? "left" : "right"}
+          delay={0.15}
+          className="absolute top-[29px] h-0.5 rounded-full bg-data"
+          style={{ left: `${Math.min(you, anchor)}%`, width: `${Math.abs(you - anchor)}%` }}
+        />
+        {/* A full-width layer moved by x, so the dot travels in % of the track without animating left.
+            The clipping box (8px wider than the track each side) keeps the shifted layer from widening the page. */}
+        <span aria-hidden className="pointer-events-none absolute -inset-x-2 top-[21px] h-[18px] overflow-hidden">
+          <motion.span
+            className="absolute inset-y-0 left-2 right-2"
+            initial={{ x: `${anchor}%` }}
+            animate={{ x: `${drawn ? you : anchor}%` }}
+            transition={travel}
+          >
+            <span className="absolute left-0 top-[2px] size-3.5 -translate-x-1/2 rounded-full bg-data ring-2 ring-white" />
+          </motion.span>
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-1.5 sm:items-end sm:text-right">
+        <p className="text-[13px] font-medium text-ink">{m.rating}</p>
+        <ProvenanceTags provenance={m.provenance} className="sm:justify-end" align="end" />
+      </div>
+      <p className="text-xs leading-[1.5] text-ink-3 sm:col-span-3">{m.caption}</p>
+    </li>
+  );
+}
+
+export function PeerStrips({ gap, index, anchorId }: { gap: FinancialGap; index?: number; anchorId?: string }) {
+  const titleId = useId();
+  return (
+    <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-4">
+      <BlockTitle id={titleId} index={index} sub="Your value against early-stage companies and sector ranges">How you compare</BlockTitle>
+      <ul className="flex flex-col gap-4">
+        {gap.peers.map((m) => (
+          <Strip key={m.id} m={m} />
+        ))}
+      </ul>
+      <SrTable
+        caption="How you compare"
+        head={["Measure", "You", "Median", "Range", "Rating", "Basis"]}
+        rows={gap.peers.map((m) => [
+          m.label,
+          fmt(m, m.you),
+          m.median !== null ? fmt(m, m.median) : "None",
+          m.range ? `${fmt(m, m.range[0])} to ${fmt(m, m.range[1])}` : m.p25 !== null && m.p75 !== null ? `${fmt(m, m.p25)} to ${fmt(m, m.p75)}` : "None",
+          m.rating,
+          m.caption,
+        ])}
+      />
+    </section>
+  );
+}
