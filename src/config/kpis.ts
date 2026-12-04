@@ -20,6 +20,8 @@ export interface Kpi {
   description: string;
   /** Coming-soon KPIs are listed (muted, "Soon") but not clickable. */
   enabled: boolean;
+  /** An example KPI with illustrative data: shown on the Metrics page only, labelled as example data. */
+  sample: boolean;
   groups: MetricGroupDTO[];
   metrics: KpiMetric[];
 }
@@ -31,14 +33,16 @@ export const KPIS: Kpi[] = getKpiList().data.map((k) => {
     code: k.code,
     name: k.name,
     description: k.description,
-    enabled: k.status === "live",
+    // Example KPIs carry data but stay out of the sidebar, Overview and Report.
+    enabled: k.status === "live" && !k.sample,
+    sample: Boolean(k.sample),
     groups,
     metrics: groups.flatMap((g) => g.metrics.map((m) => ({ id: m.id, name: m.name }))),
   };
 });
 
 export const ENABLED_KPIS = KPIS.filter((k) => k.enabled);
-export const COMING_SOON_KPIS = KPIS.filter((k) => !k.enabled);
+export const COMING_SOON_KPIS = KPIS.filter((k) => !k.enabled && !k.sample);
 
 export function kpiPath(kpi: Pick<Kpi, "id">) {
   return `/kpi/${kpi.id}`;

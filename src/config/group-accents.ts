@@ -4,7 +4,7 @@
   by their icon and heading, not by colour. The chart palette (primary + coral secondary) lives in
   metric-chart.tsx.
 */
-import { ChartLineIcon, PercentIcon, TrendUpIcon, UsersIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, BriefcaseIcon, ChartLineIcon, PercentIcon, TrendUpIcon, UsersIcon, UsersThreeIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 export interface GroupAccent {
   /** Tailwind classes, spelled out so the compiler keeps them. */
@@ -24,6 +24,9 @@ const ICONS: Record<string, PhosphorIcon> = {
   profitability: PercentIcon,
   cash: WalletIcon,
   customers: UsersIcon,
+  team: UsersThreeIcon,
+  hiring: BriefcaseIcon,
+  retention: ArrowsClockwiseIcon,
 };
 
 export function groupAccent(groupId: string): GroupAccent {

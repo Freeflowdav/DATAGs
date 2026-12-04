@@ -9,6 +9,10 @@
     Cash conversion         → Area + Reference    days falling toward the ≤30-day target zone
     Customer concentration  → Ring chart          share of revenue from the biggest customers
 
+  Talent pool (example KPI): headcount as bars, revenue per employee and offer acceptance as lines against
+  their target bands, time to hire and attrition as areas falling toward their target zones, key-role
+  coverage as rings.
+
   Unknown metrics fall back to a line chart; metrics with no data keep the placeholder.
 
   Colour: one primary (violet) for the data, one secondary (coral, its complement) for targets,
@@ -52,6 +56,13 @@ const SPECS: Record<string, ChartSpec> = {
   burn: { kind: "bar" },
   ccc: { kind: "area-target", band: { y1: 0, y2: 30, label: "Target: 30 days or fewer" } },
   conc: { kind: "ring" },
+  // Talent pool (example KPI)
+  hc: { kind: "bar" },
+  rpe: { kind: "line-target", band: { y1: 1, y2: 1.2, label: "Target: ₹1 L or more" } },
+  tth: { kind: "area-target", band: { y1: 0, y2: 30, label: "Target: 30 days or fewer" } },
+  oar: { kind: "line-target", band: { y1: 70, y2: 100, label: "Target: 70% or more" } },
+  attr: { kind: "area-target", band: { y1: 0, y2: 15, label: "Target: 15% or less" } },
+  cover: { kind: "ring" },
 };
 
 const ASPECT = "4.2 / 1";

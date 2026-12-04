@@ -88,6 +88,8 @@ export interface KpiListItemDTO {
   name: string;
   description: string;
   status: KpiStatus;
+  /** true for a KPI shown with illustrative data, as an example of a KPI that isn't live yet. */
+  sample?: boolean;
   /** Present for live KPIs only. */
   headline: {
     value: DisplayValue;
@@ -274,6 +276,134 @@ const RFH: KpiDetailDTO = {
   ],
 };
 
+/*
+  Talent pool: an EXAMPLE KPI with illustrative numbers, so the Metrics page can show what a second live KPI
+  looks like. Every metric is flagged isSample and the KPI is flagged sample, so it stays out of the sidebar,
+  Overview and Report, and the Metrics page labels it as example data.
+*/
+const TP: KpiDetailDTO = {
+  id: "talent-pool",
+  code: "TP",
+  name: "Talent Pool",
+  description: "Whether you can hire, keep and grow the team the plan needs.",
+  status: "live",
+  sample: true,
+  headline: {
+    value: { raw: 64, display: "64", unit: "/100" },
+    change: { direction: "up", isPositive: true, display: "+9 pts", comparedTo: COMPARED_TO },
+    target: { value: 75, display: "75 · Strong", met: false },
+    health: { tone: "developing", label: "Developing" },
+  },
+  period: { label: "FY 2024-25", comparedTo: COMPARED_TO, asOf: "06 Nov 2026" },
+  peers: { aheadOfShare: 0.58, groupSize: 64 },
+  metricGroups: [
+    {
+      id: "team",
+      name: "Team",
+      description: "How big the team is and how much revenue each person supports.",
+      metrics: [
+        {
+          id: "hc",
+          name: "Headcount",
+          definition: "People on payroll at the end of each quarter, full-time and contract.",
+          value: { raw: 14, display: "14 people" },
+          change: { direction: "up", isPositive: true, display: "+5", comparedTo: COMPARED_TO },
+          target: { display: "18 by FY26", met: false },
+          status: { tone: "healthy", label: "Healthy" },
+          score: 68,
+          seriesUnit: "people",
+          isSample: true,
+          series: quarterly([3, 3, 4, 4, 6, 7, 8, 9, 10, 11, 13, 14]),
+        },
+        {
+          id: "rpe",
+          name: "Revenue per employee",
+          definition: "Annualised revenue divided by headcount: how much each person brings in.",
+          value: { raw: 0.71, display: "₹0.71 L" },
+          change: { direction: "up", isPositive: true, display: "+₹0.2 L", comparedTo: COMPARED_TO },
+          target: { display: "₹1 L", met: false },
+          status: { tone: "developing", label: "Developing" },
+          score: 52,
+          seriesUnit: "₹ L / person",
+          isSample: true,
+          series: quarterly([0.03, 0.03, 0.05, 0.09, 0.6, 0.74, 0.8, 0.93, 0.8, 0.84, 0.8, 0.86]),
+        },
+      ],
+    },
+    {
+      id: "hiring",
+      name: "Hiring",
+      description: "How quickly open roles get filled, and how often offers are accepted.",
+      metrics: [
+        {
+          id: "tth",
+          name: "Time to hire",
+          definition: "Days from opening a role to the accepted offer, averaged over the quarter's hires.",
+          value: { raw: 38, display: "38 days", unit: "days" },
+          change: { direction: "down", isPositive: true, display: "−9 days", comparedTo: COMPARED_TO },
+          target: { display: "30 days", met: false },
+          status: { tone: "developing", label: "Developing" },
+          score: 55,
+          seriesUnit: "days",
+          isSample: true,
+          series: quarterly([64, 60, 58, 55, 52, 50, 49, 47, 45, 42, 40, 38]),
+        },
+        {
+          id: "oar",
+          name: "Offer acceptance",
+          definition: "Share of offers made that candidates accepted.",
+          value: { raw: 78, display: "78%", unit: "%" },
+          change: { direction: "up", isPositive: true, display: "+6 pts", comparedTo: COMPARED_TO },
+          target: { display: "70%", met: true },
+          status: { tone: "strong", label: "Strong" },
+          score: 84,
+          seriesUnit: "%",
+          isSample: true,
+          series: quarterly([55, 58, 60, 62, 66, 68, 70, 72, 74, 75, 77, 78]),
+        },
+      ],
+    },
+    {
+      id: "retention",
+      name: "Retention",
+      description: "How many people stay, and where the team is thin.",
+      metrics: [
+        {
+          id: "attr",
+          name: "Attrition",
+          definition: "Share of the team that left in the last twelve months.",
+          value: { raw: 21, display: "21%", unit: "%" },
+          change: { direction: "down", isPositive: true, display: "−4 pts", comparedTo: COMPARED_TO },
+          target: { display: "15% or less", met: false },
+          status: { tone: "weak", label: "Weak" },
+          score: 38,
+          seriesUnit: "% per year",
+          isSample: true,
+          series: quarterly([40, 38, 35, 33, 30, 29, 27, 25, 25, 24, 22, 21]),
+        },
+        {
+          id: "cover",
+          name: "Key-role coverage",
+          definition: "Share of critical roles with a trained second person who could step in.",
+          value: { raw: 40, display: "40%", unit: "%" },
+          change: { direction: "up", isPositive: true, display: "+15 pts", comparedTo: COMPARED_TO },
+          target: { display: "70%", met: false },
+          status: { tone: "developing", label: "Developing" },
+          score: 45,
+          seriesUnit: "% of critical roles covered",
+          isSample: true,
+          series: [],
+          breakdown: [
+            { label: "Teaching leads", value: 75, maxValue: 100 },
+            { label: "Content", value: 50, maxValue: 100 },
+            { label: "Overall", value: 40, maxValue: 100 },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const COMING_SOON: KpiListItemDTO[] = [
   {
     id: "customer-growth",
@@ -317,19 +447,20 @@ const COMING_SOON: KpiListItemDTO[] = [
   },
 ];
 
-const DETAILS: Record<string, KpiDetailDTO> = { rfh: RFH };
+const DETAILS: Record<string, KpiDetailDTO> = { rfh: RFH, "talent-pool": TP };
 
-const toListItem = ({ id, code, name, description, status, headline }: KpiListItemDTO): KpiListItemDTO => ({
+const toListItem = ({ id, code, name, description, status, sample, headline }: KpiListItemDTO): KpiListItemDTO => ({
   id,
   code,
   name,
   description,
   status,
+  ...(sample ? { sample } : {}),
   headline,
 });
 
 export const KPI_LIST_RESPONSE: KpiListResponse = {
-  data: [toListItem(RFH), ...COMING_SOON],
+  data: [toListItem(RFH), toListItem(TP), ...COMING_SOON],
   meta: {
     generatedAt: "2026-11-06T09:30:00+05:30",
     company: { name: "SAMPARKISU PRIVATE LIMITED", cin: "U80100KA2021PTC154319" },

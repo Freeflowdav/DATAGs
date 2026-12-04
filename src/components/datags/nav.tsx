@@ -232,7 +232,7 @@ function KpiGroup({
             className="overflow-hidden"
           >
             <ul className="ml-[21px] flex flex-col gap-1 border-l border-ink/[0.08] py-1 pl-2">
-              {KPIS.map((kpi) => {
+              {KPIS.filter((k) => !k.sample).map((kpi) => {
                 if (!kpi.enabled) {
                   return (
                     <li key={kpi.id}>

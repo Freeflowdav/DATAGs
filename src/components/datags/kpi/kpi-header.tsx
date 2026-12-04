@@ -52,7 +52,7 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
         <div id={listId} className="absolute left-0 top-[calc(100%+8px)] z-40 w-[288px] rounded-2xl border border-line bg-white p-1.5 shadow-float">
           <p className="px-3 pb-1 pt-2 text-xs text-ink-3">KPIs</p>
           <ul className="flex flex-col gap-0.5">
-            {KPIS.map((k) =>
+            {KPIS.filter((k) => !k.sample).map((k) =>
               k.enabled ? (
                 <li key={k.id}>
                   <Link
