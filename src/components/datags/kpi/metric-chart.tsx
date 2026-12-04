@@ -15,12 +15,16 @@
 
   Unknown metrics fall back to a line chart; metrics with no data keep the placeholder.
 
+  Lines use a monotone curve: smooth, but never bending above or below the data between two quarters (the
+  library's default natural curve overshoots, which drew dips and peaks that aren't in the numbers).
+
   Colour: one primary (violet) for the data, one secondary (coral, its complement) for targets,
   forecasts and below-zero values, and neutrals for everything else. History is a pale step of the
   primary; the latest point is the full colour, so the eye lands on "now" first. Every plot sits on
   a dotted graph-paper texture.
 */
 import { useMemo } from "react";
+import { curveMonotoneX } from "d3-shape";
 import { cn } from "@/lib/utils";
 import type { MetricDTO, SeriesPoint } from "@/data/mock/kpi-api";
 import type { GroupAccent } from "@/config/group-accents";
@@ -79,6 +83,8 @@ const STEM = "var(--color-ink-3)";
 function PlotTexture() {
   return <Background pattern="dots" color="var(--color-plot-dot)" scale={1.5} fadeHorizontal={false} fadeVertical={false} />;
 }
+/** Quarter labels on the x-axis: three on a phone-width chart (they collided at six), six from 640px up. */
+const AXIS_LABELS = { base: 3, sm: 6 };
 const MARGIN = { top: 14, right: 10, bottom: 28, left: 10 };
 
 const toTimeRows = (series: SeriesPoint[]) => series.map((p) => ({ date: new Date(`${p.date}T00:00:00`), value: p.value }));
@@ -269,9 +275,10 @@ export function MetricChart({
   }
 
   if (spec.kind === "ring" && metric.breakdown?.length) {
-    // One hue in steps, darkest for the headline share (like a contribution heatmap).
-    const ringColors = [P, "var(--color-data-400)", P_FAINT];
-    const data = metric.breakdown.map((b, i) => ({ ...b, color: ringColors[i % ringColors.length] }));
+    // One hue in steps, darkest for the headline share: the last slice, the one written in the centre.
+    const steps = [P, "var(--color-data-400)", P_FAINT];
+    const last = metric.breakdown.length - 1;
+    const data = metric.breakdown.map((b, i) => ({ ...b, color: steps[Math.min(last - i, steps.length - 1)] }));
     return (
       <Frame metric={metric}>
         <div className="flex items-center gap-6 py-1">
@@ -345,7 +352,7 @@ export function MetricChart({
             stemGap={2}
             highlightOpacity={0.05}
           />
-          <BarXAxis maxLabels={6} />
+          <BarXAxis maxLabels={AXIS_LABELS} />
         </BarChart>
       </Frame>
     );
@@ -371,7 +378,7 @@ export function MetricChart({
       >
         <LineChart data={rows} aspectRatio={ASPECT} margin={{ ...MARGIN, bottom: 10 }} xDomain={xDomain} xDomainSlotCount={rows.length + ahead.length}>
           <PlotTexture />
-          <Line dataKey="value" stroke={P} strokeWidth={2.25} />
+          <Line dataKey="value" stroke={P} strokeWidth={2.25} curve={curveMonotoneX} />
           {forecast.length ? (
             <ProjectionLine data={forecast} stroke={S} strokeDasharray="4 5" areaFill="gradient" areaColor={S} areaOpacity={0.12} showEndMarker />
           ) : null}
@@ -397,7 +404,7 @@ export function MetricChart({
               clip the negative quarters. An invisible Line on the same key sizes the scale. */}
           <Line dataKey="value" stroke="transparent" strokeWidth={0} showHighlight={false} animate={false} />
           <ProfitLossLine dataKey="value" strokeWidth={2.25} positiveColor={P} negativeColor={S} />
-          <XAxis numTicks={6} tickMode="data" labels={labels} hoverEffect="none" />
+          <XAxis numTicks={AXIS_LABELS} tickMode="data" labels={labels} hoverEffect="none" />
         </LineChart>
       </Frame>
     );
@@ -425,7 +432,7 @@ export function MetricChart({
           <PlotTexture />
           {band}
           <Area dataKey="value" fill={P} fillOpacity={0.2} fadeBottom={100} stroke={P} strokeWidth={2.25} showHighlight={false} />
-          <XAxis numTicks={6} tickMode="data" labels={labels} hoverEffect="none" />
+          <XAxis numTicks={AXIS_LABELS} tickMode="data" labels={labels} hoverEffect="none" />
         </AreaChart>
       </Frame>
     );
@@ -437,8 +444,8 @@ export function MetricChart({
       <LineChart data={rows} aspectRatio={ASPECT} margin={MARGIN}>
         <PlotTexture />
         {band}
-        <Line dataKey="value" stroke={P} strokeWidth={2.25} />
-        <XAxis numTicks={6} tickMode="data" labels={labels} hoverEffect="none" />
+        <Line dataKey="value" stroke={P} strokeWidth={2.25} curve={curveMonotoneX} />
+        <XAxis numTicks={AXIS_LABELS} tickMode="data" labels={labels} hoverEffect="none" />
       </LineChart>
     </Frame>
   );

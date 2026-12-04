@@ -3,8 +3,11 @@
   to its summary row (name, status, value, change) and opens it again. The parent remembers which cards are
   minimised, so the choice survives a reload.
 
-    Summary row   name (search match highlighted) · health · definition | value · change | minimise
-    Open body     target · score · compared with | the metric's chart (same charts as the KPI page) | note
+    Summary row   icon · name (search match highlighted) · health · definition | sparkline | value · change | minimise
+    Open body     target · score (with bar) · compared with | the metric's chart (same charts as the KPI page) | note
+
+  The icon tile takes the group's hue (violet, sky, peach or rose) so groups are easy to tell apart. Everything
+  that shows data (sparkline, score bar, chart) is in the primary violet, the same as the KPI pages.
 */
 import { useId } from "react";
 import { Link } from "react-router-dom";
@@ -12,9 +15,12 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRightIcon, CaretDownIcon, InfoIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { metricAnchor, metricPath, type Kpi } from "@/config/kpis";
+import type { GroupAccent } from "@/config/group-accents";
 import type { MetricDTO } from "@/data/mock/kpi-api";
 import { ChangeIndicator, HealthBadge } from "../kpi/change";
 import { MetricChart } from "../kpi/metric-chart";
+import { HueTile, MiniBars, ScoreBar, Sparkline } from "./graphics";
+import { metricIcon } from "./metric-icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -50,12 +56,14 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 export function MetricCard({
   kpi,
   metric,
+  accent,
   open,
   onToggle,
   query,
 }: {
   kpi: Kpi;
   metric: MetricDTO;
+  accent: GroupAccent;
   open: boolean;
   onToggle: () => void;
   query: string;
@@ -64,18 +72,39 @@ export function MetricCard({
   const bodyId = useId();
   const titleId = `${metricAnchor(metric)}-title`;
   const scored = metric.value.raw !== null;
+  const hue = accent.hue;
+  const s = metric.series;
+  const span = s.length > 1 ? `${s[0].period} – ${s[s.length - 1].period}` : metric.breakdown?.length ? "Breakdown" : "";
+  const graphic =
+    s.length > 1 ? (
+      <Sparkline series={s} dashed={metric.isSample} />
+    ) : metric.breakdown?.length ? (
+      <MiniBars slices={metric.breakdown} />
+    ) : null;
+  const trend = graphic ? (
+    <span className="flex flex-col items-end gap-1" title={metric.isSample ? `${span} · sample data` : span}>
+      {graphic}
+      <span className="tabular whitespace-nowrap text-[10px] leading-none text-ink-3">
+        {span}
+        {metric.isSample ? " · sample" : ""}
+      </span>
+    </span>
+  ) : null;
 
   return (
     <section
       id={metricAnchor(metric)}
       aria-labelledby={titleId}
       className={cn(
-        "card scroll-mt-[176px] overflow-hidden transition-shadow",
+        "card relative isolate scroll-mt-[176px] overflow-hidden transition-shadow",
         !open && "shadow-none",
       )}
     >
       {/* Summary row: always visible */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(140px,auto)_auto] sm:gap-x-6 sm:px-6 sm:py-5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_minmax(120px,auto)_auto] sm:gap-x-6 sm:px-6 sm:py-5">
+        <span className="self-start">
+          <HueTile hue={hue} icon={metricIcon(metric.id, accent.icon)} />
+        </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 id={titleId} className="text-[16px] font-medium tracking-[-0.015em] text-ink">
@@ -88,9 +117,14 @@ export function MetricCard({
           </p>
         </div>
 
-        <div className="col-start-1 row-start-2 flex items-baseline gap-3 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:gap-1">
+        <div className="max-sm:hidden">{trend}</div>
+
+        <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-white/70 px-3 py-2 ring-1 ring-ink/[0.05] sm:col-span-1 sm:rounded-none sm:bg-transparent sm:p-0 sm:ring-0 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:justify-center sm:gap-1">
+          <span className="flex items-baseline gap-3 sm:flex-col sm:items-end sm:gap-1">
           <span className="tabular whitespace-nowrap text-[22px] font-medium leading-none tracking-[-0.03em] text-ink">{metric.value.display}</span>
           <ChangeIndicator change={metric.change} showComparison={false} />
+          </span>
+          <span className="shrink-0 pr-1 sm:hidden">{trend}</span>
         </div>
 
         <button
@@ -98,7 +132,7 @@ export function MetricCard({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={onToggle}
-          className="col-start-2 row-start-1 grid size-9 shrink-0 place-items-center self-start rounded-full border border-line-2 bg-white text-ink-2 transition hover:border-ink/25 hover:text-ink sm:col-start-auto sm:row-start-auto sm:self-center"
+          className="col-start-3 row-start-1 grid size-9 shrink-0 place-items-center self-start rounded-full border border-line-2 bg-white text-ink-2 transition hover:border-ink/25 hover:text-ink sm:col-start-auto sm:row-start-auto sm:self-center"
         >
           <span className="sr-only">{open ? `Minimise ${metric.name}` : `Show ${metric.name} chart`}</span>
           <CaretDownIcon aria-hidden weight="bold" className={cn("size-4 transition-transform duration-300", !open && "-rotate-90")} />
@@ -117,7 +151,7 @@ export function MetricCard({
             transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="flex flex-col gap-4 border-t border-line px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
+            <div className="flex flex-col gap-4 border-t border-line/70 px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
               <dl className="flex flex-wrap gap-x-8 gap-y-3">
                 <Fact label="Target">
                   {metric.target?.display ?? "None set"}
@@ -127,7 +161,18 @@ export function MetricCard({
                     </span>
                   ) : null}
                 </Fact>
-                <Fact label="Score">{metric.score !== null ? `${metric.score}/100` : "Not scored"}</Fact>
+                <Fact label="Score">
+                  {metric.score !== null ? (
+                    <span className="flex items-center gap-2.5">
+                      <span className="tabular">{metric.score}/100</span>
+                      <span className="w-20">
+                        <ScoreBar score={metric.score} />
+                      </span>
+                    </span>
+                  ) : (
+                    "Not scored"
+                  )}
+                </Fact>
                 <Fact label="Compared with">{metric.change?.comparedTo ?? "—"}</Fact>
               </dl>
 

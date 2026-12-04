@@ -25,6 +25,7 @@ import { HealthBadge } from "@/components/datags/kpi/change";
 import { KpiTabs } from "@/components/datags/metrics/kpi-tabs";
 import { panelId, tabId } from "@/components/datags/metrics/ids";
 import { MetricCard } from "@/components/datags/metrics/metric-card";
+import { HueTile, ScoreBar, ScoreGauge } from "@/components/datags/metrics/graphics";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 
 /* Live first, then the example, then the coming-soon KPIs. */
@@ -143,7 +144,14 @@ export default function MetricsLibrary() {
           <ComingSoonPanel kpi={kpi} />
         ) : (
           <>
-            <KpiSummary kpi={kpi} detail={detail} />
+            <KpiSummary
+              kpi={kpi}
+              detail={detail}
+              onGroup={(id) => {
+                setParam({ group: null, q: null });
+                requestAnimationFrame(() => document.getElementById(`group-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+              }}
+            />
 
             {/* Toolbar */}
             <div className="flex flex-col gap-4">
@@ -213,6 +221,7 @@ export default function MetricsLibrary() {
                         !on && g.n === 0 && "opacity-50",
                       )}
                     >
+                      {g.id !== "all" ? <span aria-hidden className={cn("size-2 rounded-full", groupAccent(g.id).hue.swatch, on && "ring-2 ring-white/40")} /> : null}
                       {g.name}
                       <span className={cn("tabular text-xs", on ? "text-white/70" : "text-ink-3")}>{g.n}</span>
                     </button>
@@ -262,11 +271,9 @@ export default function MetricsLibrary() {
                   const accent = groupAccent(g.id);
                   const Icon = accent.icon;
                   return (
-                    <section key={g.id} aria-labelledby={`mg-${g.id}`} className="flex flex-col gap-4">
+                    <section key={g.id} id={`group-${g.id}`} aria-labelledby={`mg-${g.id}`} className="flex scroll-mt-[150px] flex-col gap-4">
                       <div className="flex items-center gap-3.5">
-                        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-data-50 text-data ring-1 ring-inset ring-data-100">
-                          <Icon className="size-5" />
-                        </span>
+                        <HueTile hue={accent.hue} icon={Icon} size="lg" />
                         <div className="min-w-0">
                           <h2 id={`mg-${g.id}`} className="text-[20px] font-medium tracking-[-0.02em] text-ink">
                             {g.name}
@@ -281,6 +288,7 @@ export default function MetricsLibrary() {
                             key={m.id}
                             kpi={kpi}
                             metric={m}
+                            accent={accent}
                             query={query}
                             open={!minimised.has(key(m.id))}
                             onToggle={() =>
@@ -305,8 +313,12 @@ export default function MetricsLibrary() {
   );
 }
 
-/** The selected KPI's headline: name, description, score and health, plus a note on example data. */
-function KpiSummary({ kpi, detail }: { kpi: Kpi; detail: KpiDetailDTO }) {
+/**
+  The selected KPI's headline, as a card: name and description, the score on a half-ring gauge, and one tile per
+  metric group in its own colour (average score, metric count). A tile jumps to its group. Example KPIs carry a
+  note that the numbers are illustrative.
+*/
+function KpiSummary({ kpi, detail, onGroup }: { kpi: Kpi; detail: KpiDetailDTO; onGroup: (groupId: string) => void }) {
   const h = detail.headline;
   return (
     <div className="flex flex-col gap-4">
@@ -319,36 +331,109 @@ function KpiSummary({ kpi, detail }: { kpi: Kpi; detail: KpiDetailDTO }) {
           </span>
         </p>
       ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-ink-3">
-            {kpiLabel(kpi)} · {detail.period.label}
-          </p>
-          <h2 className="mt-1.5 text-[26px] font-medium leading-[1.15] tracking-[-0.03em] text-ink sm:text-[30px]">{kpi.name}</h2>
-          <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.55] text-ink-2">{kpi.description}</p>
-        </div>
-        {h ? (
-          <div className="flex items-center gap-5">
-            <div className="text-right">
-              <p className="text-xs text-ink-3">KPI score</p>
-              <p className="tabular mt-1 text-[32px] font-medium leading-none tracking-[-0.04em] text-ink">
-                {h.value.display}
-                <span className="text-base font-normal tracking-normal text-ink-3">{h.value.unit}</span>
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-1.5">
-              <HealthBadge tone={h.health.tone} label={h.health.label} />
-              {kpi.enabled ? (
-                <Link to={kpiPath(kpi)} className="inline-flex items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink">
-                  Open KPI page
-                  <ArrowRightIcon aria-hidden className="size-3" />
-                </Link>
-              ) : (
-                <span className="text-xs text-ink-3">Target {h.target.display}</span>
-              )}
-            </div>
+
+      <div className="card relative isolate overflow-hidden p-5 sm:p-7">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_120%_at_100%_0%,var(--color-data-50),transparent_70%),radial-gradient(50%_90%_at_0%_0%,color-mix(in_oklab,var(--color-data-100)_55%,transparent),transparent_70%)]"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+          <div className="min-w-0 max-w-[60ch]">
+            <p className="text-xs font-medium text-ink-3">
+              {kpiLabel(kpi)} · {detail.period.label}
+            </p>
+            <h2 className="mt-1.5 text-[26px] font-medium leading-[1.15] tracking-[-0.03em] text-ink sm:text-[30px]">{kpi.name}</h2>
+            <p className="mt-1.5 text-sm leading-[1.55] text-ink-2">{kpi.description}</p>
+            {kpi.enabled ? (
+              <Link
+                to={kpiPath(kpi)}
+                className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
+              >
+                Open KPI page
+                <ArrowRightIcon aria-hidden className="size-3" />
+              </Link>
+            ) : null}
           </div>
-        ) : null}
+
+          {h ? (
+            <div className="flex items-center gap-6">
+              <div className="relative">
+                <ScoreGauge score={h.value.raw ?? 0} target={h.target.value} />
+                <p className="tabular absolute inset-x-0 bottom-0 text-center text-[34px] font-medium leading-none tracking-[-0.045em] text-ink">
+                  {h.value.display}
+                  <span className="text-sm font-normal tracking-normal text-ink-3">{h.value.unit}</span>
+                </p>
+              </div>
+              <dl className="flex flex-col gap-2.5 text-[13px]">
+                <div className="flex flex-col items-start gap-1">
+                  <dt className="text-xs text-ink-3">KPI score</dt>
+                  <dd>
+                    <HealthBadge tone={h.health.tone} label={h.health.label} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-ink-3">Change</dt>
+                  <dd className="tabular font-medium text-data">
+                    {h.change.display} <span className="font-normal text-ink-3">vs {h.change.comparedTo}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="flex items-center gap-1.5 text-xs text-ink-3">
+                    <span aria-hidden className="h-2.5 w-[1.5px] rounded-full bg-ink" />
+                    Target
+                  </dt>
+                  <dd className="tabular font-medium text-ink">{h.target.display}</dd>
+                </div>
+              </dl>
+            </div>
+          ) : null}
+        </div>
+
+        {/* One tile per group: icon in the group's hue, score in violet */}
+        <ul className="mt-7 grid grid-cols-1 gap-px overflow-hidden rounded-[18px] bg-line/80 ring-1 ring-line/80 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          {detail.metricGroups.map((g) => {
+            const accent = groupAccent(g.id);
+            const scores = g.metrics.map((m) => m.score).filter((n): n is number => n !== null);
+            const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+            return (
+              <li key={g.id} className="bg-white/90">
+                <button
+                  type="button"
+                  onClick={() => onGroup(g.id)}
+                  className="group flex h-full w-full flex-col gap-3 p-4 text-left transition hover:bg-data-50/50"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <HueTile hue={accent.hue} icon={accent.icon} size="sm" />
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{g.name}</span>
+                    <ArrowRightIcon aria-hidden className="size-3.5 text-ink-3 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  </span>
+                  {avg !== null ? (
+                    <span className="flex flex-col gap-2">
+                      <span className="tabular text-[22px] font-medium leading-none tracking-[-0.03em] text-ink">
+                        {avg}
+                        <span className="text-xs font-normal tracking-normal text-ink-3">/100</span>
+                      </span>
+                      <ScoreBar score={avg} />
+                      <span className="text-[11px] text-ink-3">
+                        {scores.length < g.metrics.length
+                          ? `${scores.length} of ${g.metrics.length} metrics scored`
+                          : `Average of ${scores.length} ${scores.length === 1 ? "metric" : "metrics"}`}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="flex flex-col gap-2">
+                      <span className="text-[15px] font-medium leading-[22px] text-ink-3">Not scored</span>
+                      <span className="block h-1.5 rounded-full bg-[repeating-linear-gradient(90deg,var(--color-line-2)_0_4px,transparent_4px_8px)]" />
+                      <span className="text-[11px] text-ink-3">
+                        {g.metrics.length} {g.metrics.length === 1 ? "metric" : "metrics"} waiting for data
+                      </span>
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );
