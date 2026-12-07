@@ -1,11 +1,11 @@
 /*
-  Assessments, Documents and Company: top-level pages whose content is grouped by KPI,
+  Assessments and Documents: top-level pages whose content is grouped by KPI,
   one KpiSection per entry in the KPI config.
 */
 import { COMING_SOON_KPIS, ENABLED_KPIS } from "@/config/kpis";
-import { COMPANY_PROFILE, COMPANY_RECORD, DOCUMENTS, HISTORY, type ProfileField } from "@/data/kpi-pages";
+import { DOCUMENTS, HISTORY } from "@/data/kpi-pages";
 import { useHashScroll } from "@/lib/use-hash-scroll";
-import { Button, Card, CardTitle, Pill } from "@/components/datags/primitives";
+import { Button, Card, Pill } from "@/components/datags/primitives";
 import { ComingSoonKpis, KpiSection, PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
 
@@ -114,53 +114,6 @@ export function DocumentsPage() {
         );
       })}
       <ComingSoonKpis kpis={COMING_SOON_KPIS} what="Documents" />
-    </PageShell>
-  );
-}
-
-/* ---------- Company ---------- */
-
-function FieldList({ fields }: { fields: ProfileField[] }) {
-  return (
-    <dl className="mt-4 divide-y divide-line border-t border-line">
-      {fields.map((f) => (
-        <div key={f.label} className="grid gap-1 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)_auto] sm:items-center sm:gap-6">
-          <dt className="text-[13px] text-ink-3">{f.label}</dt>
-          <dd className="text-sm text-ink">{f.value}</dd>
-          {f.note ? <dd className="text-xs text-ink-3">{f.note}</dd> : null}
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-export function CompanyPage() {
-  return (
-    <PageShell title="Company" sub="What we know about your company, and the details each KPI uses.">
-      {ENABLED_KPIS.map((kpi, i) => {
-        const profile = COMPANY_PROFILE[kpi.id];
-        return (
-          <Reveal key={kpi.id} i={i + 1}>
-            <KpiSection kpi={kpi}>
-              {profile ? (
-                <>
-                  <Card className="p-6 sm:p-7">
-                    <CardTitle title="Company record" sub="From MCA. Contact support if anything is wrong." />
-                    <FieldList fields={COMPANY_RECORD} />
-                  </Card>
-                  <Card className="p-6 sm:p-7">
-                    <CardTitle title={`How ${kpi.code} sees your business`} sub="These decide which companies you are compared with." />
-                    <FieldList fields={profile} />
-                  </Card>
-                </>
-              ) : (
-                <Empty>No company details for this KPI yet.</Empty>
-              )}
-            </KpiSection>
-          </Reveal>
-        );
-      })}
-      <ComingSoonKpis kpis={COMING_SOON_KPIS} what="Company details" />
     </PageShell>
   );
 }

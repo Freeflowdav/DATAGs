@@ -8,7 +8,8 @@ import KpiPage from "@/pages/KpiPage";
 import MetricsLibrary from "@/pages/MetricsLibrary";
 import MetricView from "@/pages/MetricView";
 import Report from "@/pages/Report";
-import { AssessmentsPage, CompanyPage, DocumentsPage } from "@/pages/KpiPages";
+import { AssessmentsPage, DocumentsPage } from "@/pages/KpiPages";
+import { CompanyPage } from "@/pages/CompanyPage";
 import NotBuilt from "@/pages/NotBuilt";
 import StatesPage from "./pages/StatesPage";
 

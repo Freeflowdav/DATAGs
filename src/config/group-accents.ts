@@ -34,7 +34,7 @@ export interface Hue {
   aura: string;
 }
 
-const HUES = {
+export const HUES = {
   violet: { tint: "bg-tint-violet", tone: "text-tone-violet", ring: "ring-tone-violet/15", swatch: "bg-tone-violet", stroke: "var(--color-tone-violet)", aura: "var(--color-aura-violet)" },
   sky: { tint: "bg-tint-sky", tone: "text-tone-sky", ring: "ring-tone-sky/15", swatch: "bg-tone-sky", stroke: "var(--color-tone-sky)", aura: "var(--color-aura-sky)" },
   peach: { tint: "bg-tint-peach", tone: "text-tone-peach", ring: "ring-tone-peach/15", swatch: "bg-tone-peach", stroke: "var(--color-tone-peach)", aura: "var(--color-aura-peach)" },
