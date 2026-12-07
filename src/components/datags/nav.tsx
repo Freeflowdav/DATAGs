@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { AngleIcon, BuildingsIcon, CaretDownIcon, ClockClockwiseIcon, CloudArrowUpIcon, FileTextIcon, GaugeIcon, QuestionIcon, SidebarSimpleIcon, SignOutIcon, StackIcon, XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -288,6 +288,7 @@ function NavContent({
   footer?: ReactNode;
 }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [kpisOpen, setKpisOpen] = useState(true);
   const toggleKpis = () => {
     if (!expanded) {
@@ -336,7 +337,10 @@ function NavContent({
         />
         <button
           type="button"
-          onClick={() => undefined /* hook up to sign-out */}
+          onClick={() => {
+            onNavigate?.();
+            navigate("/register"); // no auth yet: logging out returns to registration
+          }}
           aria-label={expanded ? undefined : "Log out"}
           className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}
         >

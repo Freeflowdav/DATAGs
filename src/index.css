@@ -188,6 +188,57 @@
 
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* Registration: the aurora light behind the glass card drifts slowly. Uses transform, so it stacks with Tailwind's translate. */
+@keyframes aurora {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6%, -4%) scale(1.08); }
+  100% { transform: translate(-5%, 5%) scale(0.96); }
+}
+
+/* Registration card edge: a 1px silver ring with two soft highlights that travel slowly round it, like light on
+   brushed metal. Put it on an empty absolute child of a rounded box; it takes the parent's radius. */
+@property --shine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes shine-spin {
+  to { --shine-angle: 360deg; }
+}
+
+@utility shine-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  /* Two bright glints opposite each other, with cooler grey between them. */
+  background: conic-gradient(
+    from var(--shine-angle),
+    #d4d4d8 0%,
+    #ffffff 7%,
+    #d4d4d8 14%,
+    #8f8f99 28%,
+    #e4e4e7 42%,
+    #d4d4d8 50%,
+    #ffffff 57%,
+    #d4d4d8 64%,
+    #8f8f99 78%,
+    #e4e4e7 92%,
+    #d4d4d8 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: shine-spin 12s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 ::selection { background: var(--color-data); color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {

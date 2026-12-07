@@ -5,6 +5,8 @@ import { Reveal } from "@/components/datags/overview-sections";
 import { AskDatags } from "@/components/datags/ask-datags";
 import GradientASCII from "@/components/GradientASCII";
 import { PageContainer } from "@/components/datags/page-container";
+import { FirstAssessmentView } from "@/components/datags/first-assessment";
+import { useFirstAssessment } from "@/lib/first-assessment";
 
 /** Overview — /overview. Fits one screen, no page scroll: ASCII gradient behind the whole page, greeting hero (its band shrinks to
     fit the window height), a three-card summary, suggestions and the chat box at the bottom. */
@@ -13,6 +15,9 @@ export default function OverviewPage() {
   useEffect(() => {
     document.title = "Overview · Datags";
   }, []);
+  // Straight after registration: the first assessment is still being prepared.
+  const first = useFirstAssessment();
+  if (first.record) return <FirstAssessmentView record={first.record} stage={first.stage} onOpen={first.finish} />;
   // Starts 73px up (header + its hairline), behind the glass page header, so the gradient shows through its blur.
   return (
     <div className="relative isolate -mt-[73px] h-dvh w-full overflow-hidden lg:h-[calc(100dvh-26px)] lg:rounded-[31px]">

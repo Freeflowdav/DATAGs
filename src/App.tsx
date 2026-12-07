@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { LayoutGroup } from "motion/react";
 import { MobileNavDrawer, Sidebar } from "@/components/datags/nav";
 import { PageHeader } from "@/components/datags/overview-sections";
@@ -12,6 +12,7 @@ import { AssessmentsPage, DocumentsPage } from "@/pages/KpiPages";
 import { CompanyPage } from "@/pages/CompanyPage";
 import NotBuilt from "@/pages/NotBuilt";
 import StatesPage from "./pages/StatesPage";
+import RegisterPage from "@/pages/RegisterPage";
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -33,8 +34,16 @@ function Shell({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
-      <Shell>
-        <Routes>
+      <Routes>
+        {/* Outside the portal shell: no side rail or top bar */}
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          element={
+            <Shell>
+              <Outlet />
+            </Shell>
+          }
+        >
           <Route path="/" element={<Navigate to="/overview" replace />} />
           <Route path="/overview" element={<OverviewPage />} />
           {/* KPIs */}
@@ -50,8 +59,8 @@ export default function App() {
           {/* Old paths */}
           <Route path="/history" element={<Navigate to="/assessments" replace />} />
           <Route path="*" element={<NotBuilt />} />
-        </Routes>
-      </Shell>
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }
