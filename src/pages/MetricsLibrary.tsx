@@ -27,6 +27,7 @@ import { panelId, tabId } from "@/components/datags/metrics/ids";
 import { MetricCard } from "@/components/datags/metrics/metric-card";
 import { HueTile, ScoreBar, ScoreGauge } from "@/components/datags/metrics/graphics";
 import { useHashScroll } from "@/lib/use-hash-scroll";
+import { PageContainer } from "@/components/datags/page-container";
 
 /* Live first, then the example, then the coming-soon KPIs. */
 const TABS: Kpi[] = [...KPIS.filter((k) => k.enabled), ...KPIS.filter((k) => k.sample), ...KPIS.filter((k) => !k.enabled && !k.sample)];
@@ -128,7 +129,7 @@ export default function MetricsLibrary() {
     });
 
   return (
-    <main className="mx-auto flex w-full max-w-[1400px] flex-col px-4 pb-24 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
+    <PageContainer className="flex flex-col pb-24 pt-4 sm:pt-6 lg:pb-16">
       <Reveal i={0}>
         <PageTitle title="Metrics" sub="Every metric behind your KPIs, with its latest value, trend and target." />
       </Reveal>
@@ -309,7 +310,7 @@ export default function MetricsLibrary() {
           </>
         )}
       </div>
-    </main>
+    </PageContainer>
   );
 }
 

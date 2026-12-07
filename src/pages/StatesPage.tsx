@@ -22,6 +22,7 @@ import { ScoreDialState } from "@/components/datags/overview-sections";
 import { Conversation, OverviewCard, type Turn } from "@/components/datags/ask-datags";
 import { NotificationsList } from "@/components/datags/notifications";
 import { EmptyState, ErrorState, type DataState } from "@/components/datags/states";
+import { PageContainer } from "@/components/datags/page-container";
 
 const STATES: DataState[] = ["ready", "loading", "empty", "error"];
 const STATE_LABEL: Record<DataState, string> = { ready: "Ready", loading: "Loading", empty: "Empty", error: "Error" };
@@ -199,7 +200,7 @@ export default function StatesPage() {
   const ccc = metrics.find((m) => m.id === "ccc")!;
 
   return (
-    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-14 px-4 pb-24 pt-6 sm:px-6 lg:px-10">
+    <PageContainer className="flex flex-col gap-14 pb-24 pt-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <PageTitle
           title="States"
@@ -310,6 +311,6 @@ export default function StatesPage() {
           </div>
         </Section>
       </div>
-    </main>
+    </PageContainer>
   );
 }

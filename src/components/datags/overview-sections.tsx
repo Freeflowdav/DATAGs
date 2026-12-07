@@ -20,6 +20,7 @@ import { EmptyState, ErrorState, LoadingLabel, Skeleton, type DataState } from "
 import { GaugeIcon } from "@phosphor-icons/react";
 import { getKpiReport, reportAnchors } from "@/data/report";
 import { KPIS, kpiLabel, metricPath, type Kpi } from "@/config/kpis";
+import { PAGE_FRAME } from "@/lib/page-frame";
 
 const RFH = KPIS[0] as Kpi;
 
@@ -77,7 +78,7 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
   };
   return (
     <header className="sticky top-0 z-30 border-b border-white/60 bg-[linear-gradient(180deg,rgb(255_255_255/0.62),rgb(255_255_255/0.32))] shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_0_rgb(18_17_24/0.04),0_8px_24px_-16px_rgb(60_40_140/0.25)] backdrop-blur-2xl backdrop-saturate-150 lg:rounded-t-[31px]">
-      <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div className={cn(PAGE_FRAME, "flex h-[72px] items-center justify-between gap-4")}>
         <div className="flex min-w-0 items-center gap-3">
           {onOpenMenu ? (
             <IconButton label="Open navigation" onClick={onOpenMenu} className="glass-control lg:hidden" aria-haspopup="dialog">

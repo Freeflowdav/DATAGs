@@ -69,6 +69,11 @@
   --color-warn: #9a5800;
   --color-na: #67647a;
 
+  /* Page frame (max-w-page): every page sits in the same frame as the KPI page.
+     Content width = min(1320px, main panel width − 2 × gutter), gutter 16px / 24px / 40px (phone / sm / lg).
+     The container cap is the 1320px content cap plus the 40px gutter on each side. */
+  --container-page: 1400px;
+
   --radius-card: 24px;
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(40 30 90 / 0.04), 0 12px 32px -20px rgb(60 40 140 / 0.18);
   --shadow-float: 0 1px 2px rgb(40 30 90 / 0.06), 0 10px 24px -10px rgb(60 40 140 / 0.25);

@@ -16,6 +16,7 @@ import { ComingSoonKpis, KpiSection } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
 import { CompanyProfileCard } from "@/components/datags/company/profile";
 import { ClassificationCard, ComparisonCard, FilingsCard } from "@/components/datags/company/kpi-cards";
+import { PageContainer } from "@/components/datags/page-container";
 
 export function CompanyPage() {
   useHashScroll();
@@ -24,7 +25,7 @@ export function CompanyPage() {
   }, []);
 
   return (
-    <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-10 px-4 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
+    <PageContainer className="flex flex-col gap-10 pb-32 pt-4 sm:pt-6 lg:pb-16">
       <Reveal i={0}>
         <CompanyProfileCard />
       </Reveal>
@@ -51,6 +52,6 @@ export function CompanyPage() {
       })}
 
       <ComingSoonKpis kpis={COMING_SOON_KPIS} what="Company details" />
-    </main>
+    </PageContainer>
   );
 }

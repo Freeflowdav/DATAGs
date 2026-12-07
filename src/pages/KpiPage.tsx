@@ -9,6 +9,7 @@ import { KpiHeader } from "@/components/datags/kpi/kpi-header";
 import { MetricGroupSection } from "@/components/datags/kpi/metric-section";
 import { OnThisPage, OnThisPageSelect, SUMMARY_ID } from "@/components/datags/kpi/on-this-page";
 import NotBuilt from "./NotBuilt";
+import { PageContainer } from "@/components/datags/page-container";
 
 /**
  * KPI page — /kpi/:kpiId.
@@ -31,7 +32,7 @@ export default function KpiPage() {
   if (!kpi || !detail) return <NotBuilt />;
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 pb-24 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
+    <PageContainer as="div" className="pb-24 pt-4 sm:pt-6 lg:pb-16">
       <Reveal i={0}>
         <KpiHeader kpi={kpi} detail={detail} />
       </Reveal>
@@ -72,6 +73,6 @@ export default function KpiPage() {
         </main>
 
       </div>
-    </div>
+    </PageContainer>
   );
 }

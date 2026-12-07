@@ -10,6 +10,7 @@ import { FinancialGapSection } from "@/components/datags/report/financial-gap";
 import { ReportIndex, ReportIndexSelect, type ReportIndexGroup } from "@/components/datags/report/report-index";
 import { KpiSection, PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
+import { PageContainer } from "@/components/datags/page-container";
 
 const SCROLL_MT = "scroll-mt-[156px] xl:scroll-mt-[104px]";
 
@@ -107,7 +108,7 @@ export default function Report() {
   const { activeId, scrollTo } = useScrollSpy(spyIds);
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
+    <PageContainer as="div" className="pb-32 pt-4 sm:pt-6 lg:pb-16">
       <Reveal i={0}>
         <PageTitle title="Report" sub="Your assessment reports, one section per KPI." />
       </Reveal>
@@ -135,6 +136,6 @@ export default function Report() {
           <div aria-hidden className="h-[30dvh]" />
         </main>
       </div>
-    </div>
+    </PageContainer>
   );
 }

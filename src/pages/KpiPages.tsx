@@ -8,16 +8,17 @@ import { useHashScroll } from "@/lib/use-hash-scroll";
 import { Button, Card, Pill } from "@/components/datags/primitives";
 import { ComingSoonKpis, KpiSection, PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
+import { PageContainer } from "@/components/datags/page-container";
 
 function PageShell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   useHashScroll();
   return (
-    <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-10 px-4 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
+    <PageContainer className="flex flex-col gap-10 pb-32 pt-4 sm:pt-6 lg:pb-16">
       <Reveal i={0}>
         <PageTitle title={title} sub={sub} />
       </Reveal>
       {children}
-    </main>
+    </PageContainer>
   );
 }
 

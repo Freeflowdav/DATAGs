@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CompassIcon } from "@phosphor-icons/react";
 import { Card } from "@/components/datags/primitives";
 import { EmptyState } from "@/components/datags/states";
+import { PageContainer } from "@/components/datags/page-container";
 
 /** Any route that doesn't exist. Same empty-state pattern as the rest of the portal. */
 export default function NotBuilt() {
@@ -10,8 +11,8 @@ export default function NotBuilt() {
     document.title = "Page not found · Datags";
   }, []);
   return (
-    <main className="mx-auto w-full max-w-[720px] px-4 pt-16 sm:px-6">
-      <Card>
+    <PageContainer className="pt-16">
+      <Card className="mx-auto max-w-[720px]">
         <EmptyState
           icon={<CompassIcon />}
           title="This page doesn’t exist"
@@ -23,6 +24,6 @@ export default function NotBuilt() {
           }
         />
       </Card>
-    </main>
+    </PageContainer>
   );
 }

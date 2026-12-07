@@ -7,6 +7,7 @@ import { Card, PeerBar, Pill, ScoreNumber, TextLink } from "@/components/datags/
 import { PageTitle } from "@/components/datags/kpi-section";
 import { MeasureDetail, Reveal } from "@/components/datags/overview-sections";
 import NotBuilt from "./NotBuilt";
+import { PageContainer } from "@/components/datags/page-container";
 
 /** Direct view of one metric, reachable from the nav: /kpi/:kpiId/metrics/:metricId */
 export default function MetricView() {
@@ -22,7 +23,7 @@ export default function MetricView() {
   const next = kpi.metrics[index + 1];
 
   return (
-    <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 px-4 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16">
+    <PageContainer className="flex flex-col gap-5 pb-32 pt-4 sm:pt-6 lg:pb-16">
       <Reveal i={0}>
         <PageTitle
           title={measure.name}
@@ -89,6 +90,6 @@ export default function MetricView() {
           </Link>
         ) : <span />}
       </nav>
-    </main>
+    </PageContainer>
   );
 }

@@ -4,6 +4,7 @@ import { useHashScroll } from "@/lib/use-hash-scroll";
 import { Reveal } from "@/components/datags/overview-sections";
 import { AskDatags } from "@/components/datags/ask-datags";
 import GradientASCII from "@/components/GradientASCII";
+import { PageContainer } from "@/components/datags/page-container";
 
 /** Overview — /overview. Fits one screen, no page scroll: ASCII gradient behind the whole page, greeting hero (its band shrinks to
     fit the window height), a three-card summary, suggestions and the chat box at the bottom. */
@@ -40,7 +41,7 @@ export default function OverviewPage() {
           lightMode
         />
       </div>
-      <main className="mx-auto flex h-full w-full max-w-[1400px] flex-col px-4 pt-[81px] sm:px-6 lg:px-10">
+      <PageContainer className="flex h-full flex-col pt-[81px]">
       <AskDatags
         hero={
       <Reveal i={0} className="flex min-h-0 flex-1 flex-col">
@@ -61,7 +62,7 @@ export default function OverviewPage() {
       </Reveal>
         }
       />
-      </main>
+      </PageContainer>
     </div>
   );
 }
