@@ -61,7 +61,7 @@ function NavIcon({ icon: Icon, active = false }: { icon: PhosphorIcon; active?: 
 }
 
 /* The supplied DATAGs logo (1234×338, transparent). The mark occupies x 0–336, the wordmark x 380 onward. */
-const LOGO_RATIO = 1234 / 338;
+const LOGO_RATIO = 1274 / 338;
 const MARK_RATIO = 336 / 338;
 
 /**

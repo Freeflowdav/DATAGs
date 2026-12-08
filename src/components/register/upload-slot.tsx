@@ -95,7 +95,7 @@ export function UploadSlot({
       }}
       className={cn(
         // Phones: icon and text on the first row, actions under the text. Wider: one row.
-        "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2.5 rounded-[14px] border px-3.5 py-3 transition-[border-color,background-color] duration-150 sm:flex sm:px-4",
+        "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2.5 rounded-[14px] border px-3.5 py-3 transition-[border-color,background-color] duration-150 @sm:flex @sm:px-4",
         drag ? "border-data bg-data-50" : empty ? cn("border-dashed bg-white/60", rejected ? "border-neg/50" : "border-line-2") : "border-line bg-white",
       )}
     >
@@ -152,7 +152,7 @@ export function UploadSlot({
         )}
       </div>
 
-      <div className={cn("col-start-2 flex shrink-0 items-center gap-1 justify-self-start sm:col-auto", value && "-ml-2 sm:ml-0", drag && "hidden")}>
+      <div className={cn("col-start-2 flex shrink-0 items-center gap-1 justify-self-start @sm:col-auto", value && "-ml-2 @sm:ml-0", drag && "hidden")}>
         {drag ? null : value ? (
           <>
             <TextButton tone="accent" onClick={pick} aria-label={`Replace ${label}`} className="px-2 text-[13px]">

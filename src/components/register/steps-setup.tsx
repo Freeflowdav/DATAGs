@@ -46,7 +46,7 @@ export function ConfirmStep({ company, onDone }: { company: MockCompany; onDone:
     <div className="flex flex-col gap-6">
       <dl className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-white text-[13.5px] leading-snug">
         {rows.map(([k, v]) => (
-          <div key={k} className="grid gap-0.5 px-4 py-3 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-4">
+          <div key={k} className="grid gap-0.5 px-4 py-3 @sm:grid-cols-[120px_minmax(0,1fr)] @sm:gap-4">
             <dt className="text-ink-3">{k}</dt>
             <dd className="min-w-0 text-ink">{v}</dd>
           </div>
@@ -99,7 +99,7 @@ export function BusinessStep({
     <form onSubmit={submit} className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-3">
         <legend className="sr-only">Who do you sell to?</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 @sm:grid-cols-3">
           {BUSINESS_TYPES.map((b) => {
             const on = type === b.id;
             return (

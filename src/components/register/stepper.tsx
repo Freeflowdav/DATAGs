@@ -29,7 +29,7 @@ export function PhaseStepper({ phase, current }: { phase: Phase; current: number
                 >
                   {done ? <CheckIcon weight="bold" className="size-3" aria-hidden /> : i + 1}
                 </span>
-                <span className={cn("whitespace-nowrap text-[12.5px]", now ? "font-medium text-ink" : done ? "text-ink-2 max-sm:sr-only" : "text-ink-3 max-sm:sr-only")}>
+                <span className={cn("whitespace-nowrap text-[12.5px]", now ? "font-medium text-ink" : done ? "text-ink-2 @max-[27rem]:sr-only" : "text-ink-3 @max-[27rem]:sr-only")}>
                   {s.label}
                   <span className="sr-only">{done ? " (done)" : now ? " (current)" : ""}</span>
                 </span>

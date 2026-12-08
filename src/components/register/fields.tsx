@@ -129,7 +129,7 @@ export function PrimaryButton({
       aria-busy={busy || undefined}
       disabled={props.disabled || busy}
       className={cn(
-        "relative inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161616] px-6 text-[14px] font-medium text-white shadow-ink transition-[transform,background-color,box-shadow,color] duration-150 ease-out hover:bg-black active:scale-[0.985] max-sm:w-full",
+        "relative inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161616] px-6 text-[14px] font-medium text-white shadow-ink transition-[transform,background-color,box-shadow,color] duration-150 ease-out hover:bg-black active:scale-[0.985] @max-sm:w-full",
         FOCUS,
         busy ? "cursor-wait" : "disabled:cursor-not-allowed disabled:bg-ink/[0.07] disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100",
         className,

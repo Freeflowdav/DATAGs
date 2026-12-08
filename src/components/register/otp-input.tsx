@@ -90,7 +90,7 @@ export function OtpInput({
             focus(filled.length);
           }}
           className={cn(
-            "h-12 w-full rounded-[12px] border bg-white text-center text-[20px] font-medium tabular-nums text-ink caret-data outline-none transition-[border-color,box-shadow] duration-150 hover:border-ink/25 focus:border-data focus:shadow-[0_0_0_3px_var(--color-data-100)] disabled:bg-sunk disabled:text-ink-3 sm:h-[52px]",
+            "h-12 w-full rounded-[12px] border bg-white text-center text-[20px] font-medium tabular-nums text-ink caret-data outline-none transition-[border-color,box-shadow] duration-150 hover:border-ink/25 focus:border-data focus:shadow-[0_0_0_3px_var(--color-data-100)] disabled:bg-sunk disabled:text-ink-3 @sm:h-[52px]",
             invalid ? "border-neg bg-[#fdf2f1]" : d ? "border-ink/25" : "border-line-2",
           )}
         />
