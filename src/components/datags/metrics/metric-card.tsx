@@ -14,7 +14,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRightIcon, CaretDownIcon, InfoIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { metricAnchor, metricPath, type Kpi } from "@/config/kpis";
+import { hasMetricPage, kpiPath, metricAnchor, metricPath, type Kpi } from "@/config/kpis";
 import type { GroupAccent } from "@/config/group-accents";
 import type { MetricDTO } from "@/data/mock/kpi-api";
 import { ChangeIndicator, HealthBadge } from "../kpi/change";
@@ -187,7 +187,7 @@ export function MetricCard({
 
               {kpi.enabled ? (
                 <Link
-                  to={metricPath(kpi, metric)}
+                  to={hasMetricPage(kpi, metric) ? metricPath(kpi, metric) : `${kpiPath(kpi)}#${metricAnchor(metric)}`}
                   className="inline-flex w-fit items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
                 >
                   View details

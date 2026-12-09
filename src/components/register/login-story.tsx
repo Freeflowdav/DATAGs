@@ -6,11 +6,11 @@
   Graphics first, very little text. No cards: the DATAGs mark, pills, a glass sphere, a ring.
 
     1 Read      0.0–2.6 s   the DATAGs mark builds in the centre (corner brackets slide in, dots pop in column by
-                            column), and eleven KPI pills fly out of it to scattered spots around it, each drifting on
-                            its own. Nine are blurred (KPIs still to come). The two live ones come into focus, each
-                            showing one healthy measure rather than the KPI's name: Adjusted revenue $2.4M (Revenue &
-                            Financial Health) and Hiring velocity 9/mo (Talent Pool). Data streams from every pill into
-                            the mark, and a light runs across its dots as it reads.
+                            column), and thirteen KPI pills fly out of it to scattered spots around it, each drifting
+                            on its own. Eight are blurred (KPIs still to come). The five live ones come into focus one
+                            by one, each showing one healthy measure rather than the KPI's name: three from Revenue &
+                            Financial Health, two from Talent Pool. Data streams from every pill into the mark, and a
+                            light runs across its dots as it reads.
     2 Compare   2.6–4.6 s   the mark gives way to the cohort: a rotating 3D sphere of similar startups inside a sphere
                             of lit glass (blue core, fresnel rim, reeded texture, grain, a specular highlight), with
                             "You" linked to its nearest peers.
@@ -95,6 +95,12 @@ const CY = 262;
 const HAZE_Y = VB_Y + VB_H / 2 + 7;
 const HAZE_INK = 290;
 
+/** A short panel (the phone and tablet layout) crops the stage's empty sky and floor so the story draws larger. The
+    crop keeps the same middle (y 270), so the haze still lines up, and it still holds everything the story draws:
+    the sphere's bloom reaches y 37 and step 4's fix y 502. */
+const COMPACT_BELOW = 600;
+const VB_COMPACT = { y: 270 - 290, h: 580 };
+
 /* ---------- timeline ---------- */
 
 const READ = 0;
@@ -165,24 +171,29 @@ type Pill = {
       into focus, `score` how full its gauge is. */
   live?: { kpi: string; metric: string; value: string; score: number; at: number };
 };
-/** Eleven KPI pills scattered round the mark, placed (relative to the centre) by hand, so they look random but never
-    cover each other, the mark, step 4's score ring, its "+6" (left of the ring) or the fix below it. Two are live;
-    the rest are blurred, KPIs still to come. */
+/** Thirteen KPI pills scattered round the mark, placed (relative to the centre) by hand, so they look random but
+    never cover each other, the mark, step 4's score ring, its "+6" (left of the ring), the weak measure or the fix
+    below it. Five are live, sub-metrics of the two KPIs that are live today (Revenue & Financial Health and Talent
+    Pool); they come into focus one by one, alternating between the two. The rest are blurred, KPIs still to come.
+    Margins, Cash conversion, Hiring velocity and Founder conviction carry the mock KPI data's readings; Adjusted
+    revenue is a placeholder. */
 const PILLS: Pill[] = [
-  { x: 138, y: CY - 98, w: 184, fly: 0.1, live: { kpi: "Revenue & Financial Health", metric: "Adjusted revenue", value: "$2.4M", score: 78, at: 0.85 } },
+  { x: 138, y: CY - 98, w: 184, fly: 0.1, live: { kpi: "Revenue & Financial Health", metric: "Adjusted revenue", value: "$2.4M", score: 78, at: 0.75 } },
   { x: 252, y: CY - 140, w: 60, fly: 0.22, far: true },
   { x: 350, y: CY - 110, w: 66, fly: 0.14 },
-  { x: 404, y: CY - 56, w: 58, fly: 0.3, far: true },
-  { x: 390, y: CY + 14, w: 72, fly: 0.18 },
-  { x: 346, y: CY + 102, w: 172, fly: 0.12, live: { kpi: "Talent Pool", metric: "Hiring velocity", value: "9/mo", score: 81, at: 1.1 } },
-  { x: 412, y: CY + 172, w: 58, fly: 0.34, far: true },
-  { x: 148, y: CY + 88, w: 70, fly: 0.26 },
-  { x: 80, y: CY + 156, w: 62, fly: 0.38, far: true },
+  { x: 432, y: CY - 130, w: 52, fly: 0.3, far: true },
+  { x: 372, y: CY - 66, w: 190, fly: 0.08, live: { kpi: "Revenue & Financial Health", metric: "Cash conversion", value: "41 days", score: 60, at: 1.35 } },
+  { x: 398, y: CY + 24, w: 146, fly: 0.24, live: { kpi: "Revenue & Financial Health", metric: "Margins", value: "65.3%", score: 91, at: 1.05 } },
+  { x: 346, y: CY + 102, w: 172, fly: 0.12, live: { kpi: "Talent Pool", metric: "Hiring velocity", value: "8/yr", score: 66, at: 0.9 } },
+  { x: 412, y: CY + 172, w: 58, fly: 0.18, far: true },
+  { x: 150, y: CY + 70, w: 70, fly: 0.26 },
+  { x: 128, y: CY + 120, w: 180, fly: 0.16, live: { kpi: "Talent Pool", metric: "Founder conviction", value: "82", score: 82, at: 1.2 } },
+  { x: 80, y: CY + 168, w: 62, fly: 0.38, far: true },
   { x: 58, y: CY + 60, w: 54, fly: 0.2, far: true },
   { x: 80, y: CY - 20, w: 62, fly: 0.06 },
 ];
 /** The pill the weak measure is pulled out of in step 4. */
-const TALENT = PILLS.find((p) => p.live?.kpi === "Talent Pool")!;
+const TALENT = PILLS.find((p) => p.live?.metric === "Hiring velocity")!;
 /** A pill flies out of the mark in FLY_S. */
 const FLY_S = 0.55;
 /** A pill's gauge: a small ring just inside its left end. */
@@ -214,29 +225,37 @@ const SPHERE_R = 150;
 const FOCAL = 520;
 const TILT = -0.38;
 const COHORT_SIZE = 84;
+/** Smaller points filling the sphere's inside, so it reads full. They turn with the cohort but don't join the score
+    ring: they fade out as the sphere flattens, which keeps the ring's spacing. */
+const DUST_SIZE = 72;
 const YOU: Vec = [48, -22, -78];
 const LINKS = 6;
 
-/** The cohort: points spread through the sphere (golden-angle spiral, a seeded random depth), and the peers nearest
-    to "You". */
+/** Points spread through a sphere: a golden-angle spiral, each at a seeded random depth (`depth` turns a random
+    0 to 1 into a fraction of the radius). */
+function spiral(count: number, turn: number, depth: (u: number) => number, rand: () => number) {
+  return Array.from({ length: count }, (_, i): Vec => {
+    const y = 1 - ((i + 0.5) * 2) / count;
+    const ring = Math.sqrt(1 - y * y);
+    const a = i * 2.39996 + turn;
+    const r = SPHERE_R * depth(rand());
+    return [Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r];
+  });
+}
+
+/** The cohort: points spread through the sphere, the peers nearest to "You", and the dust inside. */
 function buildCohort() {
   let seed = 11;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const points: Vec[] = [];
-  for (let i = 0; i < COHORT_SIZE; i++) {
-    const y = 1 - ((i + 0.5) * 2) / COHORT_SIZE;
-    const ring = Math.sqrt(1 - y * y);
-    const a = i * 2.39996;
-    const r = SPHERE_R * (0.62 + 0.38 * Math.sqrt(rand()));
-    points.push([Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r]);
-  }
+  const points = spiral(COHORT_SIZE, 0, (u) => 0.62 + 0.38 * Math.sqrt(u), rand);
   const dist = (p: Vec) => Math.hypot(p[0] - YOU[0], p[1] - YOU[1], p[2] - YOU[2]);
   const links = points
     .map((p, i) => [i, dist(p)] as const)
     .sort((a, b) => a[1] - b[1])
     .slice(0, LINKS)
     .map(([i]) => i);
-  return { points, links };
+  const dust = spiral(DUST_SIZE, 1.2, (u) => 0.28 + 0.66 * Math.cbrt(u), rand);
+  return { points, links, dust };
 }
 
 /** Turn (yaw) and tilt a point, then put it in perspective. `scale` grows the cloud out of its centre. `near` is 1 at
@@ -312,7 +331,16 @@ export function LoginStory({ className }: { className?: string }) {
   /** Counts loops, so the progress bar restarts when step 1 comes round again. */
   const [cycle, setCycle] = useState(0);
   const [hidden, setHidden] = useState(false);
+  const [compact, setCompact] = useState(false);
   const phase = reduce ? REPORT : step;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setCompact(entry.contentRect.height < COMPACT_BELOW));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const onVisibility = () => setHidden(document.hidden);
@@ -382,6 +410,7 @@ export function LoginStory({ className }: { className?: string }) {
   const pointEls = useRef<(SVGCircleElement | null)[]>([]);
   /** Each point's soft glow. */
   const glowEls = useRef<(SVGCircleElement | null)[]>([]);
+  const dustEls = useRef<(SVGCircleElement | null)[]>([]);
   const linkEls = useRef<(SVGLineElement | null)[]>([]);
   const wireEls = useRef<(SVGPathElement | null)[]>([]);
   /** The glass: its body behind the cohort, its rim and highlight in front of it. */
@@ -394,7 +423,7 @@ export function LoginStory({ className }: { className?: string }) {
     if (ph !== COMPARE && ph !== SCORE_STEP) {
       if (drawn.current) {
         drawn.current = false;
-        for (const el of [...pointEls.current, ...glowEls.current, ...linkEls.current, ...wireEls.current, ...glassEls.current, youEl.current]) {
+        for (const el of [...pointEls.current, ...glowEls.current, ...dustEls.current, ...linkEls.current, ...wireEls.current, ...glassEls.current, youEl.current]) {
           el?.setAttribute("opacity", "0");
         }
       }
@@ -430,6 +459,16 @@ export function LoginStory({ className }: { className?: string }) {
       set(pointEls.current[i], { cx: x, cy: y, r, opacity, fill: s.near > 0.45 || flat > 0.5 ? "#fff" : C.ice });
       set(glowEls.current[i], { cx: x, cy: y, r: r * 3.4, opacity: opacity * (0.2 + 0.6 * s.near) * (1 - flat) });
       return { x, y };
+    });
+    cohort.dust.forEach((p, i) => {
+      const s = view(p);
+      set(dustEls.current[i], {
+        cx: s.x,
+        cy: s.y,
+        r: 0.9 + 1.3 * s.near,
+        opacity: (0.3 + 0.5 * s.near) * fade * tail,
+        fill: s.near > 0.45 ? "#fff" : C.ice,
+      });
     });
 
     const you = view(YOU);
@@ -511,7 +550,7 @@ export function LoginStory({ className }: { className?: string }) {
       </div>
 
       <motion.svg
-        viewBox={`0 ${VB_Y} ${VW} ${VB_H}`}
+        viewBox={compact ? `0 ${VB_COMPACT.y} ${VW} ${VB_COMPACT.h}` : `0 ${VB_Y} ${VW} ${VB_H}`}
         preserveAspectRatio="xMidYMid meet"
         className="absolute inset-0 size-full font-sans will-change-transform"
         style={{ x: sceneX, y: sceneY }}
@@ -803,6 +842,17 @@ export function LoginStory({ className }: { className?: string }) {
               fill="none"
               stroke="url(#ls-wire)"
               strokeWidth={0.9}
+              opacity={0}
+            />
+          ))}
+          {cohort.dust.map((_, i) => (
+            <circle
+              key={`d${i}`}
+              ref={(el) => {
+                dustEls.current[i] = el;
+              }}
+              fill={C.ice}
+              r={0}
               opacity={0}
             />
           ))}
@@ -1161,7 +1211,7 @@ export function LoginStory({ className }: { className?: string }) {
       </motion.svg>
 
       {/* The caption: which of the four steps this is, in white on the shaded corner. One colour, two strengths. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 p-7 xl:p-9">
+      <div className={cn("pointer-events-none absolute inset-x-0 top-0", compact ? "p-5" : "p-7 xl:p-9")}>
         <div className="flex gap-1.5">
           {CHAPTERS.map((_, i) => (
             <span key={i} className="relative h-[3px] w-8 overflow-hidden rounded-full bg-white/25">
@@ -1181,7 +1231,10 @@ export function LoginStory({ className }: { className?: string }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={chapter}
-            className="mt-4 max-w-[22rem] text-balance text-[17px] font-semibold leading-snug tracking-[-0.01em] text-white"
+            className={cn(
+              "max-w-[22rem] text-balance font-semibold leading-snug tracking-[-0.01em] text-white",
+              compact ? "mt-3 text-[15px]" : "mt-4 text-[17px]",
+            )}
             initial={reduce ? false : { opacity: 0, y: 8, filter: "blur(4px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={reduce ? undefined : { opacity: 0, y: -6, filter: "blur(4px)" }}

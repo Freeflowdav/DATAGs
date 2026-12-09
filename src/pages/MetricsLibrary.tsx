@@ -1,8 +1,8 @@
 /*
   Metrics — /metrics. Every metric behind every KPI, one KPI at a time.
 
-    KPI tabs        across the top, sticky. Revenue & Financial Health is live; Talent Pool is an example with
-                    illustrative data; the rest are "Soon" and show what they'll measure.
+    KPI tabs        across the top, sticky. Revenue & Financial Health and Talent Pool are live; a KPI flagged
+                    `sample` shows illustrative data with a note; the rest are "Soon" and show what they'll measure.
     Toolbar         search (press / to focus) · group filter · collapse or open every chart · result count
     Metric groups   each metric is a card with its chart open; minimise any card, or all of them at once.
                     Minimised cards are remembered per browser.

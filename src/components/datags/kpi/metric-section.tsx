@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
-import { metricAnchor, metricPath, type Kpi } from "@/config/kpis";
+import { hasMetricPage, metricAnchor, metricPath, type Kpi } from "@/config/kpis";
 import type { MetricDTO, MetricGroupDTO } from "@/data/mock/kpi-api";
 import { Card } from "../primitives";
 import { cn } from "@/lib/utils";
@@ -53,14 +53,16 @@ export function MetricSection({
           </div>
           <p className="mt-1 max-w-[62ch] text-[13px] leading-[1.5] text-ink-2">{metric.definition}</p>
         </div>
-        <Link
-          to={metricPath(kpi, metric)}
-          className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
-        >
-          View details
-          <ArrowUpRightIcon className="size-3.5" aria-hidden />
-          <span className="sr-only"> for {metric.name}</span>
-        </Link>
+        {hasMetricPage(kpi, metric) ? (
+          <Link
+            to={metricPath(kpi, metric)}
+            className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
+          >
+            View details
+            <ArrowUpRightIcon className="size-3.5" aria-hidden />
+            <span className="sr-only"> for {metric.name}</span>
+          </Link>
+        ) : null}
       </div>
 
       {state === "error" ? (

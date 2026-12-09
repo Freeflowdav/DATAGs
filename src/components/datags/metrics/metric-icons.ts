@@ -2,17 +2,16 @@
 import {
   ArrowsClockwiseIcon,
   ChartPieSliceIcon,
-  CoinsIcon,
   CurrencyInrIcon,
   FireIcon,
-  HandshakeIcon,
+  GraduationCapIcon,
   PercentIcon,
+  SealCheckIcon,
   ShieldCheckIcon,
-  SignOutIcon,
   TargetIcon,
-  TimerIcon,
   TrendUpIcon,
-  UsersThreeIcon,
+  UserCheckIcon,
+  UserPlusIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 
@@ -24,12 +23,11 @@ const METRIC_ICONS: Record<string, PhosphorIcon> = {
   burn: FireIcon,
   ccc: ArrowsClockwiseIcon,
   conc: ChartPieSliceIcon,
-  hc: UsersThreeIcon,
-  rpe: CoinsIcon,
-  tth: TimerIcon,
-  oar: HandshakeIcon,
-  attr: SignOutIcon,
-  cover: TargetIcon,
+  fc: SealCheckIcon,
+  rc: TargetIcon,
+  ed: GraduationCapIcon,
+  hv: UserPlusIcon,
+  ret: UserCheckIcon,
 };
 
 export const metricIcon = (metricId: string, fallback: PhosphorIcon) => METRIC_ICONS[metricId] ?? fallback;

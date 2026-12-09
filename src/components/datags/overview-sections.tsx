@@ -11,6 +11,7 @@ import {
   health,
   investor,
   measures,
+  type Band,
   type ScoredMeasure,
 } from "@/data/overview";
 import { Button, Card, CardTitle, IconButton, Pill, RankBadge, ScoreNumber, TextLink } from "./primitives";
@@ -24,6 +25,40 @@ import { PAGE_FRAME } from "@/lib/page-frame";
 
 const RFH = KPIS[0] as Kpi;
 
+/** One scored measure as the summary shows it: its score, band and where its name links to. */
+export interface SummaryMeasure {
+  id: string;
+  name: string;
+  score: number;
+  band: Band;
+  href: string;
+}
+
+/**
+ * What the score card shows for one KPI. Revenue & Financial Health reads it from data/overview;
+ * other KPIs pass their own (see KpiPage).
+ */
+export interface ScoreSummary {
+  kpi: Kpi;
+  score: number;
+  band: Band;
+  basis: string;
+  peerShare: number;
+  peerCount: number;
+  measures: SummaryMeasure[];
+}
+
+const rfhSummary = (): ScoreSummary => ({
+  kpi: RFH,
+  score: health.score,
+  band: health.band,
+  basis: health.basis,
+  peerShare: health.peerShare,
+  peerCount: health.peerCount,
+  measures: measures
+    .filter((m): m is ScoredMeasure => m.kind === "scored")
+    .map((m) => ({ id: m.id, name: m.name, score: m.score, band: m.band, href: metricPath(RFH, { id: m.id.toLowerCase() }) })),
+});
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -118,13 +153,13 @@ const ZONE_COLOR: Record<string, string> = {
 };
 const ZONES = BANDS.map((b, i) => ({ from: b.from, to: BANDS[i + 1]?.from ?? 100, color: ZONE_COLOR[b.id] }));
 
-function BandLegend() {
+function BandLegend({ band }: { band: Band }) {
   return (
     <ol className="flex flex-col divide-y divide-line text-[13px]" aria-label="Score bands">
       {[...BANDS].reverse().map((b) => {
         const i = BANDS.indexOf(b);
         const to = (BANDS[i + 1]?.from ?? 101) - 1;
-        const current = b.id === health.band;
+        const current = b.id === band;
         return (
           <li
             key={b.id}
@@ -142,12 +177,12 @@ function BandLegend() {
   );
 }
 
-function ScoreDial() {
+function ScoreDial({ score = health.score, band = health.band }: { score?: number; band?: Band }) {
   return (
-    <div className="relative mx-auto w-full max-w-[300px]" role="img" aria-label={`Score ${health.score} out of 100, ${bandLabel(health.band)}`}>
+    <div className="relative mx-auto w-full max-w-[300px]" role="img" aria-label={`Score ${score} out of 100, ${bandLabel(band)}`}>
       <Gauge
-        value={health.score}
-        centerValue={health.score}
+        value={score}
+        centerValue={score}
         defaultLabel="out of 100"
         totalNotches={44}
         spacing={34}
@@ -161,7 +196,7 @@ function ScoreDial() {
         zoneDisplay="band"
         minWidth={200}
       />
-      <Pill tone="accent" className="absolute bottom-[5%] left-1/2 -translate-x-1/2">{bandLabel(health.band)}</Pill>
+      <Pill tone="accent" className="absolute bottom-[5%] left-1/2 -translate-x-1/2">{bandLabel(band)}</Pill>
     </div>
   );
 }
@@ -222,13 +257,13 @@ function scrollToMeasures(reduce: boolean | null) {
   target.focus({ preventScroll: true });
 }
 
-function ExtremeRow({ label, m }: { label: string; m: ScoredMeasure }) {
+function ExtremeRow({ label, m }: { label: string; m: SummaryMeasure }) {
   return (
     <div className="py-3.5 first:pt-0">
       <dt className="text-xs text-ink-3">{label}</dt>
       <dd className="mt-1 flex items-center justify-between gap-3">
         <Link
-          to={metricPath(RFH, { id: m.id.toLowerCase() })}
+          to={m.href}
           className="min-w-0 truncate text-[15px] font-medium tracking-[-0.01em] text-ink underline decoration-transparent underline-offset-4 hover:decoration-line-2"
         >
           {m.name}
@@ -243,9 +278,9 @@ function ExtremeRow({ label, m }: { label: string; m: ScoredMeasure }) {
 }
 
 /** Highest- and lowest-scoring submetric for this KPI, from the same measure scores the list below uses. */
-export function SubmetricExtremes() {
+export function SubmetricExtremes({ summary = rfhSummary() }: { summary?: ScoreSummary }) {
   const reduce = useReducedMotion();
-  const scored = measures.filter((m): m is ScoredMeasure => m.kind === "scored");
+  const scored = summary.measures;
   if (scored.length === 0) return null;
   const strongest = scored.reduce((a, b) => (b.score > a.score ? b : a));
   const weakest = scored.reduce((a, b) => (b.score < a.score ? b : a));
@@ -253,7 +288,7 @@ export function SubmetricExtremes() {
     <section aria-labelledby="extremes-title" className="flex h-full flex-col gap-4">
       <div>
         <h3 id="extremes-title" className="text-[15px] font-medium tracking-[-0.01em] text-ink">Strongest and weakest measure</h3>
-        <p className="mt-0.5 text-xs text-ink-3">Out of {scored.length} scored measures in {kpiLabel(RFH)}</p>
+        <p className="mt-0.5 text-xs text-ink-3">Out of {scored.length} scored measures in {kpiLabel(summary.kpi)}</p>
       </div>
       <dl className="divide-y divide-line">
         <ExtremeRow label="Strongest" m={strongest} />
@@ -267,27 +302,27 @@ export function SubmetricExtremes() {
   );
 }
 
-export function HealthCard() {
+export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary }) {
   return (
     <Card className="@container p-6 sm:p-8" aria-labelledby="health-title">
       <CardTitle
         id="health-title"
         title="Score breakdown"
-        sub={health.basis}
+        sub={summary.basis}
         action={<TextLink href="#how" className="hidden sm:inline">How it’s worked out</TextLink>}
       />
 
       {/* Wide: dial | band key | strongest/weakest.  Medium: dial + key, extremes below.  Narrow: stacked. */}
       <div className="mt-6 grid items-center gap-x-10 gap-y-6 @[36rem]:grid-cols-[minmax(0,1fr)_200px] @[48rem]:grid-cols-[minmax(0,250px)_180px_minmax(0,1fr)] @[60rem]:grid-cols-[minmax(0,300px)_200px_minmax(0,1fr)]">
-        <ScoreDial />
-        <BandLegend />
+        <ScoreDial score={summary.score} band={summary.band} />
+        <BandLegend band={summary.band} />
         <div className="border-t border-line pt-6 @[36rem]:col-span-2 @[48rem]:col-span-1 @[48rem]:h-full @[48rem]:border-l @[48rem]:border-t-0 @[48rem]:pl-8 @[48rem]:pt-0 @[60rem]:pl-10">
-          <SubmetricExtremes />
+          <SubmetricExtremes summary={summary} />
         </div>
       </div>
 
       <p className="mt-7 flex flex-wrap items-center gap-x-1.5 border-t border-line pt-5 text-sm text-ink-2">
-        Ahead of <b className="font-medium text-ink">{Math.round(health.peerShare * 100)}%</b> of {health.peerCount} similar companies
+        Ahead of <b className="font-medium text-ink">{Math.round(summary.peerShare * 100)}%</b> of {summary.peerCount} similar companies
         <button type="button" aria-label="About comparable companies" className="grid place-items-center opacity-70 hover:opacity-100">
           <InfoIcon className="size-3.5" aria-hidden />
         </button>
@@ -302,23 +337,58 @@ export function HealthCard() {
 const MOVE_TINT =
   "bg-[radial-gradient(120%_100%_at_0%_0%,#ffffff_0%,var(--color-data-50)_55%,var(--color-data-100)_100%)]";
 
-export function NextMoves() {
+/** One suggested move as the card shows it. */
+export interface MoveItem {
+  id: string;
+  rank: number;
+  kind: string;
+  title: string;
+  why: string;
+  href: string;
+  /** Link text; "Start" by default. */
+  cta?: string;
+}
+
+export interface MovesSummary {
+  sub: string;
+  moves: MoveItem[];
+  /** The full plan in the report; leave out when there is no report for this KPI. */
+  planHref?: string;
+}
+
+function rfhMoves(): MovesSummary {
   const report = getKpiReport(RFH.id);
-  const moves = report?.financialGap.actions ?? [];
-  const planHref = `/report#${reportAnchors.financialGap(RFH.id)}`;
+  return {
+    sub: "From the Financial gap and opportunity section of your report, ranked by how much each protects or grows operating income",
+    planHref: `/report#${reportAnchors.financialGap(RFH.id)}`,
+    moves: (report?.financialGap.actions ?? []).map((m) => ({
+      id: m.id,
+      rank: m.rank,
+      kind: m.type === "protect" ? "Protect revenue" : "Grow revenue",
+      title: m.title,
+      why: m.why,
+      href: `/report#${reportAnchors.action(RFH.id, m.id)}`,
+    })),
+  };
+}
+
+export function NextMoves({ summary = rfhMoves() }: { summary?: MovesSummary }) {
+  const { moves, planHref } = summary;
   return (
     <Card id="next-moves" className="scroll-mt-24 p-6 sm:p-8" aria-labelledby="moves-title">
       <CardTitle
         id="moves-title"
         title="Your next moves"
-        sub="From the Financial gap and opportunity section of your report, ranked by how much each protects or grows operating income"
+        sub={summary.sub}
         action={
-          <Link
-            to={planHref}
-            className="hidden h-10 items-center rounded-full border border-line-2 bg-white px-5 text-[13px] font-medium text-ink transition hover:border-ink/30 sm:inline-flex"
-          >
-            See full plan
-          </Link>
+          planHref ? (
+            <Link
+              to={planHref}
+              className="hidden h-10 items-center rounded-full border border-line-2 bg-white px-5 text-[13px] font-medium text-ink transition hover:border-ink/30 sm:inline-flex"
+            >
+              See full plan
+            </Link>
+          ) : undefined
         }
       />
       {moves.length === 0 ? (
@@ -335,24 +405,30 @@ export function NextMoves() {
             >
               <div className="flex items-center gap-3">
                 <RankBadge n={m.rank} />
-                <span className="text-[13px] font-medium text-ink-2">{m.type === "protect" ? "Protect revenue" : "Grow revenue"}</span>
+                <span className="text-[13px] font-medium text-ink-2">{m.kind}</span>
               </div>
               <h3 className="text-base font-medium tracking-[-0.01em] text-ink">{m.title}</h3>
               <p className="line-clamp-3 text-[13px] leading-[1.5] text-ink-2">{m.why}</p>
               <Link
-                to={`/report#${reportAnchors.action(RFH.id, m.id)}`}
+                to={m.href}
                 className="mt-auto inline-flex items-center gap-1 self-start text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
               >
-                Start
-                <ArrowUpRightIcon className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />
+                {m.cta ?? "Start"}
+                {m.href.startsWith("#") ? (
+                  <ArrowDownIcon className="size-3.5 transition-transform group-hover:translate-y-px" aria-hidden />
+                ) : (
+                  <ArrowUpRightIcon className="size-3.5 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden />
+                )}
               </Link>
             </li>
           ))}
         </ol>
       )}
-      <Link to={planHref} className="mt-2 inline-flex text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] sm:hidden">
-        See full plan
-      </Link>
+      {planHref ? (
+        <Link to={planHref} className="mt-2 inline-flex text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] sm:hidden">
+          See full plan
+        </Link>
+      ) : null}
     </Card>
   );
 }

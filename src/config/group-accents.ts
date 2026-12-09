@@ -5,7 +5,7 @@
   theme's tint/tone/aura tokens) to colour its cards, icons and summary graphics. The chart palette
   (primary + coral secondary) lives in metric-chart.tsx and stays the same everywhere.
 */
-import { ArrowsClockwiseIcon, BriefcaseIcon, ChartLineIcon, PercentIcon, TrendUpIcon, UsersIcon, UsersThreeIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, BriefcaseIcon, ChartLineIcon, HandshakeIcon, PercentIcon, TrendUpIcon, UsersIcon, UsersThreeIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 export interface GroupAccent {
   /** Tailwind classes, spelled out so the compiler keeps them. */
@@ -46,8 +46,9 @@ const GROUP_HUES: Record<string, Hue> = {
   profitability: HUES.sky,
   cash: HUES.peach,
   customers: HUES.rose,
-  team: HUES.violet,
-  hiring: HUES.sky,
+  founders: HUES.violet,
+  strength: HUES.sky,
+  hiring: HUES.peach,
   retention: HUES.rose,
 };
 
@@ -58,7 +59,8 @@ const ICONS: Record<string, PhosphorIcon> = {
   profitability: PercentIcon,
   cash: WalletIcon,
   customers: UsersIcon,
-  team: UsersThreeIcon,
+  founders: HandshakeIcon,
+  strength: UsersThreeIcon,
   hiring: BriefcaseIcon,
   retention: ArrowsClockwiseIcon,
 };

@@ -4,6 +4,7 @@
   from here, so a new KPI only needs to appear in the API response.
 */
 import { getKpiDetail, getKpiList, type MetricGroupDTO } from "@/data/mock/kpi-api";
+import { measures } from "@/data/overview";
 
 export interface KpiMetric {
   /** URL segment, e.g. "ccc" → /kpi/rfh/metrics/ccc */
@@ -50,6 +51,14 @@ export function kpiPath(kpi: Pick<Kpi, "id">) {
 
 export function metricPath(kpi: Pick<Kpi, "id">, metric: Pick<KpiMetric, "id">) {
   return `/kpi/${kpi.id}/metrics/${metric.id}`;
+}
+
+/**
+ * Whether a metric has its own page at metricPath. Only Revenue & Financial Health has them so far:
+ * MetricView reads the scored measures in data/overview. Other KPIs' metrics live on the KPI page only.
+ */
+export function hasMetricPage(kpi: Pick<Kpi, "id">, metric: Pick<KpiMetric, "id">) {
+  return kpi.id === "rfh" && measures.some((m) => m.id.toLowerCase() === metric.id);
 }
 
 /** Section anchor for a metric on its KPI page, e.g. #metric-ccc */

@@ -135,14 +135,10 @@ export default function RegisterPage() {
   const aside = at ? ASIDE[at.phase.id] : null;
 
   return (
-    <div className="grid min-h-dvh bg-white text-ink lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      {/* Left 60%: the login story. Sticky, so it stays put while a long step scrolls. */}
-      <div className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:self-start lg:p-4 xl:p-5">
-        <LoginStory className="rounded-[28px]" />
-      </div>
-
-      {/* Right 40%: the form column. A press here never sends a ripple through the dotted field. */}
-      <div data-no-splash className="flex min-h-dvh min-w-0 flex-col px-6 sm:px-10">
+    <div className="grid min-h-dvh grid-rows-[auto_auto_1fr] bg-white text-ink lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">
+      {/* The form column (the right 40% on wide screens) is the header and the main block below. A press in either
+          never sends a ripple through the dotted field. */}
+      <div data-no-splash className="min-w-0 px-6 sm:px-10 lg:col-start-2 lg:row-start-1">
         <header className="mx-auto flex w-full max-w-[440px] items-center justify-between gap-4 pt-6 sm:pt-8">
           <Link to="/register" className="rounded-[10px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-data">
             <Logo height={28} />
@@ -157,7 +153,17 @@ export default function RegisterPage() {
             </div>
           ) : null}
         </header>
+      </div>
 
+      {/* The login story. Wide screens: the left 60%, sticky, so it stays put while a long step scrolls. Narrower
+          screens: a shorter panel under the logo on the first step, kept out of the way on the steps after it. */}
+      <div
+        className={`row-start-2 h-[clamp(320px,50svh,520px)] px-3 pt-5 sm:px-6 sm:pt-6 lg:sticky lg:top-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-dvh lg:self-start lg:p-4 xl:p-5 ${step === "account" ? "" : "max-lg:hidden"}`}
+      >
+        <LoginStory className="mx-auto max-w-[760px] rounded-[24px] lg:max-w-none lg:rounded-[28px]" />
+      </div>
+
+      <div data-no-splash className="row-start-3 flex min-w-0 flex-col px-6 sm:px-10 lg:col-start-2 lg:row-start-2">
         <main className="flex flex-1 flex-col justify-center py-10">
           <div className="mx-auto w-full max-w-[440px]">
             <section aria-labelledby="register-title" className="@container">

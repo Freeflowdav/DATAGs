@@ -16,6 +16,10 @@ Built in `src/components/register/login-story.tsx`, in three layers, back to fro
 - **Caption:** a single white line at the top left, with a four-part white progress bar above it. It changes with
   each step. A soft shade in the haze's own deep violet (#3C14BE) evens out the haze's pale corner behind it, and the
   dots clear out there, so the caption reads at 6.5:1 or better.
+- **Narrow screens (under 1024px):** the story sits under the logo and above the form, between 320px and 520px tall
+  (half the screen height). It shows on the first step only, so later steps aren't pushed down the page. When the
+  panel is under 600px tall, the stage crops its empty sky and floor (view box y -20 to 560 instead of -100 to 640),
+  so the story draws larger, and the caption gets tighter padding and 15px type.
 
 ## The mark and the pills
 
@@ -23,18 +27,22 @@ The DATAGs logo mark sits in the middle: its 5 × 5 grid of dots, shrinking to t
 The dots are white. The brackets are a lighter tint of the logo's blue (#8E9BFF instead of #2F00FF) so they read on
 the haze. The mark is redrawn in code from measurements of the logo file, so it stays sharp at any size.
 
-Eleven KPI pills are scattered around it at random-looking spots, each drifting slowly on its own. They're placed by
+Thirteen KPI pills are scattered around it at random-looking spots, each drifting slowly on its own. They're placed by
 hand so they never cover each other or anything step 4 adds.
 
-- **Nine pills are blurred.** They stand for KPIs still to come, so they carry no text.
-- **Two pills are sharp:** the KPIs that are live today. Each shows one healthy measure from its KPI. The KPI's own
+- **Eight pills are blurred.** They stand for KPIs still to come, so they carry no text.
+- **Five pills are sharp:** sub-metrics of the two KPIs that are live today, Revenue & Financial Health and Talent
+  Pool. Each shows one healthy measure. The KPI's own
   name doesn't appear. In step 1 they are solid frosted white with indigo text and a deeper green gauge (#12B76A).
   When they come back dimmed in step 4 they are translucent outlines with white text.
 
 | Pill | KPI it belongs to | Reading | Gauge |
 |---|---|---|---|
 | Adjusted revenue | Revenue & Financial Health | $2.4M | 78% full, green |
-| Hiring velocity | Talent Pool | 9/mo | 81% full, green |
+| Hiring velocity | Talent Pool | 8/yr | 66% full, green |
+| Margins | Revenue & Financial Health | 65.3% | 91% full, green |
+| Founder conviction | Talent Pool | 82 | 82% full, green |
+| Cash conversion | Revenue & Financial Health | 41 days | 60% full, green |
 
 The weak measure in step 4 also comes from Talent Pool:
 
@@ -46,8 +54,8 @@ The weak measure in step 4 also comes from Talent Pool:
 
 | Time | Step | What's on screen | Caption (placeholder) |
 |---|---|---|---|
-| 0.0 – 2.6 s | 1. Read | The mark builds in: its brackets slide in from the corners, then its dots pop in column by column. The pills fly out of it, blurred, to their spots. At 0.85 s Adjusted revenue comes into focus and its green gauge fills. Hiring velocity follows at 1.1 s. Small dots stream from every pill back into the mark, and at 1.3 s a light runs across its dots, left to right, as it reads them. | We read every measure in your filings and your team |
-| 2.6 – 4.6 s | 2. Compare | The pills shrink and fade while the mark swells and fades into a rotating 3D sphere of lit glass: the cohort of similar startups inside it. The glass has a blue core, a bright fresnel edge, a reeded (fluted) texture and fine grain on its lit side, a soft caustic at the bottom, a blue bloom round it, and a rim and specular highlight over the cohort. Front points are white with a soft glow; points behind the glass's middle are pale blue. A glowing blue diamond labelled "You" sits inside, and lines draw to its six nearest peers. | We compare you with startups like yours |
+| 0.0 – 2.6 s | 1. Read | The mark builds in: its brackets slide in from the corners, then its dots pop in column by column. The pills fly out of it, blurred, to their spots. From 0.75 s the five live pills come into focus one by one, 0.15 s apart, alternating between the two KPIs (Adjusted revenue, Hiring velocity, Margins, Founder conviction, Cash conversion), and each one's green gauge fills. Small dots stream from every pill back into the mark, and at 1.3 s a light runs across its dots, left to right, as it reads them. | We read every measure in your filings and your team |
+| 2.6 – 4.6 s | 2. Compare | The pills shrink and fade while the mark swells and fades into a rotating 3D sphere of lit glass: the cohort of similar startups inside it. The glass has a blue core, a bright fresnel edge, a reeded (fluted) texture and fine grain on its lit side, a soft caustic at the bottom, a blue bloom round it, and a rim and specular highlight over the cohort. Front points are white with a soft glow; points behind the glass's middle are pale blue. Smaller dust points fill the glass's inside so it reads full; they fade out as the sphere flattens, so only the 84 cohort points form step 3's ring. A glowing blue diamond labelled "You" sits inside, and lines draw to its six nearest peers. | We compare you with startups like yours |
 | 4.6 – 5.8 s | 3. Score | The sphere flattens. Its points slide onto a ring and fade, the ring fills to 72%, and the number counts up from 0 to 72 with "out of 100" under it. | It all comes down to one score |
 | 5.8 – 10.3 s | 4. Improve | The ring shrinks to the centre and the pills come back around it, dimmed. A weak measure slides out of the Hiring velocity pill, orange, and the fix appears under it. A pointer ticks the fix, a large green check bursts open, and the gain flows through the measure into the score. | Do what your report suggests, and watch your score rise |
 | 10.3 – 10.7 s | Loop | Everything fades out. | (unchanged) |
@@ -74,7 +82,8 @@ The improvement is the hero of this step, so it gets the most time and the bigge
 ## On-screen text (placeholder)
 
 - Captions: the four lines in the timeline.
-- Live pills: "Adjusted revenue $2.4M", "Hiring velocity 9/mo".
+- Live pills: "Adjusted revenue $2.4M" is a placeholder. "Margins 65.3%", "Cash conversion 41 days", "Hiring velocity
+  8/yr" and "Founder conviction 82" carry the readings in the mock KPI data (`src/data/mock/kpi-api.ts`).
 - Weak measure: "Expert density 28", rising to 64.
 - Fix: "Hire a domain expert".
 - Score: "72" (then "78"), "out of 100", "+6".

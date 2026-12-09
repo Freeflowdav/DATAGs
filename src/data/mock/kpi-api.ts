@@ -8,7 +8,7 @@
     GET /api/kpis/:kpiId   → KpiDetailResponse
 
   Values for Revenue & Financial Health mirror SAMPARKISU PRIVATE LIMITED's
-  MCA filings (FY 2022-23 to FY 2024-25). Coming-soon KPIs carry metadata only.
+  MCA filings (FY 2022-23 to FY 2024-25). Talent Pool's are illustrative. Coming-soon KPIs carry metadata only.
 */
 
 export type KpiStatus = "live" | "coming_soon";
@@ -99,10 +99,24 @@ export interface KpiListItemDTO {
   } | null;
 }
 
+/** A suggested action that lifts one metric, ranked by how much it lifts the KPI's score. */
+export interface NextMoveDTO {
+  id: string;
+  rank: number;
+  /** Short label for the kind of move, e.g. "Close a gap". */
+  kind: string;
+  title: string;
+  why: string;
+  /** The metric the move lifts. */
+  metricId: string;
+}
+
 export interface KpiDetailDTO extends KpiListItemDTO {
   period: { label: string; comparedTo: string; asOf: string };
   peers: { aheadOfShare: number; groupSize: number };
   metricGroups: MetricGroupDTO[];
+  /** Next moves for KPIs without a full report (a KPI with a report takes its moves from there). */
+  moves?: NextMoveDTO[];
 }
 
 export interface KpiListResponse {
@@ -277,9 +291,10 @@ const RFH: KpiDetailDTO = {
 };
 
 /*
-  Talent pool: an EXAMPLE KPI with illustrative numbers, so the Metrics page can show what a second live KPI
-  looks like. Every metric is flagged isSample and the KPI is flagged sample, so it stays out of the sidebar,
-  Overview and Report, and the Metrics page labels it as example data.
+  Talent Pool: the second live KPI. Five metrics in four groups, the same shape as Revenue & Financial Health.
+  The numbers are illustrative (no filing carries them), so every metric is flagged isSample and its chart says
+  "Sample data". They hang together: 14 people at the end of FY 2024-25, 2 of them experts (14%), 8 hires in the
+  year, 79% still here after twelve months, 7 of 11 key roles filled (64%).
 */
 const TP: KpiDetailDTO = {
   id: "talent-pool",
@@ -287,120 +302,146 @@ const TP: KpiDetailDTO = {
   name: "Talent Pool",
   description: "Whether you can hire, keep and grow the team the plan needs.",
   status: "live",
-  sample: true,
   headline: {
-    value: { raw: 64, display: "64", unit: "/100" },
-    change: { direction: "up", isPositive: true, display: "+9 pts", comparedTo: COMPARED_TO },
-    target: { value: 75, display: "75 · Strong", met: false },
+    value: { raw: 58, display: "58", unit: "/100" },
+    change: { direction: "up", isPositive: true, display: "+7 pts", comparedTo: COMPARED_TO },
+    target: { value: 75, display: "75 · Healthy", met: false },
     health: { tone: "developing", label: "Developing" },
   },
   period: { label: "FY 2024-25", comparedTo: COMPARED_TO, asOf: "06 Nov 2026" },
-  peers: { aheadOfShare: 0.58, groupSize: 64 },
+  peers: { aheadOfShare: 0.54, groupSize: 64 },
   metricGroups: [
     {
-      id: "team",
-      name: "Team",
-      description: "How big the team is and how much revenue each person supports.",
+      id: "founders",
+      name: "Founders",
+      description: "Whether the people who started the company are all in.",
       metrics: [
         {
-          id: "hc",
-          name: "Headcount",
-          definition: "People on payroll at the end of each quarter, full-time and contract.",
-          value: { raw: 14, display: "14 people" },
-          change: { direction: "up", isPositive: true, display: "+5", comparedTo: COMPARED_TO },
-          target: { display: "18 by FY26", met: false },
-          status: { tone: "healthy", label: "Healthy" },
-          score: 68,
-          seriesUnit: "people",
+          id: "fc",
+          name: "Founder conviction",
+          definition: "How committed the founders are: working on it full-time, still holding their equity, and with their own money in.",
+          value: { raw: 82, display: "82 / 100" },
+          change: { direction: "up", isPositive: true, display: "+6 pts", comparedTo: COMPARED_TO },
+          target: { display: "75 or more", met: true },
+          status: { tone: "strong", label: "Strong" },
+          score: 82,
+          seriesUnit: "Conviction score",
           isSample: true,
-          series: quarterly([3, 3, 4, 4, 6, 7, 8, 9, 10, 11, 13, 14]),
+          series: [],
+          breakdown: [
+            { label: "Founders full-time", value: 2, maxValue: 2 },
+            { label: "Equity still held", value: 72, maxValue: 100 },
+            { label: "Own money in the first round", value: 18, maxValue: 100 },
+          ],
+        },
+      ],
+    },
+    {
+      id: "strength",
+      name: "Team strength",
+      description: "Whether the roles the plan needs are filled, and by people who know the field.",
+      metrics: [
+        {
+          id: "rc",
+          name: "Role coverage",
+          definition: "Share of the key roles in your plan that have someone in them today.",
+          value: { raw: 64, display: "64%", unit: "%" },
+          change: { direction: "up", isPositive: true, display: "+14 pts", comparedTo: COMPARED_TO },
+          target: { display: "80%", met: false },
+          status: { tone: "developing", label: "Developing" },
+          score: 58,
+          seriesUnit: "% of key roles filled",
+          isSample: true,
+          series: [],
+          breakdown: [
+            { label: "Leadership", value: 100, maxValue: 100 },
+            { label: "Teaching", value: 75, maxValue: 100 },
+            { label: "Product & tech", value: 50, maxValue: 100 },
+            { label: "All key roles", value: 64, maxValue: 100 },
+          ],
         },
         {
-          id: "rpe",
-          name: "Revenue per employee",
-          definition: "Yearly revenue divided by the average headcount: how much each person brings in.",
-          // FY25 average of the quarterly points below (each quarter's revenue × 4 ÷ its headcount).
-          value: { raw: 0.83, display: "₹0.83 L" },
-          change: { direction: "up", isPositive: true, display: "+₹0.06 L", comparedTo: COMPARED_TO },
-          target: { display: "₹1 L", met: false },
-          status: { tone: "developing", label: "Developing" },
-          score: 52,
-          seriesUnit: "₹ L / person",
+          id: "ed",
+          name: "Expert density",
+          definition: "Share of the team with deep experience in your field: five or more years, or specialist training.",
+          value: { raw: 14, display: "14%", unit: "%" },
+          change: { direction: "up", isPositive: true, display: "+3 pts", comparedTo: COMPARED_TO },
+          target: { display: "25% of the team", met: false },
+          status: { tone: "weak", label: "Weak" },
+          score: 28,
+          seriesUnit: "% of the team",
           isSample: true,
-          series: quarterly([0.03, 0.04, 0.06, 0.09, 0.6, 0.74, 0.8, 0.93, 0.8, 0.84, 0.8, 0.86]),
+          // Experts ÷ headcount each quarter: the first expert joined in Q3 FY23, the second in Q3 FY25, and the
+          // share thinned out in between as the team grew from 4 to 11.
+          series: quarterly([0, 0, 25, 25, 17, 14, 13, 11, 10, 9, 15, 14]),
         },
       ],
     },
     {
       id: "hiring",
       name: "Hiring",
-      description: "How quickly open roles get filled, and how often offers are accepted.",
+      description: "How quickly you add the people the plan needs.",
       metrics: [
         {
-          id: "tth",
-          name: "Time to hire",
-          definition: "Days from opening a role to the accepted offer, averaged over the quarter's hires.",
-          value: { raw: 38, display: "38 days", unit: "days" },
-          change: { direction: "down", isPositive: true, display: "−9 days", comparedTo: COMPARED_TO },
-          target: { display: "30 days", met: false },
-          status: { tone: "developing", label: "Developing" },
-          score: 55,
-          seriesUnit: "days",
+          id: "hv",
+          name: "Hiring velocity",
+          definition: "People hired each quarter, counted when the offer is accepted.",
+          value: { raw: 8, display: "8 hires" },
+          change: { direction: "up", isPositive: true, display: "+3", comparedTo: COMPARED_TO },
+          target: { display: "10 a year", met: false },
+          status: { tone: "healthy", label: "Healthy" },
+          score: 66,
+          seriesUnit: "Hires each quarter",
           isSample: true,
-          series: quarterly([64, 60, 58, 55, 52, 50, 49, 47, 45, 42, 40, 38]),
-        },
-        {
-          id: "oar",
-          name: "Offer acceptance",
-          definition: "Share of offers made that candidates accepted.",
-          value: { raw: 78, display: "78%", unit: "%" },
-          change: { direction: "up", isPositive: true, display: "+6 pts", comparedTo: COMPARED_TO },
-          target: { display: "70%", met: true },
-          status: { tone: "strong", label: "Strong" },
-          score: 84,
-          seriesUnit: "%",
-          isSample: true,
-          series: quarterly([55, 58, 60, 62, 66, 68, 70, 72, 74, 75, 77, 78]),
+          series: quarterly([1, 0, 1, 1, 1, 1, 2, 1, 2, 2, 1, 3]),
         },
       ],
     },
     {
       id: "retention",
       name: "Retention",
-      description: "How many people stay, and where the team is thin.",
+      description: "How many people stay once they join.",
       metrics: [
         {
-          id: "attr",
-          name: "Attrition",
-          definition: "Share of the team that left in the last twelve months.",
-          value: { raw: 21, display: "21%", unit: "%" },
-          change: { direction: "down", isPositive: true, display: "−4 pts", comparedTo: COMPARED_TO },
-          target: { display: "15% or less", met: false },
-          status: { tone: "weak", label: "Weak" },
-          score: 38,
-          seriesUnit: "% per year",
-          isSample: true,
-          series: quarterly([40, 38, 35, 33, 30, 29, 27, 25, 25, 24, 22, 21]),
-        },
-        {
-          id: "cover",
-          name: "Key-role coverage",
-          definition: "Share of critical roles with a trained second person who could step in.",
-          value: { raw: 40, display: "40%", unit: "%" },
-          change: { direction: "up", isPositive: true, display: "+15 pts", comparedTo: COMPARED_TO },
-          target: { display: "70%", met: false },
+          id: "ret",
+          name: "Retention",
+          definition: "Share of the team still with you twelve months later.",
+          value: { raw: 79, display: "79%", unit: "%" },
+          change: { direction: "up", isPositive: true, display: "+4 pts", comparedTo: COMPARED_TO },
+          target: { display: "85% or more", met: false },
           status: { tone: "developing", label: "Developing" },
-          score: 45,
-          seriesUnit: "% of critical roles covered",
+          score: 58,
+          seriesUnit: "% still here after a year",
           isSample: true,
-          series: [],
-          breakdown: [
-            { label: "Teaching leads", value: 75, maxValue: 100 },
-            { label: "Content", value: 50, maxValue: 100 },
-            { label: "Overall", value: 40, maxValue: 100 },
-          ],
+          series: quarterly([60, 62, 65, 67, 70, 71, 73, 75, 75, 76, 78, 79]),
         },
       ],
+    },
+  ],
+  moves: [
+    {
+      id: "expert-hire",
+      rank: 1,
+      kind: "Close a gap",
+      title: "Hire a domain expert",
+      why: "Only 2 of your 14 people have deep experience in your field. One senior hire takes expert density from 14% to 20%.",
+      metricId: "ed",
+    },
+    {
+      id: "tech-lead",
+      rank: 2,
+      kind: "Close a gap",
+      title: "Fill the product and tech lead",
+      why: "Half your product and tech roles are open. Filling the lead role takes key-role coverage from 64% to 73%.",
+      metricId: "rc",
+    },
+    {
+      id: "first-year",
+      rank: 3,
+      kind: "Keep people",
+      title: "Check in with first-year hires",
+      why: "Most people who left did so in their first year. Keeping two more of them reaches the 85% retention target.",
+      metricId: "ret",
     },
   ],
 };

@@ -9,9 +9,11 @@
     Cash conversion         → Area + Reference    days falling toward the ≤30-day target zone
     Customer concentration  → Ring chart          share of revenue from the biggest customers
 
-  Talent pool (example KPI): headcount as bars, revenue per employee and offer acceptance as lines against
-  their target bands, time to hire and attrition as areas falling toward their target zones, key-role
-  coverage as rings.
+    Founder conviction      → Gauge + signals    the score as a notch dial, beside the three signals behind it
+    Role coverage           → Ring chart         share of key roles filled, by function and overall
+    Expert density          → Area + Reference   share of experts in the team, against the 25% target band
+    Hiring velocity         → Bar chart          hires each quarter
+    Retention               → Line + Reference   share still here after a year, against the 85% target band
 
   Unknown metrics fall back to a line chart; metrics with no data keep the placeholder.
 
@@ -26,7 +28,7 @@
 import { useMemo } from "react";
 import { curveMonotoneX } from "d3-shape";
 import { cn } from "@/lib/utils";
-import type { MetricDTO, SeriesPoint } from "@/data/mock/kpi-api";
+import type { BreakdownSlice, MetricDTO, SeriesPoint } from "@/data/mock/kpi-api";
 import type { GroupAccent } from "@/config/group-accents";
 import { AreaChart, Area } from "@/components/charts/area-chart";
 import { BarChart } from "@/components/charts/bar-chart";
@@ -41,10 +43,11 @@ import { ProjectionLine } from "@/components/charts/projection-line";
 import { ProfitLossLine } from "@/components/charts/profit-loss-line";
 import { RingChart } from "@/components/charts/ring-chart";
 import { Ring } from "@/components/charts/ring";
+import { Gauge } from "@/components/charts/gauge";
 import { ChartLineIcon } from "@phosphor-icons/react";
 import { EmptyState, ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 
-export type ChartKind = "bar" | "projection" | "line-target" | "profit-loss" | "area-target" | "ring" | "line";
+export type ChartKind = "bar" | "projection" | "line-target" | "profit-loss" | "area-target" | "ring" | "gauge" | "line";
 
 interface ChartSpec {
   kind: ChartKind;
@@ -60,13 +63,12 @@ const SPECS: Record<string, ChartSpec> = {
   burn: { kind: "bar" },
   ccc: { kind: "area-target", band: { y1: 0, y2: 30, label: "Target: 30 days or fewer" } },
   conc: { kind: "ring" },
-  // Talent pool (example KPI)
-  hc: { kind: "bar" },
-  rpe: { kind: "line-target", band: { y1: 1, y2: 1.2, label: "Target: ₹1 L or more" } },
-  tth: { kind: "area-target", band: { y1: 0, y2: 30, label: "Target: 30 days or fewer" } },
-  oar: { kind: "line-target", band: { y1: 70, y2: 100, label: "Target: 70% or more" } },
-  attr: { kind: "area-target", band: { y1: 0, y2: 15, label: "Target: 15% or less" } },
-  cover: { kind: "ring" },
+  // Talent Pool
+  fc: { kind: "gauge" },
+  rc: { kind: "ring" },
+  ed: { kind: "area-target", band: { y1: 25, y2: 40, label: "Target: 25% or more" } },
+  hv: { kind: "bar" },
+  ret: { kind: "line-target", band: { y1: 85, y2: 100, label: "Target: 85% or more" } },
 };
 
 const ASPECT = "4.2 / 1";
@@ -87,13 +89,17 @@ function PlotTexture() {
 const AXIS_LABELS = { base: 3, sm: 6 };
 const MARGIN = { top: 14, right: 10, bottom: 28, left: 10 };
 
+/** A breakdown slice's value: a percentage, or "2 of 2" when it counts out of something other than 100. */
+const sliceValue = (b: BreakdownSlice) => (b.maxValue === 100 ? `${b.value}%` : `${b.value} of ${b.maxValue}`);
+
 const toTimeRows = (series: SeriesPoint[]) => series.map((p) => ({ date: new Date(`${p.date}T00:00:00`), value: p.value }));
 
 /** Sentence describing the series, for screen readers (the chart itself is decorative). */
 function describe(metric: MetricDTO) {
   const s = metric.series;
   if (metric.breakdown?.length) {
-    return `${metric.name}: ${metric.breakdown.map((b) => `${b.label} ${b.value}%`).join(", ")}.`;
+    const score = metric.value.raw !== null && SPECS[metric.id]?.kind === "gauge" ? ` ${metric.value.raw} out of 100;` : "";
+    return `${metric.name}:${score} ${metric.breakdown.map((b) => `${b.label} ${sliceValue(b)}`).join(", ")}.`;
   }
   if (!s.length) return `${metric.name}: no data yet.`;
   const first = s[0];
@@ -174,7 +180,7 @@ function DotSwatch({ color, label }: { color: string; label: string }) {
 
 /** Skeleton in the chart's own shape, so the layout doesn't jump when data arrives. */
 function ChartSkeleton({ kind }: { kind: ChartKind }) {
-  if (kind === "ring") {
+  if (kind === "ring" || kind === "gauge") {
     return (
       <div className="flex h-full items-center gap-6 py-1">
         <Skeleton className="size-[136px] shrink-0 rounded-full bg-transparent ring-[10px] ring-inset ring-ink/[0.07]" />
@@ -225,7 +231,7 @@ function ChartStatus({
         <span>{metric.seriesUnit}</span>
         {state === "loading" ? <Skeleton className="h-2.5 w-20" /> : null}
       </figcaption>
-      <div className={cn("relative w-full overflow-hidden", kind === "ring" ? "h-[146px]" : "min-h-[132px]")} style={kind === "ring" ? undefined : { aspectRatio: ASPECT }}>
+      <div className={cn("relative w-full overflow-hidden", kind === "ring" || kind === "gauge" ? "h-[146px]" : "min-h-[132px]")} style={kind === "ring" || kind === "gauge" ? undefined : { aspectRatio: ASPECT }}>
         {state === "loading" ? (
           <>
             <LoadingLabel>Loading {metric.name} chart</LoadingLabel>
@@ -302,7 +308,46 @@ export function MetricChart({
               <li key={d.label} className="flex items-center gap-2 py-1.5">
                 <span aria-hidden className="size-2 rounded-full" style={{ background: d.color }} />
                 <span className="w-28">{d.label}</span>
-                <span className="tabular font-medium text-ink">{d.value}%</span>
+                <span className="tabular font-medium text-ink">{sliceValue(d)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Frame>
+    );
+  }
+
+  if (spec.kind === "gauge") {
+    // The score as a notch dial in the primary, beside the signals it's built from, each a thin meter.
+    const score = metric.value.raw ?? metric.score ?? 0;
+    const signals = metric.breakdown ?? [];
+    return (
+      <Frame metric={metric}>
+        <div className="flex flex-col items-center gap-5 py-1 sm:flex-row sm:gap-8">
+          <div className="w-[188px] shrink-0">
+            <Gauge
+              value={score}
+              centerValue={score}
+              defaultLabel="out of 100"
+              totalNotches={32}
+              spacing={30}
+              notchCornerRadius={1.5}
+              notchLengthPercent={18}
+              activeFill={P}
+              inactiveFill={P_FAINT}
+              activeFillOpacity={1}
+              inactiveFillOpacity={1}
+              minWidth={160}
+            />
+          </div>
+          <ul className="flex w-full max-w-[340px] flex-col divide-y divide-dashed divide-line-2 text-xs text-ink-2">
+            {signals.map((b) => (
+              <li key={b.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-2">
+                <span className="truncate">{b.label}</span>
+                <span className="tabular font-medium text-ink">{sliceValue(b)}</span>
+                <span aria-hidden className="col-span-2 h-1 overflow-hidden rounded-full" style={{ background: P_FAINT }}>
+                  <span className="block h-full rounded-full" style={{ width: `${(b.value / b.maxValue) * 100}%`, background: P }} />
+                </span>
               </li>
             ))}
           </ul>

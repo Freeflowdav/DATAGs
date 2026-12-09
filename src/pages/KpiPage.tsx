@@ -1,15 +1,59 @@
 import { useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { findKpi, kpiLabel, metricAnchor } from "@/config/kpis";
-import { getKpiDetail } from "@/data/mock/kpi-api";
+import { findKpi, kpiLabel, metricAnchor, type Kpi } from "@/config/kpis";
+import { getKpiDetail, type HealthTone, type KpiDetailDTO, type MetricDTO } from "@/data/mock/kpi-api";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { useScrollSpy } from "@/lib/use-scroll-spy";
-import { HealthCard, NextMoves, Reveal } from "@/components/datags/overview-sections";
+import { HealthCard, NextMoves, Reveal, type MovesSummary, type ScoreSummary } from "@/components/datags/overview-sections";
 import { KpiHeader } from "@/components/datags/kpi/kpi-header";
 import { MetricGroupSection } from "@/components/datags/kpi/metric-section";
 import { OnThisPage, OnThisPageSelect, SUMMARY_ID } from "@/components/datags/kpi/on-this-page";
 import NotBuilt from "./NotBuilt";
 import { PageContainer } from "@/components/datags/page-container";
+
+type ScoredMetric = MetricDTO & { score: number; status: { tone: HealthTone } };
+const isScored = (m: MetricDTO): m is ScoredMetric => m.score !== null && m.status.tone !== "not_scored";
+
+/**
+ * Summary cards for a KPI other than Revenue & Financial Health, built from its own detail response.
+ * RFH returns nothing here: its cards read data/overview and the report, as before.
+ * Names and moves link to the metric's section on this page, since only RFH metrics have their own page.
+ */
+function summaryFor(kpi: Kpi, detail: KpiDetailDTO): { score?: ScoreSummary; moves?: MovesSummary } {
+  if (kpi.id === "rfh" || !detail.headline) return {};
+  const metrics = detail.metricGroups.flatMap((g) => g.metrics);
+  const byId = new Map(metrics.map((m) => [m.id, m]));
+  const sample = metrics.every((m) => m.isSample);
+  return {
+    score: {
+      kpi,
+      score: detail.headline.value.raw ?? 0,
+      band: detail.headline.health.tone,
+      basis: sample ? `Sample figures for ${detail.period.label}` : `Up to ${detail.period.label}`,
+      peerShare: detail.peers.aheadOfShare,
+      peerCount: detail.peers.groupSize,
+      measures: metrics.filter(isScored).map((m) => ({
+        id: m.id,
+        name: m.name,
+        score: m.score,
+        band: m.status.tone,
+        href: `#${metricAnchor(m)}`,
+      })),
+    },
+    moves: {
+      sub: `Ranked by how much each lifts your ${kpi.name} score`,
+      moves: (detail.moves ?? []).map((mv) => ({
+        id: mv.id,
+        rank: mv.rank,
+        kind: mv.kind,
+        title: mv.title,
+        why: mv.why,
+        href: `#${metricAnchor({ id: mv.metricId })}`,
+        cta: `See ${byId.get(mv.metricId)?.name.toLowerCase() ?? "the metric"}`,
+      })),
+    },
+  };
+}
 
 /**
  * KPI page — /kpi/:kpiId.
@@ -23,6 +67,7 @@ export default function KpiPage() {
   const groups = useMemo(() => detail?.metricGroups ?? [], [detail]);
   const spyIds = useMemo(() => [SUMMARY_ID, ...groups.flatMap((g) => g.metrics.map(metricAnchor))], [groups]);
   const { activeId, scrollTo } = useScrollSpy(spyIds);
+  const summary = useMemo(() => (kpi && detail ? summaryFor(kpi, detail) : {}), [kpi, detail]);
   useHashScroll();
 
   useEffect(() => {
@@ -58,8 +103,8 @@ export default function KpiPage() {
             className="flex scroll-mt-[156px] flex-col gap-4 outline-none xl:scroll-mt-[104px]"
           >
             <h2 id="summary-title" className="pt-2 text-[22px] font-medium tracking-[-0.02em] text-ink">Summary</h2>
-            <Reveal i={2}><HealthCard /></Reveal>
-            <Reveal i={3}><NextMoves /></Reveal>
+            <Reveal i={2}><HealthCard summary={summary.score} /></Reveal>
+            <Reveal i={3}><NextMoves summary={summary.moves} /></Reveal>
           </section>
 
           <div id="kpi-metrics" tabIndex={-1} className="flex scroll-mt-[156px] flex-col gap-12 outline-none xl:scroll-mt-[104px]">

@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
-import { findKpi, kpiLabel, kpiPath, metricPath } from "@/config/kpis";
+import { findKpi, hasMetricPage, kpiLabel, kpiPath, metricPath } from "@/config/kpis";
 import { bandLabel, measures, peerLabel } from "@/data/overview";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { Card, PeerBar, Pill, ScoreNumber, TextLink } from "@/components/datags/primitives";
@@ -17,7 +17,7 @@ export default function MetricView() {
   const index = kpi?.metrics.findIndex((m) => m.id === metricId) ?? -1;
   const metric = kpi && index >= 0 ? kpi.metrics[index] : undefined;
   const measure = measures.find((m) => m.id.toLowerCase() === metricId);
-  if (!kpi || !kpi.enabled || !metric || !measure) return <NotBuilt />;
+  if (!kpi || !kpi.enabled || !metric || !measure || !hasMetricPage(kpi, metric)) return <NotBuilt />;
 
   const prev = kpi.metrics[index - 1];
   const next = kpi.metrics[index + 1];
