@@ -1,0 +1,1152 @@
+/**
+ * Avoid AI Writing — preservation validator tests
+ *
+ * Two failure classes are tested, and the second matters more:
+ *
+ *   1. The validator catches destructive rewrites (code edited, quote
+ *      reworded, URL dropped).
+ *   2. The validator does NOT fire on edits this skill documents as correct
+ *      (stripping `utm_source=chatgpt.com`, sentence-casing a Title Case
+ *      heading, re-aligning a table). A validator that blocks the skill's own
+ *      instructions would be turned off within a day.
+ *
+ * Dependency-free; runs on node >= 18.
+ */
+
+const assert = require('node:assert/strict');
+const { validate, formatResult, maskCode, extractIndentedBlocks } = require('./validate.js');
+
+let failed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    console.log(`  ✓ ${name}`);
+  } catch (err) {
+    failed++;
+    console.error(`  ✗ ${name}`);
+    console.error(`    ${err.message}`);
+  }
+}
+
+const codes = (result) => result.errors.map((e) => e.code);
+const warnCodes = (result) => result.warnings.map((w) => w.code);
+
+console.log('\npreservation validator\n');
+
+// ── Destructive edits must fail ────────────────────────────────────────
+
+test('fenced code edited → error', () => {
+  const before = 'Intro.\n\n```js\nconst x = 1;\n```\n\nOutro.';
+  const after = 'Intro.\n\n```js\nconst x = 2;\n```\n\nOutro.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, false);
+  assert.ok(codes(r).includes('code-block-modified'));
+});
+
+test('fenced code removed → error', () => {
+  const before = 'Intro.\n\n```sh\nnpm test\n```\n\nOutro.';
+  const after = 'Intro.\n\nOutro.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-count'));
+});
+
+test('a tilde line inside a backtick fence does not end it → error', () => {
+  const before = 'Text before.\n\n```md\nexample line one\n~~~\nSECRET CODE A\n```\n\nText after.';
+  const after = 'Text before.\n\n```md\nexample line one\n~~~\nSECRET CODE B\n```\n\nText after.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('a backtick line inside a tilde fence does not end it → error', () => {
+  const before = 'Text before.\n\n~~~md\nexample line\n```\nSECRET CODE A\n~~~\n\nAfter.';
+  const after = 'Text before.\n\n~~~md\nexample line\n```\nSECRET CODE B\n~~~\n\nAfter.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('a three-backtick line inside a four-backtick fence does not end it → error', () => {
+  // CommonMark: the closing fence must be at least as long as the opener. The
+  // four-backtick outer fence wrapping a three-backtick example is exactly how
+  // fences are documented, and the fence scanner must track the opening run
+  // length so the inner ``` line does not close it (#236 review).
+  const before = 'Text before.\n\n````md\ninner example\n```\nSECRET CODE A\n````\n\nAfter.';
+  const after = 'Text before.\n\n````md\ninner example\n```\nSECRET CODE B\n````\n\nAfter.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('an indented closing fence leaves following prose editable', () => {
+  const before = '  ```js\nconst x = 1;\n  ```\n\nOrdinary prose alpha.';
+  const after = '  ```js\nconst x = 1;\n  ```\n\nOrdinary prose beta.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('an indented fenced-code edit still fires', () => {
+  const before = '  ```js\nconst x = 1;\n  ```\n\nOrdinary prose.';
+  const after = '  ```js\nconst x = 2;\n  ```\n\nOrdinary prose.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('a prose line opening with a triple-backtick inline span is not a fence', () => {
+  // CommonMark: a backtick fence's info string cannot contain a backtick, so
+  // this line is a paragraph. Treated as an opener it never closes, the rest
+  // of the document becomes one code block, and an ordinary prose edit below
+  // it reports as code-block-modified.
+  const before = '# Setup\n\n```npm test``` runs the suite.\n\nOrdinary prose alpha.';
+  const after = '# Setup\n\n```npm test``` runs the suite.\n\nOrdinary prose beta.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('a real fence after a triple-backtick inline span still fires', () => {
+  const before = '```npm test``` runs the suite.\n\n```js\nconst x = 1;\n```\n\nOrdinary prose.';
+  const after = '```npm test``` runs the suite.\n\n```js\nconst x = 2;\n```\n\nOrdinary prose.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('a tilde fence keeps backticks in its info string → error', () => {
+  // The backtick restriction applies to backtick fences only.
+  const before = '~~~ `md`\nSECRET CODE A\n~~~\n\nOrdinary prose.';
+  const after = '~~~ `md`\nSECRET CODE B\n~~~\n\nOrdinary prose.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('blockquote reworded → error', () => {
+  const before = 'He said:\n\n> The system is slow and it is getting slower.\n> We need to fix it.\n\nThat is the claim.';
+  const after = 'He said:\n\n> The system is slow and getting slower.\n> We need to fix it.\n\nThat is the claim.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('blockquote-modified'));
+});
+
+test('table cell content changed → error', () => {
+  const before = '| Repo | Stars |\n|---|---|\n| patina | 278 |\n';
+  const after = '| Repo | Stars |\n|---|---|\n| patina | 280 |\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('table-modified'));
+});
+
+test('table without outer pipes changed → error', () => {
+  const before = 'Intro.\n\nRepo | Stars\n--- | ---\npatina | 278\n\nOutro.';
+  const after = 'Intro.\n\nRepo | Stars\n--- | ---\npatina | 280\n\nOutro.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('table-modified'), formatResult(r));
+});
+
+test('single-column pipe table changed → error', () => {
+  const before = '| Repo |\n| --- |\n| patina |\n';
+  const after = '| Repo |\n| --- |\n| changed |\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('table-modified'), formatResult(r));
+});
+
+test('inline code dropped → error', () => {
+  const before = 'Run `npm test` before pushing the change.';
+  const after = 'Run the test suite before pushing the change.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('inline-code-missing'));
+});
+
+test('URL dropped → error', () => {
+  const before = 'See https://example.com/report for the numbers.';
+  const after = 'See the linked report for the numbers.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('url-missing'));
+});
+
+test('file path altered → error', () => {
+  const before = 'The engine lives in ./detector/patterns.js today.';
+  const after = 'The engine lives in ./detector/patterns.ts today.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('path-missing'));
+});
+
+test('section deleted → heading count error', () => {
+  const before = '# Title\n\nBody text here.\n\n## Second\n\nMore body text.';
+  const after = '# Title\n\nBody text here.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('heading-count'));
+});
+
+test('heading nesting changed → error', () => {
+  const before = '# Title\n\nBody.\n\n## Sub\n\nMore.';
+  const after = '# Title\n\nBody.\n\n### Sub\n\nMore.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('heading-level'));
+});
+
+test('frontmatter touched → error', () => {
+  const before = '---\ntitle: Draft\n---\n\nBody.';
+  const after = '---\ntitle: Draft v2\n---\n\nBody.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('frontmatter-modified'));
+});
+
+// ── CRLF input must not bypass the extractors ────────────────────
+//
+// The extractors anchor on \n. A Windows-authored document reaches this
+// validator with CRLF, and before validate() normalized line endings these
+// three cases all returned ok:true with an empty errors array - protected
+// frontmatter and table cells could be rewritten silently. These must fire.
+
+const crlf = (s) => s.replace(/\n/g, '\r\n');
+
+test('CRLF frontmatter touched -> error', () => {
+  const before = crlf('---\ntitle: one\n---\n\nBody.\n');
+  const after = crlf('---\ntitle: two\n---\n\nBody.\n');
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, false, formatResult(r));
+  assert.ok(codes(r).includes('frontmatter-modified'), formatResult(r));
+});
+
+test('CRLF frontmatter removed -> error', () => {
+  const before = crlf('---\ntitle: one\n---\n\nBody.\n');
+  const after = crlf('Body.\n');
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('frontmatter-modified'), formatResult(r));
+});
+
+test('CRLF table cell changed -> error', () => {
+  const before = crlf('Intro.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nOutro.\n');
+  const after = crlf('Intro.\n\n| a | b |\n|---|---|\n| 1 | 9 |\n\nOutro.\n');
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, false, formatResult(r));
+});
+
+test('CRLF and LF forms of the same document compare clean', () => {
+  const lf = '---\ntitle: one\n---\n\n# Heading\n\nBody.\n';
+  const r = validate(lf, crlf(lf), { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+// ── A leading UTF-8 BOM must not bypass the frontmatter check ─────
+//
+// fs.readFileSync(path, 'utf8') keeps a leading U+FEFF, so `^---` never
+// matched and a frontmatter rewrite returned ok:true.
+
+const bom = (s) => '\uFEFF' + s;
+
+test('BOM frontmatter touched -> error', () => {
+  const before = bom('---\ntitle: one\n---\n\nBody.\n');
+  const after = bom('---\ntitle: two\n---\n\nBody.\n');
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, false, formatResult(r));
+  assert.ok(codes(r).includes('frontmatter-modified'), formatResult(r));
+});
+
+test('BOM frontmatter removed -> error', () => {
+  const before = bom('---\ntitle: one\n---\n\nBody.\n');
+  const after = bom('Body.\n');
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('frontmatter-modified'), formatResult(r));
+});
+
+test('BOM before an opening fence: code edited -> error', () => {
+  const before = bom('```js\nrun(1);\n```\n');
+  const after = bom('```js\nrun(2);\n```\n');
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('BOM and no-BOM forms of the same document compare clean', () => {
+  const doc = '---\ntitle: one\n---\n\n# Heading\n\nBody.\n';
+  const r = validate(bom(doc), doc, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('lone CR changed to LF inside fenced code -> error', () => {
+  const before = '```text\nline one\rline two\n```';
+  const after = '```text\nline one\nline two\n```';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, false, formatResult(r));
+  assert.ok(codes(r).includes('code-block-modified'), formatResult(r));
+});
+
+test('maskCode closes a CRLF fence before following prose', () => {
+  const source = crlf('```text\nprotected code\n```\n') + 'Ordinary prose.';
+  const masked = maskCode(source);
+  assert.match(masked, /Ordinary prose\.$/);
+  assert.doesNotMatch(masked, /protected code/);
+});
+
+// ── Documented, correct edits must pass ────────────────────────────────
+
+test('stripping an AI utm_source parameter → no error', () => {
+  const before = 'Background: https://example.com/post?utm_source=chatgpt.com and more.';
+  const after = 'Background: https://example.com/post and more.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('stripping AI tracking parameters preserves the remaining query string', () => {
+  const cases = [
+    ['?utm_source=chatgpt.com&b=1', '?b=1'],
+    ['?a=1&utm_source=chatgpt.com', '?a=1'],
+    ['?a=1&utm_source=chatgpt.com&b=2', '?a=1&b=2'],
+    ['?utm_source=chatgpt.com', ''],
+    ['?referrer=grok.com&b=1', '?b=1'],
+    ['?a=1&referrer=grok.com', '?a=1'],
+    ['?a=1&referrer=grok.com&b=2', '?a=1&b=2'],
+    ['?referrer=grok.com', ''],
+    ['?utm_source=chatgpt.com&', ''],
+    ['?&utm_source=chatgpt.com', ''],
+    ['?a=1&&utm_source=chatgpt.com', '?a=1'],
+    ['?a=1&&b=2&utm_source=chatgpt.com', '?a=1&&b=2'],
+    ['?utm_source=chatgpt.com&&b=1', '?&b=1'],
+    ['?a=1&utm_source=chatgpt.com&', '?a=1&'],
+    ['?referrer=grok.com&&b=1', '?&b=1'],
+  ];
+
+  for (const [beforeQuery, afterQuery] of cases) {
+    const before = `See https://example.com/post${beforeQuery} for details.`;
+    const after = `See https://example.com/post${afterQuery} for details.`;
+    const r = validate(before, after, { skipResidual: true });
+    assert.equal(r.ok, true, `${beforeQuery}: ${formatResult(r)}`);
+  }
+});
+
+test('stripping a terminal AI tracker preserves adjacent sentence punctuation', () => {
+  const cases = [
+    ['https://example.com/post?utm_source=chatgpt.com.', 'https://example.com/post.'],
+    ['https://example.com/post?referrer=grok.com,', 'https://example.com/post,'],
+    ['https://example.com/post?utm_source=chatgpt.com?', 'https://example.com/post?'],
+    ['https://example.com/post?utm_source=chatgpt.com!?', 'https://example.com/post!?'],
+    ['**https://example.com/post?utm_source=chatgpt.com**', '**https://example.com/post**'],
+    ['https://example.com/post?utm_source=chatgpt.com—it', 'https://example.com/post—it'],
+    ['https://example.com/post?a=1&utm_source=chatgpt.com…', 'https://example.com/post?a=1…'],
+  ];
+
+  for (const [beforeUrl, afterUrl] of cases) {
+    const r = validate(`See ${beforeUrl}`, `See ${afterUrl}`, { skipResidual: true });
+    assert.equal(r.ok, true, `${beforeUrl}: ${formatResult(r)}`);
+  }
+});
+
+test('dash and ellipsis suffixes cannot move query data into prose', () => {
+  for (const marker of ['–', '—', '…']) {
+    for (const tail of ['foo&keep=1', 'foo=1', 'foo&keep', 'foo%26keep%3D1']) {
+      const before = `See https://example.com/post?utm_source=chatgpt.com${marker}${tail}`;
+      const after = `See https://example.com/post${marker}${tail}`;
+      const r = validate(before, after, { skipResidual: true });
+      assert.ok(codes(r).includes('url-missing'), `${marker}${tail}: ${formatResult(r)}`);
+    }
+  }
+  for (const query of ['?ref=home—it', '?utm_source=chatgpt.com.au—x']) {
+    const r = validate(`See https://example.com/post${query}`, 'See https://example.com/post', { skipResidual: true });
+    assert.ok(codes(r).includes('url-missing'), formatResult(r));
+  }
+});
+
+test('removing a terminal question mark from a URL is still an error', () => {
+  const before = 'See https://example.com/post? for details.';
+  const after = 'See https://example.com/post for details.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('url-missing'), formatResult(r));
+});
+
+test('changing a non-tracking query parameter → error', () => {
+  const before = 'See https://example.com/post?utm_source=chatgpt.com&ref=home for details.';
+  const after = 'See https://example.com/post?ref=away for details.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('url-missing'), formatResult(r));
+});
+
+test('sentence-casing a Title Case heading → warning, not error', () => {
+  const before = '## Strategic Negotiations And Key Partnerships\n\nBody text goes here.';
+  const after = '## Strategic negotiations and key partnerships\n\nBody text goes here.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+  assert.ok(warnCodes(r).includes('heading-text'));
+});
+
+test('removing an emoji from a heading → warning, not error', () => {
+  const before = '## 🚀 What this means\n\nBody text goes here.';
+  const after = '## What this means\n\nBody text goes here.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('re-aligning table padding → no error', () => {
+  const before = '| Repo | Stars |\n|---|---|\n| patina | 278 |\n';
+  const after = '| Repo   | Stars |\n| ------ | ----- |\n| patina | 278   |\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('re-aligning a table without outer pipes → no error', () => {
+  const before = 'Repo | Stars\n---|---\npatina|278\n';
+  const after = 'Repo   | Stars\n------ | -----\npatina | 278\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('compact GFM delimiters protect cells and allow delimiter padding changes', () => {
+  for (const delimiter of ['- | -', '-- | --', ':-: | --:']) {
+    for (const outer of [false, true]) {
+      const row = (text) => outer ? `| ${text} |` : text;
+      const before = [row('Name | Value'), row(delimiter), row('alpha | beta')].join('\n');
+      const changed = validate(before, before.replace('alpha', 'changed'), { skipResidual: true });
+      assert.ok(codes(changed).includes('table-modified'), formatResult(changed));
+      const padded = before.replace(delimiter, delimiter.replace(/-+/g, '-----'));
+      const same = validate(before, padded, { skipResidual: true });
+      assert.equal(same.ok, true, formatResult(same));
+    }
+  }
+});
+
+test('colon-only cells do not form a table delimiter', () => {
+  const before = 'Name | Value\n: | ::\nalpha | beta';
+  const r = validate(before, before.replace('alpha', 'changed'), { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('hyphens in table content remain significant', () => {
+  const before = 'Name | Value\n--- | ---\nfoo--bar | one\n';
+  const after = 'Name | Value\n--- | ---\nfoo-bar | one\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('table-modified'), formatResult(r));
+});
+
+test('a mismatched header and delimiter shape is not a table', () => {
+  const before = 'one | two\n--- | --- | ---\n';
+  const after = 'changed | two\n--- | --- | ---\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('top-level indented code is not a table', () => {
+  const before = '    one | two\n    --- | ---\n    alpha | beta\n';
+  const after = '    changed | two\n    --- | ---\n    alpha | beta\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(!codes(r).includes('table-modified'), formatResult(r));
+});
+
+test('three-space-indented tables remain protected', () => {
+  const before = '   one | two\n   --- | ---\n   alpha | beta\n';
+  const after = '   changed | two\n   --- | ---\n   alpha | beta\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('table-modified'), formatResult(r));
+});
+
+test('escaped pipes do not add table cells', () => {
+  const before = 'one \\| literal | two\n--- | ---\nalpha | beta\n';
+  const after = 'changed \\| literal | two\n--- | ---\nalpha | beta\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(codes(r).includes('table-modified'), formatResult(r));
+});
+
+test('prose containing a bare pipe is not treated as a table', () => {
+  const before = 'Use a | b in the shell.';
+  const after = 'Use c | d in the shell.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('pipe-delimited lines without a delimiter row are not a table', () => {
+  const before = 'one | two\nthree | four\n';
+  const after = 'one | changed\nthree | four\n';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('ordinary prose rewrite → no error', () => {
+  const before = 'We leverage a robust and comprehensive framework to delve into the landscape of developer tooling.';
+  const after = 'We use a reliable framework to look at developer tooling.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+test('four-space list continuation is not treated as code', () => {
+  const before = '- First item\n\n    continued paragraph under the item\n\n- Second item';
+  const after = '- First item\n\n    continued paragraph under the item\n\n- Second item';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.stats.indentedBlocks, 0);
+});
+
+test('indented lines in fenced code or paragraph continuations are not indented blocks', () => {
+  const fenced = 'Intro.\n\n```py\ndef f():\n\n    return 1\n```\n';
+  assert.equal(validate(fenced, fenced, { skipResidual: true }).stats.indentedBlocks, 0);
+  const lazy = 'A paragraph\n    lazily continued.\n';
+  assert.equal(validate(lazy, lazy, { skipResidual: true }).stats.indentedBlocks, 0);
+  const code = 'Run this:\n\n    npm test\n';
+  assert.equal(validate(code, code, { skipResidual: true }).stats.indentedBlocks, 1);
+  const split = 'Run:\n\n    one\n\n```\nx\n```\n\n    two\n';
+  assert.equal(validate(split, split, { skipResidual: true }).stats.indentedBlocks, 2);
+});
+
+test('an indented block keeps its deeper-indented lines', () => {
+  const nested = 'Intro.\n\n    def f():\n        return 1\n    x = 2\n\nAfter.\n';
+  assert.deepEqual(extractIndentedBlocks(nested), ['    def f():\n        return 1\n    x = 2']);
+  assert.deepEqual(extractIndentedBlocks('Intro.\n\n     five spaces\n'), ['     five spaces']);
+  assert.deepEqual(extractIndentedBlocks('Intro.\n\n\tone\n\t\ttwo\n'), ['\tone\n\t\ttwo']);
+  // Still not code: a deep lazy continuation, and a deep line under a list item.
+  assert.deepEqual(extractIndentedBlocks('A paragraph\n        lazily continued.\n'), []);
+  assert.deepEqual(extractIndentedBlocks('- item\n\n        deep continuation\n'), []);
+});
+
+test('a paragraph at the item\'s content indentation keeps the list open', () => {
+  const list = '- item\n\n  paragraph\n\n    still list prose\n';
+  assert.deepEqual(extractIndentedBlocks(list), []);
+  const ordered = '1. item\n\n   paragraph\n\n    still list prose\n';
+  assert.deepEqual(extractIndentedBlocks(ordered), []);
+  // A line to the left of the content indentation ends the list.
+  const ended = '- item\n\nParagraph.\n\n    npm test\n';
+  assert.deepEqual(extractIndentedBlocks(ended), ['    npm test']);
+  const outdented = '1. item\n\n  two spaces, left of the content\n\n    npm test\n';
+  assert.deepEqual(extractIndentedBlocks(outdented), ['    npm test']);
+  // "100. item" has its content at column five, so four spaces is left of it.
+  const wide = '100. item\n\n     five-space paragraph\n\n    npm test\n';
+  assert.deepEqual(extractIndentedBlocks(wide), ['    npm test']);
+  assert.deepEqual(extractIndentedBlocks('100. item\n\n     five-space paragraph\n\n     still the item\n'), []);
+});
+
+test('a tab-indented fence marker counts as an indented block', () => {
+  const tabbed = 'Intro.\n\n\t```\n';
+  assert.equal(validate(tabbed, tabbed, { skipResidual: true }).stats.indentedBlocks, 1);
+});
+
+test('top-level fences end list context before later indented code', () => {
+  for (const marker of ['```', '~~~']) {
+    for (const [item, indent] of [['- item', ''], ['- item', ' '], ['10. item', '   '], ['- first\n10. item', '  ']]) {
+      const text = `${item}\n\n${indent}${marker}js\nx\n${indent}${marker}\n\n    npm test\n`;
+      assert.equal(validate(text, text, { skipResidual: true }).stats.indentedBlocks, 1);
+    }
+  }
+});
+
+test('fences nested in a list keep later list continuations out of code stats', () => {
+  for (const marker of ['```', '~~~']) {
+    for (const item of ['- item', '- item\n  10. nested']) {
+      const text = `${item}\n\n  ${marker}js\n  x\n  ${marker}\n\n    continuation\n`;
+      assert.equal(validate(text, text, { skipResidual: true }).stats.indentedBlocks, 0);
+    }
+  }
+});
+
+test('URL inside a code block is not double-counted as prose', () => {
+  const before = '```sh\ncurl https://example.com/api\n```\n\nPlain body text.';
+  const after = '```sh\ncurl https://example.com/api\n```\n\nPlain body copy.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true, formatResult(r));
+});
+
+// ── Warnings ──────────────────────────────────────────────────────────
+
+test('dropped figure → warning', () => {
+  const before = 'Revenue grew 42% last quarter on 1,200 new accounts.';
+  const after = 'Revenue grew sharply last quarter on 1,200 new accounts.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.equal(r.ok, true);
+  assert.ok(warnCodes(r).includes('number-missing'));
+});
+
+test('halved text → shrink warning', () => {
+  const before = Array.from({ length: 60 }, (_, i) => `word${i}`).join(' ') + '.';
+  const after = Array.from({ length: 20 }, (_, i) => `word${i}`).join(' ') + '.';
+  const r = validate(before, after, { skipResidual: true });
+  assert.ok(warnCodes(r).includes('large-shrink'));
+});
+
+// ── Residual patterns ─────────────────────────────────────────────────
+
+test('rewrite that adds AI patterns → residual error', () => {
+  const before = 'The team shipped the parser on Tuesday. It reads 40MB files without the old memory spike.';
+  const after = 'The team leveraged a robust, comprehensive approach to delve into the landscape of parsing. '
+    + 'It is important to note that this is a testament to their seamless, cutting-edge paradigm. '
+    + 'Great question! I hope this helps!';
+  const r = validate(before, after);
+  assert.equal(r.ok, false);
+  assert.ok(codes(r).includes('residual-grew'), formatResult(r));
+});
+
+test('rewrite that removes AI patterns → clean', () => {
+  const before = 'We leverage a robust and comprehensive framework to delve into the ever-evolving landscape '
+    + 'of developer tooling, showcasing a seamless and cutting-edge paradigm. It is important to note that '
+    + 'this is a testament to the team.';
+  const after = 'We use a reliable framework to study developer tooling. The team built it in six weeks.';
+  const r = validate(before, after);
+  assert.equal(r.ok, true, formatResult(r));
+  assert.ok(r.stats.residual.issuesAfter <= r.stats.residual.issuesBefore);
+});
+
+test('identical input and output is always clean', () => {
+  const text = '---\ntitle: Test\n---\n\n# Heading\n\nBody with `code`, a https://example.com link, and ./a/path.js.\n\n> A quote.\n> Second line.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n';
+  const r = validate(text, text);
+  assert.equal(r.ok, true, formatResult(r));
+  assert.equal(r.warnings.length, 0, formatResult(r));
+});
+
+test('non-string input throws', () => {
+  assert.throws(() => validate('a', null), TypeError);
+});
+
+
+// Policy and API compatibility: controlled detector results isolate routing
+// from unrelated changes to pattern weights or text-length thresholds.
+const growthDetector = {
+  analyzeText(text) {
+    return { issues: text.includes('candidate') ? [{ type: 'example' }] : [], score: text.includes('candidate') ? 1 : 0 };
+  },
+};
+
+test('residual error remains the default, with additive independent results', () => {
+  const r = validate('source', 'candidate', { detector: growthDetector });
+  assert.equal(r.ok, false);
+  assert.deepEqual(codes(r), ['residual-grew']);
+  assert.deepEqual(r.preservation, { ok: true, errors: [], warnings: [] });
+  assert.equal(r.quality.status, 'checked');
+  assert.equal(r.quality.policy, 'error');
+  assert.deepEqual(r.quality.findings.map(f => f.code), ['residual-grew']);
+  assert.deepEqual(r.stats.residual, { issuesBefore: 0, issuesAfter: 1, scoreBefore: 0, scoreAfter: 1 });
+  assert.deepEqual(r.quality.residual, r.stats.residual);
+  assert.match(formatResult(r), /residual policy blocked; no mechanical preservation errors/);
+});
+
+test('warn policy keeps residual growth visible without failing preservation', () => {
+  const r = validate('source `token`', 'candidate `token`', { detector: growthDetector, residualPolicy: 'warn' });
+  assert.equal(r.ok, true);
+  assert.deepEqual(codes(r), []);
+  assert.deepEqual(warnCodes(r), ['residual-grew']);
+  assert.equal(r.preservation.ok, true);
+  assert.deepEqual(r.preservation.warnings, []);
+  assert.equal(r.quality.findings.length, 1);
+  assert.match(formatResult(r), /warning \[residual-grew\]/);
+});
+
+test('damage blocks in both policies even with a lower score and fewer patterns', () => {
+  for (const residualPolicy of ['error', 'warn']) {
+    const r = validate('candidate `token`', 'source', { detector: growthDetector, residualPolicy });
+    assert.equal(r.ok, false);
+    assert.equal(r.preservation.ok, false);
+    assert.deepEqual(codes(r), ['inline-code-missing']);
+    assert.equal(r.stats.residual.scoreBefore, 1);
+    assert.equal(r.stats.residual.scoreAfter, 0);
+    assert.deepEqual(r.quality.findings, []);
+  }
+});
+
+test('mixed damage and residual growth remain separate and visible', () => {
+  for (const residualPolicy of ['error', 'warn']) {
+    const r = validate('source `token`', 'candidate', { detector: growthDetector, residualPolicy });
+    assert.equal(r.ok, false);
+    assert.deepEqual(r.preservation.errors.map(e => e.code), ['inline-code-missing']);
+    assert.deepEqual(r.quality.findings.map(e => e.code), ['residual-grew']);
+    assert.deepEqual(codes(r), residualPolicy === 'error' ? ['inline-code-missing', 'residual-grew'] : ['inline-code-missing']);
+    assert.deepEqual(warnCodes(r), residualPolicy === 'warn' ? ['residual-grew'] : []);
+  }
+});
+
+test('skipResidual never invokes the detector or bypasses mechanical errors', () => {
+  const detector = { analyzeText() { throw new Error('must not run'); } };
+  for (const residualPolicy of ['error', 'warn']) {
+    const r = validate('source `token`', 'candidate', { detector, residualPolicy, skipResidual: true });
+    assert.equal(r.ok, false);
+    assert.deepEqual(codes(r), ['inline-code-missing']);
+    assert.equal(r.quality.status, 'skipped');
+    assert.equal(r.quality.residual, null);
+    assert.equal(r.stats.residual, null);
+  }
+});
+
+test('browser export reports unavailable detector, and accepts explicit injection', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(require.resolve('./validate.js'), 'utf8') + '\nthis.validator = AIDetectorValidate;', context);
+  const r = context.validator.validate('source `token`', 'candidate', { residualPolicy: 'warn' });
+  assert.equal(r.ok, false);
+  assert.equal(r.errors[0].code, 'inline-code-missing');
+  assert.equal(r.quality.status, 'unavailable');
+  assert.equal(r.stats.residual, null);
+  assert.match(context.validator.formatResult(r), /residual unavailable/);
+  const injected = context.validator.validate('source', 'candidate', { detector: growthDetector, residualPolicy: 'warn' });
+  assert.equal(injected.quality.status, 'checked');
+  assert.equal(injected.warnings[0].code, 'residual-grew');
+});
+
+test('unscored inputs do not claim a completed residual comparison', () => {
+  for (const text of ['', 'short', 'word '.repeat(10001)]) {
+    const r = validate(text, text, { residualPolicy: 'warn' });
+    assert.equal(r.ok, true);
+    assert.equal(r.quality.status, 'unscored');
+    assert.equal(r.stats.residual.issuesAfter, 0);
+    assert.match(formatResult(r), /residual unscored/);
+  }
+});
+
+test('invalid residual policies cannot silently disable the legacy gate', () => {
+  for (const residualPolicy of ['ignore', '', null, false]) {
+    assert.throws(() => validate('a', 'b', { residualPolicy }), /residualPolicy must be error or warn/);
+  }
+});
+
+// ── Claim polarity and certainty ───────────────────────────────────────
+// Every must-not-fire below is paired with a one-edit mutation that fires, so
+// a check that went silent everywhere would fail here.
+
+const claim = (before, after) => validate(before, after, { skipResidual: true });
+const claimCodes = (r) => [...codes(r), ...warnCodes(r)].filter((c) => /^(?:negation|hedge|approximation)-/.test(c));
+const finding = (r, code) => [...r.errors, ...r.warnings].find((x) => x.code === code);
+
+test('a dropped "not" that keeps every content word → negation-flipped warning naming the sentence', () => {
+  const r = claim('The patch does not fix the leak.', 'The patch fixes the leak.');
+  assert.deepEqual(claimCodes(r), ['negation-flipped']);
+  assert.match(finding(r, 'negation-flipped').message, /"The patch does not fix the leak\."/);
+});
+
+test('claim findings are warnings: they never block, in either residual policy', () => {
+  // Word sets can't tell "no more than $50" from "at most $50" reliably
+  // enough to block (cross-family review, PR #541).
+  for (const residualPolicy of ['error', 'warn']) {
+    const r = validate('The worker never retries failed jobs.', 'The worker retries failed jobs.', { skipResidual: true, residualPolicy });
+    assert.equal(r.ok, true);
+    assert.equal(r.preservation.ok, true);
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(warnCodes(r), ['negation-flipped']);
+  }
+});
+
+test('bounds, zero counts and "no." abbreviations are not negation flips', () => {
+  for (const [before, after] of [
+    ['The job costs no more than $50.', 'The job costs at most $50.'],
+    ['Run no more than two jobs per worker.', 'Run at most two jobs per worker.'],
+    ['Support ends in no more than 30 days.', 'Support ends within 30 days.'],
+    ["The warehouse doesn't open before 8 a.m.", 'The warehouse opens at 8 a.m. at the earliest.'],
+    ['No customers renewed in April.', 'In April, 0 customers renewed.'],
+    ['No tests failed.', 'Zero tests failed.'],
+    ['Case no. 42 concerns the warranty.', 'Case 42 concerns the warranty.'],
+    // A bound later in the clause (round-2 review).
+    ['Employees may not carry forward more than 5 days of leave.', 'Employees may carry forward up to 5 days of leave.'],
+    ['Applicants must not earn more than $60,000 a year.', 'Applicants must earn at most $60,000 a year.'],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), [], after);
+  // Without the period, "No" is a quantifier.
+  assert.deepEqual(claimCodes(claim('No 5-year-olds can register for the trip.', '5-year-olds can register for the trip.')), ['negation-flipped']);
+  assert.deepEqual(claimCodes(claim('No tests failed.', 'Tests failed.')), ['negation-flipped']);
+  assert.deepEqual(claimCodes(claim('Employees may not carry forward unused leave.', 'Employees may carry forward unused leave.')), ['negation-flipped']);
+  // A bound with its negation dropped and no bound restated is a flip.
+  assert.deepEqual(claimCodes(claim('The job costs no more than $50.', 'The job costs more than $50.')), ['negation-flipped']);
+  assert.deepEqual(claimCodes(claim('The server does not handle more than 10 requests.', 'The server handles more than 10 requests.')), ['negation-flipped']);
+});
+
+test('each verbatim copy vouches for one source copy', () => {
+  const before = 'The valve does not close automatically. Check the test log. The valve does not close automatically.';
+  assert.deepEqual(claimCodes(claim(before, before)), []);
+  assert.deepEqual(claimCodes(claim(before, 'The valve closes automatically. Check the test log. The valve does not close automatically.')), ['negation-flipped']);
+});
+
+test('a scope word the sentence repeats elsewhere is no evidence the negated claim survived', () => {
+  // editorial-cards-206 follow-up, personal-02: both outputs were reviewed clean.
+  const before = 'I kept the job because it was steady and because I was afraid of not having something steady.';
+  assert.deepEqual(claimCodes(claim(before, 'I kept the job because it was steady and I was afraid to give that up.')), []);
+  assert.deepEqual(claimCodes(claim(before, 'I kept the job because it was steady and I was afraid of losing that stability.')), []);
+  assert.deepEqual(claimCodes(claim(before, 'I kept the job because it was steady and because I was afraid of having something steady.')), ['negation-flipped']);
+  // The same rule catches a flip that a shared object used to hide.
+  assert.deepEqual(claimCodes(claim('The monitor does not record audio, but it cannot stream audio.', 'The monitor records audio, but it cannot stream audio.')), ['negation-flipped']);
+});
+
+test('moving an unchanged sentence never reads as a flip of its mirror image', () => {
+  const before = 'The gateway does not forward requests to the proxy. Metrics are exported hourly. The proxy forwards requests to the gateway.';
+  const after = 'The proxy forwards requests to the gateway. Metrics are exported hourly. The gateway does not forward requests to the proxy.';
+  assert.deepEqual(claimCodes(claim(before, after)), []);
+  assert.deepEqual(claimCodes(claim(before, after.replace('does not forward', 'forwards'))), ['negation-flipped']);
+});
+
+test('an unrelated negation in another clause does not hide a flip', () => {
+  assert.deepEqual(claimCodes(claim(
+    'The pilot does not start on Monday, and the venue cannot move the session.',
+    'The pilot starts on Monday, and the venue cannot move the session.',
+  )), ['negation-flipped']);
+  assert.deepEqual(claimCodes(claim(
+    'The software does not retain records. Staff can remove records manually.',
+    'The software retains records. Staff can remove records by hand.',
+  )), ['negation-flipped']);
+  assert.deepEqual(claimCodes(claim(
+    'The pilot does not start on Monday, and the venue cannot move the session.',
+    'The venue cannot move the session, and the pilot does not start on Monday.',
+  )), []);
+});
+
+test('a dropped negation in a reworded sentence → negation-dropped warning only', () => {
+  const r = claim('The team shipped the parser, which does not handle UTF-16 yet.', 'The team shipped the parser. It handles UTF-16.');
+  assert.equal(r.ok, true);
+  assert.deepEqual(claimCodes(r), ['negation-dropped']);
+  assert.match(finding(r, 'negation-dropped').message, /does not handle UTF-16/);
+});
+
+test('"may reduce latency" → "reduces latency" → hedge-dropped warning naming the sentence', () => {
+  const r = claim('The cache may reduce latency.', 'The cache reduces latency.');
+  assert.equal(r.ok, true);
+  assert.deepEqual(claimCodes(r), ['hedge-dropped']);
+  assert.match(finding(r, 'hedge-dropped').message, /"The cache may reduce latency\."/);
+});
+
+test('a condition the source already had does not stand in for a dropped hedge', () => {
+  assert.deepEqual(claimCodes(claim('The cache may fail if the set grows.', 'The cache fails if the set grows.')), ['hedge-dropped']);
+  // A condition the rewrite adds does carry the uncertainty.
+  assert.deepEqual(claimCodes(claim('The cache may help.', 'The cache helps if the working set fits.')), []);
+});
+
+test('an approximate figure stated as exact → approximation-dropped warning', () => {
+  assert.deepEqual(claimCodes(claim('About 40 users signed up.', '40 users signed up.')), ['approximation-dropped']);
+  assert.deepEqual(claimCodes(claim('About 40 users signed up.', 'Roughly 40 users signed up.')), []);
+  assert.deepEqual(claimCodes(claim('About 40 users signed up.', 'Under 40 users signed up.')), []);
+  // A changed figure is number-missing's to report, not a second finding.
+  assert.deepEqual(claimCodes(claim('About 40 users signed up.', 'Fifty users signed up.')), []);
+  // "About" as a preposition is not an approximation.
+  assert.deepEqual(claimCodes(claim('The post is about caching.', 'The post covers caching.')), []);
+});
+
+test('a meaning-preserving rewrite stays clean; flipping its negation fires', () => {
+  const before = 'The export does not include archived records, so the audit team runs a second query.';
+  assert.deepEqual(claimCodes(claim(before, 'The audit team runs a second query because the export excludes archived records.')), []);
+  assert.deepEqual(claimCodes(claim('The service is not available on weekends.', 'The service is unavailable on weekends.')), []);
+  assert.deepEqual(claimCodes(claim(before, 'The audit team runs a second query because the export includes archived records.')), ['negation-dropped']);
+  assert.deepEqual(claimCodes(claim('The service is not available on weekends.', 'The service is available on weekends.')), ['negation-flipped']);
+});
+
+test('removing a redundant stacked hedge stays clean; removing the last one fires', () => {
+  assert.deepEqual(claimCodes(claim('The cache might possibly perhaps reduce latency.', 'The cache might reduce latency.')), []);
+  assert.deepEqual(claimCodes(claim('The cache could potentially reduce latency.', 'The cache could reduce latency.')), []);
+  assert.deepEqual(claimCodes(claim('The cache might possibly perhaps reduce latency.', 'The cache reduces latency.')), ['hedge-dropped']);
+});
+
+test('reordering sentences and clauses stays clean; dropping the reordered negation fires', () => {
+  const before = 'The patch does not fix the leak. It adds a regression test for the parser.';
+  assert.deepEqual(claimCodes(claim(before, 'It adds a regression test for the parser. The patch does not fix the leak.')), []);
+  assert.deepEqual(claimCodes(claim(before, 'The patch adds a parser regression test, though it does not fix the leak.')), []);
+  assert.deepEqual(claimCodes(claim(
+    'The patch does not fix the leak, and it adds a regression test for the parser.',
+    'The patch does not fix the leak. It adds a regression test for the parser.',
+  )), []);
+  assert.deepEqual(claimCodes(claim(before, 'It adds a regression test for the parser. The patch fixes the leak.')), ['negation-flipped']);
+});
+
+test('contractions and their expansions compare equal in both directions', () => {
+  for (const [a, b] of [
+    ['The patch does not fix the leak.', "The patch doesn't fix the leak."],
+    ["The patch doesn't fix the leak.", 'The patch does not fix the leak.'],
+    ['The patch cannot fix the leak.', 'The patch can’t fix the leak.'],
+    ["The patch won't fix the leak.", 'The patch will not fix the leak.'],
+  ]) assert.deepEqual(claimCodes(claim(a, b)), [], `${a} → ${b}`);
+  assert.deepEqual(claimCodes(claim("The patch doesn't fix the leak.", 'The patch fixes the leak.')), ['negation-flipped']);
+  assert.deepEqual(claimCodes(claim('The patch cannot fix the leak.', 'The patch can fix the leak.')), ['negation-flipped']);
+});
+
+test('contrast frames the skill rewrites on purpose stay clean', () => {
+  // The edit card's own example (references/patterns.md, ec-supported-contrast).
+  assert.deepEqual(claimCodes(claim(
+    'It is not just a dashboard, it is a foundation for trust. It shows queue depth.',
+    'The dashboard is a foundation for trust. It shows queue depth.',
+  )), []);
+  assert.deepEqual(claimCodes(claim(
+    'It is not a timeout, it is a refused connection. The server sent a reset.',
+    'It is a refused connection. The server sent a reset.',
+  )), []);
+  assert.deepEqual(claimCodes(claim('The parser is not slow; it is fast enough for our logs.', 'The parser is fast enough for our logs.')), []);
+  // The split-sentence frame, where Y repeats a word of X.
+  assert.deepEqual(claimCodes(claim(
+    "It isn't about storage speed. It's about recovery speed for a database after a planned migration.",
+    'What matters is recovery speed for a database after a planned migration.',
+  )), []);
+  assert.deepEqual(claimCodes(claim(
+    "The cache isn't about storage speed. Recovery matters for a database after a planned migration.",
+    'The cache is about storage speed. Recovery matters for a database after a planned migration.',
+  )), ['negation-flipped']);
+  // Keeping the dismissed half as the claim while dropping its negation is a flip.
+  assert.deepEqual(claimCodes(claim(
+    'The error is not a timeout, it is a refused connection.',
+    'The error is a timeout caused by a refused connection.',
+  )), ['negation-dropped']);
+  assert.deepEqual(claimCodes(claim('The fix is not a rewrite but a patch.', 'The fix is a rewrite.')), ['negation-dropped']);
+  assert.deepEqual(claimCodes(claim('The fix is not a rewrite but a patch.', 'The fix is a patch.')), []);
+});
+
+test('a deleted sentence is not a flip, and negative equivalents keep polarity', () => {
+  assert.deepEqual(claimCodes(claim('The parser ships Friday. It does not support UTF-16.', 'The parser ships Friday.')), []);
+  assert.deepEqual(claimCodes(claim('The parser ships Friday. The parser does not support UTF-16 or UTF-32 streams.', 'The parser ships Friday.')), []);
+  // A sentence that shares a few words with the deleted one is not its match.
+  assert.deepEqual(claimCodes(claim('Nobody tests the parser on Windows, macOS, FreeBSD, Solaris or AIX builds.', 'The parser tests pass.')), []);
+  for (const [before, after] of [
+    ['We could not reproduce the crash on Linux.', 'We failed to reproduce the crash on Linux.'],
+    ['Nobody reviewed the change before it merged.', 'The change merged without review.'],
+    ['The build no longer supports Node 16.', 'The build dropped support for Node 16.'],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), [], after);
+  assert.deepEqual(claimCodes(claim('We could not reproduce the crash on Linux.', 'We reproduced the crash on Linux.')), ['negation-flipped']);
+});
+
+test('weak modals count only with a number or named entity; "May" the month is not a hedge', () => {
+  assert.deepEqual(claimCodes(claim('You can run the tests with npm.', 'Run the tests with npm.')), []);
+  assert.deepEqual(claimCodes(claim('You should back up the database first.', 'Back up the database first.')), []);
+  assert.deepEqual(claimCodes(claim('The fix should reduce errors by 20%.', 'The fix reduces errors by 20%.')), ['hedge-dropped']);
+  assert.deepEqual(claimCodes(claim('The release ships in May.', 'The release ships in late spring.')), []);
+  assert.deepEqual(claimCodes(claim('May 5 is the release date.', 'The release date is the fifth.')), []);
+  assert.deepEqual(claimCodes(claim('The release may ship in June.', 'The release ships in June.')), ['hedge-dropped']);
+});
+
+test('negations and hedges inside protected regions are left to the exact checks', () => {
+  const quote = 'Run the job.\n\n> It may not finish.\n\nThe flag is `--no-cache` here.';
+  assert.deepEqual(claimCodes(claim(quote, quote.replace('here', 'now'))), []);
+  const code = 'Intro text here.\n\n```\nif (!ok) return; // may not run\n```\n';
+  assert.deepEqual(claimCodes(claim(code, code.replace('Intro', 'Opening'))), []);
+  // The same words in prose are checked.
+  assert.deepEqual(claimCodes(claim('Run the job. It may not finish.', 'Run the job. It does not finish.')), ['hedge-dropped']);
+});
+
+// Same bound style as patterns.test.js timeScaling(): best of three runs per
+// size, the sizes alternating and the base input claimed four times a run so
+// both sides share the same load (#526), and 4x the input may take at most 8x
+// the time. If it exceeds that bound, try up to three measurements in total;
+// quadratic work takes ~16x every time.
+function claimScaling(build, base) {
+  const inputs = [build(base), build(base * 4)];
+  const time = ([before, after], times = 1) => {
+    const started = performance.now();
+    for (let i = 0; i < times; i += 1) claim(before, after);
+    return (performance.now() - started) / times;
+  };
+  let best = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    let [small, large] = [Infinity, Infinity];
+    for (let run = 0; run < 3; run += 1) {
+      small = Math.min(small, time(inputs[0], 4));
+      large = Math.min(large, time(inputs[1]));
+    }
+    small = Math.max(small, 0.05);
+    if (!best || large / small < best.large / best.small) best = { small, large };
+    if (best.large < best.small * 8) break;
+  }
+  return best;
+}
+
+test('bounds count only in the same direction on the same figure', () => {
+  for (const [before, after] of [
+    ['The job costs no more than $50.', 'The job costs at most $50.'],
+    ['The job costs no more than $50.', 'The job costs up to $50.'],
+    ['The job costs no more than $50.', 'The job costs $50 or less.'],
+    ['Run no more than 10 jobs.', 'Run 10 or fewer jobs.'],
+    ['The pump runs not less than 10 minutes.', 'The pump runs at least 10 minutes.'],
+    ['Returns are permitted no later than June 1.', 'Returns are permitted by June 1.'],
+    ['The report is due no later than Friday.', 'The report is due by Friday.'],
+    ['The job costs no more than $50.', 'The job costs at the most $50.'],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), [], after);
+  // "by" bounds a deadline, not a change (codex confirm on 530a7e9).
+  assert.deepEqual(claimCodes(claim(
+    'The pressure rose by 10 psi, but it is not higher than 10 psi.',
+    'The pressure rose by 10 psi, but it is higher than 10 psi.',
+  )), ['negation-flipped']);
+  // The opposite direction reverses the limit (codex confirm on 0441c54).
+  assert.deepEqual(claimCodes(claim('The worker does not process more than 10 jobs.', 'The worker processes at least 10 jobs.')), ['negation-dropped']);
+  assert.deepEqual(claimCodes(claim('The pump runs not less than 10 minutes.', 'The pump runs at most 10 minutes.')), ['negation-dropped']);
+  // A bound on another figure doesn't stand in for this one.
+  assert.ok(claimCodes(claim('The job costs no more than $50 and ships in 5 days.', 'The job costs more than $50 and ships within 5 days.')).length > 0);
+});
+
+// Codex confirm on 5432b28: four bound-matching cases.
+test('a cap on another clause with the same figure does not hide a reversed bound', () => {
+  const before = 'The daytime rate is at the most $100, but the overnight rate is not higher than $100.';
+  assert.deepEqual(claimCodes(claim(before, 'The daytime rate is at the most $100, but the overnight rate is higher than $100.')), ['negation-flipped']);
+  // Control: the same bound restated in the negation's own clause stays silent.
+  assert.deepEqual(claimCodes(claim(before, 'The daytime rate is at the most $100, but the overnight rate is at the most $100.')), []);
+});
+
+test('"by" a 24-hour time bounds a deadline', () => {
+  assert.deepEqual(claimCodes(claim('Submit the report no later than 17:00.', 'Submit the report by 17:00.')), []);
+  // Control: a reversed deadline still fires.
+  assert.deepEqual(claimCodes(claim('Submit the report no later than 17:00.', 'Submit the report later than 17:00.')), ['negation-flipped']);
+});
+
+test('"or earlier" after a clock time bounds the hour, not "a.m."', () => {
+  assert.deepEqual(claimCodes(claim('The shift starts no later than 5 a.m.', 'The shift starts at 5 a.m. or earlier.')), []);
+  // Control: the opposite direction still fires.
+  assert.deepEqual(claimCodes(claim('The shift starts no later than 5 a.m.', 'The shift starts at 5 a.m. or later.')), ['negation-flipped']);
+});
+
+test('"a limit of" a figure is an upper bound', () => {
+  assert.deepEqual(claimCodes(claim('The job costs no more than $50.', 'The job has a cost limit of $50.')), []);
+  // Controls: the limit removed, or turned into a floor, still fires.
+  assert.deepEqual(claimCodes(claim('The job costs no more than $50.', 'The job has a cost of $50.')), ['negation-flipped']);
+  assert.deepEqual(claimCodes(claim('The job costs no more than $50.', 'The job has a cost minimum of $50.')), ['negation-dropped']);
+});
+
+test('duplicate matching and bound checks stay linear as inputs grow', () => {
+  // Many identical copies: each verbatim copy is claimed with a cursor.
+  // V8 often trims arrays in place on shift(), so timing alone can't reliably
+  // catch a shift() per copy; count the calls directly as well.
+  const originalShift = Array.prototype.shift;
+  let shifts = 0;
+  Array.prototype.shift = function countedShift(...args) {
+    shifts += 1;
+    return originalShift.apply(this, args);
+  };
+  try {
+    claim('No! '.repeat(2000), 'No! '.repeat(2000));
+  } finally {
+    Array.prototype.shift = originalShift;
+  }
+  assert.ok(shifts < 100, `${shifts} Array.prototype.shift calls for 2000 identical copies`);
+  const copies = claimScaling((n) => ['No! '.repeat(n), 'No! '.repeat(n)], 16000);
+  assert.ok(copies.large < copies.small * 8, `identical copies: 4x input took ${(copies.large / copies.small).toFixed(1)}x time (${copies.small.toFixed(1)}ms vs ${copies.large.toFixed(1)}ms)`);
+  // One sentence of many bounded clauses: bounds are indexed once per sentence.
+  const bounded = claimScaling((n) => [
+    'The job does not cost more than 50 dollars, '.repeat(n) + '.',
+    'The job costs 50 dollars, '.repeat(n) + '.',
+  ], 1000);
+  assert.ok(bounded.large < bounded.small * 8, `bounded clauses: 4x input took ${(bounded.large / bounded.small).toFixed(1)}x time (${bounded.small.toFixed(1)}ms vs ${bounded.large.toFixed(1)}ms)`);
+});
+
+test('claim alignment stays linear on a document of repeated sentences', () => {
+  const unit = 'The worker does not retry failed jobs and may drop about 40 events. ';
+  const big = unit.repeat(4000);
+  const started = Date.now();
+  const r = claim(big, big.replace(/does not retry/g, 'retries'));
+  assert.ok(Date.now() - started < 5000, `took ${Date.now() - started} ms`);
+  assert.equal(r.preservation.errors.length, 0, 'capped postings stay silent rather than guess');
+  // Every sentence merged into one, and one run-on sentence of negations.
+  let distinct = '';
+  for (let i = 0; i < 3000; i += 1) distinct += `Worker ${i} does not retry job ${i} and may drop about ${i} events. `;
+  for (const [a, b] of [[distinct, distinct.replace(/\. /g, ', ')], ['x not '.repeat(40000), 'x '.repeat(40000)]]) {
+    const t0 = Date.now();
+    claim(a, b);
+    assert.ok(Date.now() - t0 < 5000, `took ${Date.now() - t0} ms`);
+  }
+  const small = unit.repeat(20);
+  assert.ok(claimCodes(claim(small, small.replace(/does not retry/g, 'retries'))).includes('negation-flipped'));
+  // Many fences and inline spans together (protectedRegions walks them once).
+  const mixed = (n) => '~~~txt\nexample\n~~~\n\nSee `sample` for details.\n\n'.repeat(n);
+  const t0 = Date.now();
+  claim(mixed(8000), mixed(8000).replace(/details/g, 'detail'));
+  assert.ok(Date.now() - t0 < 5000, `mixed code took ${Date.now() - t0} ms`);
+});
+
+test('instructions, requests and calendar words are not hedges', () => {
+  for (const [before, after] of [
+    ['You can run Setup from the terminal.', 'Run Setup from the terminal.'],
+    ['You could press Enter to continue.', 'Press Enter to continue.'],
+    ['Could you send the updated invoice?', 'Please send the updated invoice.'],
+    ['May and June are the slowest months.', 'The fifth and sixth months are the slowest.'],
+    ['The fix could potentially reduce the load.', 'The fix has the potential to reduce the load.'],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), [], after);
+  for (const [before, after] of [
+    ['The patch appears to resolve the crash.', 'The patch resolves the crash.'],
+    ['The patch potentially resolves the crash.', 'The patch resolves the crash.'],
+    ['The May bulletin says the repair may be covered.', 'The May bulletin says the repair is covered.'],
+    ['You might lose data if the disk fills.', 'You lose data if the disk fills.'],
+    // A neighbour's modal about something else does not keep the hedge.
+    ['The battery may overheat in July. Staff can reset the battery.', 'The battery overheats in July. Staff can reset the battery remotely.'],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), ['hedge-dropped'], after);
+});
+
+test('approximations bind to each figure, in digits, groups and words', () => {
+  for (const [before, after] of [
+    ['About 5 users signed up.', '5 users signed up.'],
+    ['The survey received around 1,200 responses.', 'The survey received 1,200 responses.'],
+    ['The process takes roughly forty-five minutes.', 'The process takes forty-five minutes.'],
+    ['The outage lasted nearly 40 minutes.', 'The outage lasted 40 minutes.'],
+    ['The migration took ~40 minutes.', 'The migration took 40 minutes.'],
+    ['The ticket costs about $40 for students and about $25 for members.', 'The ticket costs $40 for students and about $25 for members.'],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), ['approximation-dropped'], after);
+  for (const [before, after] of [
+    ["Let's talk about 40 hours of overtime.", "Let's discuss 40 hours of overtime."],
+    ['Questions about 5G coverage go to support.', 'Questions on 5G coverage go to support.'],
+    ['The city budgeted roughly $40 million for the bridge.', 'The city budgeted something like $40 million for the bridge.'],
+    ['The dataset has about 500 records.', 'The dataset has on the order of 500 records.'],
+    ['The team voted on a plan estimated to cost $40 million.', 'The team voted on a plan with a projected cost of $40 million.'],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), [], after);
+});
+
+test('sentence and Markdown boundaries do not merge or hide claims', () => {
+  for (const [before, after, want] of [
+    ['**The backup is not encrypted!** The loader cannot start.', '**The backup is encrypted!** The loader cannot start.', ['negation-flipped']],
+    ['- The backup is not encrypted\n          - The loader cannot start', '- The backup is encrypted\n          - The loader cannot start', ['negation-flipped']],
+    ['The backup is not encrypted\n## Deployment\nThe loader cannot start', 'The backup is encrypted\n## Deployment\nThe loader cannot start', ['negation-flipped']],
+    ['The backup isn‘t encrypted.', 'The backup is encrypted.', ['negation-flipped']],
+    // Heading text is the heading checks' business.
+    ['  ## Backup is not encrypted\n\nThe test passed.', '  ## Backup is encrypted\n\nThe test passed.', []],
+    ['Backup is not encrypted\n=======================\n\nThe test passed.', 'Backup is encrypted\n===================\n\nThe test passed.', []],
+  ]) assert.deepEqual(claimCodes(claim(before, after)), want, after);
+});
+
+test('reviewer-labeled good rewrites in the editorial-cards evaluation stay clean', () => {
+  // evals/rewrite/reports/editorial-cards-206-2026-10-15: each blind review
+  // marks the A/B outputs it found free of preservation failures.
+  const dir = '../evals/rewrite/reports/editorial-cards-206-2026-10-15/';
+  const sources = Object.fromEntries(require(dir + 'fixtures-frozen.json').cases.map((c) => [c.id, c.source]));
+  const outputs = {};
+  for (const [arm, file] of [['baseline', 'initial-baseline-responses.json'], ['candidate', 'initial-candidate-responses.json'], ['revised', 'revised-responses.json']]) {
+    outputs[arm] = Object.fromEntries(require(dir + file).map((r) => [r.id, r.final_text]));
+  }
+  let good = 0;
+  let mutated = 0;
+  for (const [keyFile, reviewFile] of [['initial-blind-key.json', 'initial-blind-review.json'], ['revised-blind-key.json', 'revised-blind-review.json']]) {
+    const reviews = require(dir + reviewFile);
+    for (const key of require(dir + keyFile)) {
+      const review = reviews.find((r) => r.task === key.task);
+      for (const side of ['A', 'B']) {
+        if (review[side].preservation_failure) continue;
+        const output = outputs[key[side]][key.id];
+        good += 1;
+        assert.deepEqual(claimCodes(claim(sources[key.id], output)), [], `${key[side]} ${key.id}`);
+        // Must-fail control: the same output with its negations removed.
+        if (/\bnot\b/.test(sources[key.id]) && /\bnot\b/.test(output)) {
+          mutated += 1;
+          assert.ok(claimCodes(claim(sources[key.id], output.replace(/\bnot /g, ''))).some((c) => /^negation-/.test(c)), `${key[side]} ${key.id} mutated`);
+        }
+      }
+    }
+  }
+  assert.ok(good >= 120 && mutated >= 20, `${good} good outputs, ${mutated} mutated`);
+  // The follow-up run's 32 outputs (followup/), reviewed separately.
+  const followup = dir + 'followup/';
+  const inputs = Object.fromEntries(require(followup + 'inputs.json').map((c) => [c.id, c.source]));
+  let count = 0;
+  for (const arm of ['A', 'B']) {
+    for (const r of require(followup + `${arm}-responses.json`)) {
+      count += 1;
+      assert.deepEqual(claimCodes(claim(inputs[r.id], r.final_text)), [], `follow-up ${arm} ${r.id}`);
+    }
+  }
+  assert.equal(count, 32);
+});
+
+test('quantity and claim evaluation cases remain diagnostics, not semantic proof', () => {
+  const cases = require('../evals/rewrite/preservation-policy-cases.json');
+  for (const c of cases) {
+    const r = validate(c.original, c.candidate, { skipResidual: true, residualPolicy: 'warn' });
+    assert.equal(r.ok, c.mechanicalOk, c.id);
+    assert.deepEqual(warnCodes(r), c.warningCodes, c.id);
+    assert.deepEqual(r.preservation.warnings, r.warnings, c.id);
+  }
+});
+
+test('CLI preserves default failure and explicitly supports advisory residuals', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { spawnSync } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preservation-policy-'));
+  const before = path.join(dir, 'before.md'), after = path.join(dir, 'after.md');
+  try {
+    fs.writeFileSync(before, 'The team shipped the parser on Tuesday and checked the results before releasing the patch.');
+    fs.writeFileSync(after, 'The team leveraged a robust, comprehensive approach to delve into the landscape of parsing. It is important to note that this is a testament to their seamless, cutting-edge paradigm.');
+    const run = (...args) => spawnSync(process.execPath, [require.resolve('./validate.js'), ...args], { encoding: 'utf8' });
+    const legacy = run(before, after);
+    assert.equal(legacy.status, 1, legacy.stderr);
+    assert.match(legacy.stdout, /error\s+\[residual-grew\]/);
+    const advisory = run('--residual-policy', 'warn', before, after);
+    assert.equal(advisory.status, 0, advisory.stderr);
+    assert.match(advisory.stdout, /warning \[residual-grew\]/);
+    fs.appendFileSync(before, ' `protected`');
+    const damage = run('--residual-policy', 'warn', before, after);
+    assert.equal(damage.status, 1, damage.stderr);
+    assert.match(damage.stdout, /inline-code-missing/);
+    assert.equal(run('--residual-policy', 'ignore', before, after).status, 2);
+    assert.equal(run('--residual-policy').status, 2);
+    assert.equal(run().status, 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+console.log(`\n${failed === 0 ? 'all preservation tests passed' : `${failed} test(s) failed`}\n`);
+process.exit(failed === 0 ? 0 : 1);

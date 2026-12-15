@@ -3,7 +3,8 @@
   scores a startup and how acting on its advice lifts the score. Storyboard, with timings and every line of
   placeholder copy: docs/login-story-storyboard.md.
 
-  Graphics first, very little text. No cards: the DATAGs mark, pills, a glass sphere, a ring.
+  Graphics first, very little text: the DATAGs mark, pills, a glass sphere, a ring. The only cards are step 2's three
+  glass startup profiles.
 
     1 Read      0.0–2.6 s   the DATAGs mark builds in the centre (corner brackets slide in, dots pop in column by
                             column), and thirteen KPI pills fly out of it to scattered spots around it, each drifting
@@ -11,11 +12,13 @@
                             by one, each showing one healthy measure rather than the KPI's name: three from Revenue &
                             Financial Health, two from Talent Pool. Data streams from every pill into the mark, and a
                             light runs across its dots as it reads.
-    2 Compare   2.6–4.6 s   the mark gives way to the cohort: a rotating 3D sphere of similar startups inside a sphere
-                            of lit glass (blue core, fresnel rim, reeded texture, grain, a specular highlight), with
-                            "You" linked to its nearest peers.
-    3 Score     4.6–5.8 s   the sphere flattens onto a ring that fills to 72 while the number counts up.
-    4 Improve   5.8–10.3 s  the ring shrinks to the centre and the pills return, dimmed. A weak measure slides out of the
+    2 Compare   2.6–5.6 s   the mark gives way to the cohort: a rotating 3D sphere of similar startups inside a sphere
+                            of lit glass (blue core, fresnel rim, reeded texture, grain, a specular highlight). Three
+                            startups from round the world pop up on see-through glass cards (name, sector, place), each
+                            tied by a thin line to its point on the sphere. Then "You" links to its nearest peers and
+                            pings twice while it finds its place.
+    3 Score     5.6–6.8 s   the sphere flattens onto a ring that fills to 72 while the number counts up.
+    4 Improve   6.8–11.3 s  the ring shrinks to the centre and the pills return, dimmed. A weak measure slides out of the
                             Talent Pool pill in orange (Expert density 28), with its fix under it. A pointer ticks the
                             fix: a large green check bursts open, green flows into the pill (28 → 64, orange → green),
                             then on into the ring, which grows a green arc from 72 to 78, with "+6".
@@ -29,7 +32,8 @@
   white inside it and deep indigo beyond) covers anything that could reach its pale edges.
 
   The sphere is drawn by one animation-frame loop that only runs during steps 2 and 3 and writes attributes straight
-  to its elements; everything else is declarative motion. Pauses while off screen or while the tab is hidden; under
+  to its elements (the profile cards' lines included); everything else is declarative motion. The profile cards are
+  HTML on a layer fitted to the stage the way the SVG's view box is, so their glass can blur what is behind it. Pauses while off screen or while the tab is hidden; under
   reduced motion it holds the end of step 4, still (fix done, score 78). Decorative only (aria-hidden).
 
   Two motion quirks shape the code. A zero-length transition on a value a native (WAAPI) animation moved last updates
@@ -50,6 +54,7 @@ import {
   type Easing,
   type Transition,
 } from "motion/react";
+import { MapPin } from "lucide-react";
 import { DottedWaves } from "@/components/backgrounds/DottedWaves";
 import hazeImage from "@/assets/register-haze.webp";
 import { cn } from "@/lib/utils";
@@ -108,12 +113,12 @@ const COMPARE = 1;
 const SCORE_STEP = 2;
 const REPORT = 3;
 const OUT = 4;
-/** How long each phase holds, in ms: 10.7 s a loop. */
-const PHASE_MS = [2600, 2000, 1200, 4500, 400];
+/** How long each phase holds, in ms: 11.7 s a loop. */
+const PHASE_MS = [2600, 3000, 1200, 4500, 400];
 
 const CHAPTERS = [
   { phases: [READ], line: "We read every measure in your filings and your team" },
-  { phases: [COMPARE], line: "We compare you with startups like yours" },
+  { phases: [COMPARE], line: "We compare you with similar startups worldwide to see where you stand" },
   { phases: [SCORE_STEP], line: "It all comes down to one score" },
   { phases: [REPORT, OUT], line: "Do what your report suggests, and watch your score rise" },
 ];
@@ -230,6 +235,39 @@ const COHORT_SIZE = 84;
 const DUST_SIZE = 72;
 const YOU: Vec = [48, -22, -78];
 const LINKS = 6;
+/** How fast the cohort turns, in radians a second. Step 2 always starts from the same angle (YAW0), so "You" and the
+    profiles' points take the same path every loop. */
+const SPIN = 0.32;
+const YAW0 = 0;
+const COMPARE_S = PHASE_MS[COMPARE] / 1000;
+/** Step 2's beats, in seconds from its start: the three profiles pop up one by one, then "You" draws its links to its
+    nearest peers and pings twice while it finds its place. */
+const COMPARE_BEAT = { profiles: [0.55, 0.9, 1.25], links: 1.6, pings: [2.0, 2.45] };
+
+/** Three startups from the cohort, on glass cards round the sphere, each tied by a thin line to its point. Placeholder
+    names, sectors and places: edtech companies (startups like the one in the mock data) from round the world. `x`, `y`
+    is the card's top-left corner in stage units; `dock` is where its point should stay near (pickAnchors finds it);
+    `from` is the corner the card grows out of, on the side that faces its point. Placed by hand clear of "You" and the
+    caption, and inside the haze's middle so white reads on the glass. `yCompact` moves a card down in the short
+    (phone and tablet) panel, where the caption takes two lines over a larger stage. */
+type Profile = {
+  name: string;
+  initials: string;
+  sector: string;
+  place: string;
+  x: number;
+  y: number;
+  yCompact?: number;
+  dock: { x: number; y: number };
+  from: string;
+};
+const PROFILE_W = 176;
+const PROFILE_H = 60;
+const PROFILES: Profile[] = [
+  { name: "Kestrel Learn", initials: "KL", sector: "Edtech · Teacher training", place: "Nairobi, Kenya", x: 6, y: 90, yCompact: 112, dock: { x: 176, y: 196 }, from: "80% 100%" },
+  { name: "Shiksha Loop", initials: "SL", sector: "Edtech · School software", place: "Pune, India", x: 298, y: 268, dock: { x: 268, y: 300 }, from: "0% 50%" },
+  { name: "Nuvola Tutors", initials: "NT", sector: "Edtech · Assessments", place: "São Paulo, Brazil", x: 22, y: 410, dock: { x: 186, y: 376 }, from: "80% 0%" },
+];
 
 /** Points spread through a sphere: a golden-angle spiral, each at a seeded random depth (`depth` turns a random
     0 to 1 into a fraction of the radius). */
@@ -290,6 +328,52 @@ const arcPath = (x: number, y: number, r: number, from: number, to: number) => {
   return `M${a.x.toFixed(2)} ${a.y.toFixed(2)} A${r} ${r} 0 ${to - from > 0.5 ? 1 : 0} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
 };
 
+/** For each profile, the cohort point that stays nearest its dock while the card shows: on the front of the sphere,
+    never under a card, clear of "You", and not one of the peers "You" links to. Step 2 turns the same way from the same
+    angle every loop, so this is worked out once. */
+function pickAnchors({ points, links }: ReturnType<typeof buildCohort>) {
+  const taken = new Set(links);
+  const underCard = (x: number, y: number) =>
+    PROFILES.some((c) => x > c.x - 10 && x < c.x + PROFILE_W + 10 && y > c.y - 10 && y < c.y + PROFILE_H + 10);
+  return PROFILES.map((card, k) => {
+    const from = COMPARE_BEAT.profiles[k];
+    let best = 0;
+    let bestCost = Infinity;
+    points.forEach((p, i) => {
+      if (taken.has(i)) return;
+      let cost = 0;
+      for (let j = 0; j <= 8; j++) {
+        const yaw = YAW0 + (from + ((COMPARE_S - from) * j) / 8) * SPIN;
+        const s = project(p, yaw, 1);
+        const you = project(YOU, yaw, 1);
+        cost += Math.hypot(s.x - card.dock.x, s.y - card.dock.y);
+        if (s.near < 0.55) cost += 300;
+        if (underCard(s.x, s.y)) cost += 300;
+        if (Math.hypot(s.x - you.x, s.y - you.y) < 40) cost += 300;
+      }
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = i;
+      }
+    });
+    taken.add(best);
+    return best;
+  });
+}
+
+const cardTop = (card: Profile, compact: boolean) => (compact ? (card.yCompact ?? card.y) : card.y);
+
+/** Where a profile's line leaves its card: the side that faces its point, slid along that side towards it. */
+function attach(card: Profile, compact: boolean, pt: { x: number; y: number }) {
+  const top = cardTop(card, compact);
+  const [x0, y0, x1, y1] = [card.x, top, card.x + PROFILE_W, top + PROFILE_H];
+  const ax = Math.min(x1 - 16, Math.max(x0 + 16, pt.x));
+  const ay = Math.min(y1 - 12, Math.max(y0 + 12, pt.y));
+  if (pt.y > y1) return { x: ax, y: y1 };
+  if (pt.y < y0) return { x: ax, y: y0 };
+  return { x: pt.x > x1 ? x1 : x0, y: ay };
+}
+
 /* ---------- steps 3 and 4: the score, and the fix that lifts it ---------- */
 
 const SCORE = 72;
@@ -331,16 +415,23 @@ export function LoginStory({ className }: { className?: string }) {
   /** Counts loops, so the progress bar restarts when step 1 comes round again. */
   const [cycle, setCycle] = useState(0);
   const [hidden, setHidden] = useState(false);
-  const [compact, setCompact] = useState(false);
+  const [size, setSize] = useState({ w: 0, h: 0 });
   const phase = reduce ? REPORT : step;
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setCompact(entry.contentRect.height < COMPACT_BELOW));
+    const ro = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  const compact = size.h > 0 && size.h < COMPACT_BELOW;
+  const vb = compact ? VB_COMPACT : { y: VB_Y, h: VB_H };
+  /** The stage fitted into the panel the way the SVG's view box is (meet, centred): the profile cards' layer uses it,
+      so its units are stage units. */
+  const fitK = size.w && size.h ? Math.min(size.w / VW, size.h / vb.h) : 0;
+  const fit = { k: fitK, x: (size.w - VW * fitK) / 2, y: (size.h - vb.h * fitK) / 2 - vb.y * fitK };
 
   useEffect(() => {
     const onVisibility = () => setHidden(document.hidden);
@@ -416,6 +507,12 @@ export function LoginStory({ className }: { className?: string }) {
   /** The glass: its body behind the cohort, its rim and highlight in front of it. */
   const glassEls = useRef<(SVGGElement | null)[]>([]);
   const youEl = useRef<SVGGElement>(null);
+  /** "You"'s pings while it finds its place. */
+  const pingEls = useRef<(SVGCircleElement | null)[]>([]);
+  /** Each profile card's line to its point, and the ring that marks the point. */
+  const profileLineEls = useRef<(SVGLineElement | null)[]>([]);
+  const profileRingEls = useRef<(SVGCircleElement | null)[]>([]);
+  const anchors = useMemo(() => pickAnchors(cohort), [cohort]);
   const drawn = useRef(false);
 
   useAnimationFrame(() => {
@@ -423,7 +520,18 @@ export function LoginStory({ className }: { className?: string }) {
     if (ph !== COMPARE && ph !== SCORE_STEP) {
       if (drawn.current) {
         drawn.current = false;
-        for (const el of [...pointEls.current, ...glowEls.current, ...dustEls.current, ...linkEls.current, ...wireEls.current, ...glassEls.current, youEl.current]) {
+        for (const el of [
+          ...pointEls.current,
+          ...glowEls.current,
+          ...dustEls.current,
+          ...linkEls.current,
+          ...wireEls.current,
+          ...glassEls.current,
+          ...pingEls.current,
+          ...profileLineEls.current,
+          ...profileRingEls.current,
+          youEl.current,
+        ]) {
           el?.setAttribute("opacity", "0");
         }
       }
@@ -440,7 +548,8 @@ export function LoginStory({ className }: { className?: string }) {
     // The sphere's furniture ("You", its links, the orbits) clears out quickly as it flattens, so nothing sits on top
     // of the number as it appears.
     const clear = comparing ? grow : 1 - clamp01(sec / 0.3);
-    const yaw = (now / 1000) * 0.45;
+    // The same turn every loop: from YAW0 at the start of step 2, on through step 3.
+    const yaw = YAW0 + (comparing ? sec : COMPARE_S + sec) * SPIN;
     const view = (p: Vec) => project(p, yaw, grow);
     const set = (el: Element | null | undefined, attrs: Record<string, number | string>) => {
       if (!el) return;
@@ -476,10 +585,26 @@ export function LoginStory({ className }: { className?: string }) {
     const yy = lerp(you.y, CY, flat);
     set(youEl.current, { transform: `translate(${yx.toFixed(1)} ${yy.toFixed(1)})`, opacity: comparing ? clamp01((sec - 0.35) / 0.3) : clear });
 
-    const reach = comparing ? easeOut(clamp01((sec - 0.95) / 0.45)) : 1;
+    const reach = comparing ? easeOut(clamp01((sec - COMPARE_BEAT.links) / 0.45)) : 1;
     cohort.links.forEach((p, k) => {
       const end = screen[p];
       set(linkEls.current[k], { x1: yx, y1: yy, x2: lerp(yx, end.x, reach), y2: lerp(yy, end.y, reach), opacity: 0.7 * reach * clear });
+    });
+    // "You" pings as it finds its place among them.
+    COMPARE_BEAT.pings.forEach((at, k) => {
+      const u = comparing ? clamp01((sec - at) / 0.9) : 1;
+      set(pingEls.current[k], { cx: yx, cy: yy, r: 12 + 44 * easeOut(u), opacity: u > 0 && u < 1 ? 0.75 * (1 - u) : 0 });
+    });
+
+    // Each profile card draws a line out to its startup's point once it has popped up, and a ring lands on the point.
+    PROFILES.forEach((card, k) => {
+      const pt = screen[anchors[k]];
+      const at = COMPARE_BEAT.profiles[k];
+      const draw = comparing ? easeOut(clamp01((sec - at - 0.22) / 0.35)) : 1;
+      const land = comparing ? clamp01((sec - at - 0.5) / 0.25) : 1;
+      const a = attach(card, compact, pt);
+      set(profileLineEls.current[k], { x1: a.x, y1: a.y, x2: lerp(a.x, pt.x, draw), y2: lerp(a.y, pt.y, draw), opacity: 0.75 * draw * clear });
+      set(profileRingEls.current[k], { cx: pt.x, cy: pt.y, r: 6.5 + 6 * (1 - easeOut(land)), opacity: land * clear });
     });
 
     const orbits: ((t: number) => Vec)[] = [
@@ -550,7 +675,7 @@ export function LoginStory({ className }: { className?: string }) {
       </div>
 
       <motion.svg
-        viewBox={compact ? `0 ${VB_COMPACT.y} ${VW} ${VB_COMPACT.h}` : `0 ${VB_Y} ${VW} ${VB_H}`}
+        viewBox={`0 ${vb.y} ${VW} ${vb.h}`}
         preserveAspectRatio="xMidYMid meet"
         className="absolute inset-0 size-full font-sans will-change-transform"
         style={{ x: sceneX, y: sceneY }}
@@ -868,6 +993,18 @@ export function LoginStory({ className }: { className?: string }) {
               opacity={0}
             />
           ))}
+          {PROFILES.map((_, k) => (
+            <line
+              key={`pl${k}`}
+              ref={(el) => {
+                profileLineEls.current[k] = el;
+              }}
+              stroke="#fff"
+              strokeWidth={1}
+              strokeLinecap="round"
+              opacity={0}
+            />
+          ))}
           {cohort.points.map((_, i) => (
             <circle
               key={`g${i}`}
@@ -886,6 +1023,32 @@ export function LoginStory({ className }: { className?: string }) {
                 pointEls.current[i] = el;
               }}
               fill="#fff"
+              r={0}
+              opacity={0}
+            />
+          ))}
+          {PROFILES.map((_, k) => (
+            <circle
+              key={`pr${k}`}
+              ref={(el) => {
+                profileRingEls.current[k] = el;
+              }}
+              fill="none"
+              stroke="#fff"
+              strokeWidth={1.4}
+              r={0}
+              opacity={0}
+            />
+          ))}
+          {COMPARE_BEAT.pings.map((_, k) => (
+            <circle
+              key={`ping${k}`}
+              ref={(el) => {
+                pingEls.current[k] = el;
+              }}
+              fill="none"
+              stroke="#fff"
+              strokeWidth={1.2}
               r={0}
               opacity={0}
             />
@@ -1209,6 +1372,54 @@ export function LoginStory({ className }: { className?: string }) {
           </motion.g>
         </motion.g>
       </motion.svg>
+
+      {/* Step 2: three startups from the cohort on see-through glass cards round the sphere. HTML rather than SVG, so the
+          glass can blur what is behind it; the layer is fitted to the stage the way the SVG is, and moves with it. The
+          opacity animates on each card itself, never on a parent, which would cut the card off from its backdrop. */}
+      {fit.k ? (
+        <motion.div className="pointer-events-none absolute inset-0" style={{ x: sceneX, y: sceneY }}>
+          <div className="absolute left-0 top-0 origin-top-left" style={{ width: VW, height: vb.h, transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.k})` }}>
+            {PROFILES.map((p, i) => (
+              <motion.div
+                key={p.name}
+                className="absolute flex items-center gap-[9px] rounded-[12px] border border-white/40 pl-[10px] pr-[12px]"
+                style={{
+                  left: p.x,
+                  top: cardTop(p, compact),
+                  width: PROFILE_W,
+                  height: PROFILE_H,
+                  transformOrigin: p.from,
+                  // See-through glass: a faint white sheen and the lightest indigo tint, just enough to keep the white
+                  // type clear of the points behind it.
+                  background: `linear-gradient(160deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.03) 60%), ${C.night}12`,
+                  backdropFilter: "blur(5px) saturate(115%)",
+                  WebkitBackdropFilter: "blur(5px) saturate(115%)",
+                  boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.45), 0 12px 30px -14px ${C.night}`,
+                }}
+                initial={{ opacity: 0, scale: 0.82, y: 6 }}
+                animate={phase === COMPARE && !reduce ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.9, y: 0 }}
+                transition={
+                  phase === COMPARE && !reduce
+                    ? { type: "spring", stiffness: 380, damping: 26, delay: COMPARE_BEAT.profiles[i], opacity: { duration: 0.2, delay: COMPARE_BEAT.profiles[i] } }
+                    : { duration: 0.22, ease: TRAVEL }
+                }
+              >
+                <span className="grid size-[32px] shrink-0 place-items-center rounded-[9px] border border-white/35 bg-white/15 text-[11px] font-bold tracking-[0.02em] text-white">
+                  {p.initials}
+                </span>
+                <span className="min-w-0 whitespace-nowrap">
+                  <span className="block text-[12.5px] font-semibold leading-[15px] text-white">{p.name}</span>
+                  <span className="mt-[2px] block text-[10.5px] font-medium leading-[13px] text-white/80">{p.sector}</span>
+                  <span className="mt-[2px] flex items-center gap-[3px] text-[10.5px] font-medium leading-[13px] text-white/80">
+                    <MapPin className="size-[10px] shrink-0" strokeWidth={2.2} />
+                    {p.place}
+                  </span>
+                </span>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      ) : null}
 
       {/* The caption: which of the four steps this is, in white on the shaded corner. One colour, two strengths. */}
       <div className={cn("pointer-events-none absolute inset-x-0 top-0", compact ? "p-5" : "p-7 xl:p-9")}>

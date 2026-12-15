@@ -2,7 +2,7 @@
   Mock "Ask Datags" answers.
 
   Matches the question against a few topics and answers from the RFH mock data,
-  so the chat on Overview feels real before the analyst API exists. Swap
+  so the Ask me chat feels real before the analyst API exists. Swap
   `askDatags` for a streaming call to the API when it's ready:
 
     POST /api/ask  { question, kpiId? }  → AskAnswer
@@ -81,7 +81,7 @@ const TOPICS: { test: RegExp; answer: () => AskAnswer }[] = [
     answer: () => {
       const h = rfh().headline!;
       return {
-        text: `Your score is ${h.value.display}${h.value.unit}, ${h.change.display} on ${h.change.comparedTo}, rated ${h.health.label}. The jump came from revenue (${metric("ar").change?.display}) and turning cash-positive. ${h.target.value - (h.value.raw ?? 0)} more points takes you to Strong (${h.target.value}); cash conversion is the quickest lever.`,
+        text: `Your score is ${h.value.display}${h.value.unit}${h.change ? `, ${h.change.display} on ${h.change.comparedTo}` : ""}, rated ${h.health.label}. The jump came from revenue (${metric("ar").change?.display}) and turning cash-positive. ${h.target.value - (h.value.raw ?? 0)} more points takes you to Strong (${h.target.value}); cash conversion is the quickest lever.`,
         link: { label: "See the score breakdown", to: "/kpi/rfh" },
       };
     },

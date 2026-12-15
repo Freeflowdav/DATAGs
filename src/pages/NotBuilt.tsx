@@ -16,10 +16,10 @@ export default function NotBuilt() {
         <EmptyState
           icon={<CompassIcon />}
           title="This page doesn’t exist"
-          body="The link may be old or mistyped. Your dashboard is one click away."
+          body="The link may be old or mistyped. Ask me is one click away."
           action={
-            <Link to="/overview" className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-[13px] font-medium text-white hover:bg-black">
-              Back to Overview
+            <Link to="/ask-me" className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-[13px] font-medium text-white hover:bg-black">
+              Go to Ask me
             </Link>
           }
         />

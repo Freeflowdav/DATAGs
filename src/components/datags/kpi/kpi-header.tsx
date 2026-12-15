@@ -95,7 +95,8 @@ export function DateRangeSelector({ period }: { period: KpiDetailDTO["period"] }
     >
       <CalendarBlankIcon className="size-4 text-ink-3" aria-hidden />
       <span className="font-medium text-ink">{period.label}</span>
-      <span className="text-ink-3">vs {period.comparedTo}</span>
+      {/* Nothing to compare with on a KPI's first run. */}
+      {period.comparedTo ? <span className="text-ink-3">vs {period.comparedTo}</span> : null}
       <SoonPill />
     </button>
   );
@@ -177,7 +178,14 @@ export function KpiHeader({
           </HeadStat>
           <div className="lg:pl-6">
             <HeadStat label="Change">
-              <ChangeIndicator change={h.change} size="lg" />
+              {h.change ? (
+                <ChangeIndicator change={h.change} size="lg" />
+              ) : (
+                <>
+                  <span className="text-base font-medium text-ink-3">First run</span>
+                  <span className="block text-xs text-ink-3">Nothing earlier to compare with</span>
+                </>
+              )}
             </HeadStat>
           </div>
           <div className="lg:pl-6">

@@ -32,10 +32,7 @@ function Headline({ text, emphasis }: { text: string; emphasis: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <span className="relative whitespace-nowrap text-data">
-        <span aria-hidden className="absolute inset-x-0 bottom-[0.06em] -z-10 h-[0.28em] rounded-full bg-data-100" />
-        {emphasis}
-      </span>
+      <span className="mark-data">{emphasis}</span>
       {text.slice(at + emphasis.length)}
     </>
   );
@@ -75,10 +72,11 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
     reduce ? { initial: false as const } : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: EASE, delay } };
 
   return (
-    <div>
+    <div className="@container">
       {/* The verdict leads the section: status, headline and one supporting line on the left, the margin graphic
-          on the right showing the same point. Stacks on smaller screens, text first. */}
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-12">
+          on the right showing the same point. Side by side only when the card is wide enough (56rem) to leave the
+          headline a real column; otherwise stacked, text first. */}
+      <div className="grid items-center gap-8 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,480px)] @4xl:gap-12">
         <div className="flex flex-col items-start">
           <motion.p
             {...enter(0)}

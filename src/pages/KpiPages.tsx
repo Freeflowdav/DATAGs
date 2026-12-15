@@ -1,11 +1,11 @@
 /*
-  Assessments and Documents: top-level pages whose content is grouped by KPI,
-  one KpiSection per entry in the KPI config.
+  Assessments: a top-level page whose content is grouped by KPI, one KpiSection per entry in the KPI config.
+  (Documents moved to the Company page.)
 */
 import { COMING_SOON_KPIS, ENABLED_KPIS } from "@/config/kpis";
-import { DOCUMENTS, HISTORY } from "@/data/kpi-pages";
+import { HISTORY } from "@/data/kpi-pages";
 import { useHashScroll } from "@/lib/use-hash-scroll";
-import { Button, Card, Pill } from "@/components/datags/primitives";
+import { Card, Pill } from "@/components/datags/primitives";
 import { ComingSoonKpis, KpiSection, PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
 import { PageContainer } from "@/components/datags/page-container";
@@ -70,51 +70,6 @@ export function AssessmentsPage() {
         );
       })}
       <ComingSoonKpis kpis={COMING_SOON_KPIS} what="Assessments" />
-    </PageShell>
-  );
-}
-
-/* ---------- Documents ---------- */
-
-export function DocumentsPage() {
-  return (
-    <PageShell title="Documents" sub="The files each KPI is assessed on. One pitch deck and one MIS per fiscal year.">
-      {ENABLED_KPIS.map((kpi, i) => {
-        const years = DOCUMENTS[kpi.id] ?? [];
-        return (
-          <Reveal key={kpi.id} i={i + 1}>
-            <KpiSection kpi={kpi}>
-              {years.length === 0 ? (
-                <Empty>No documents yet.</Empty>
-              ) : (
-                years.map((y) => (
-                  <Card key={y.fy} className="p-6 sm:p-7">
-                    <div className="flex items-center gap-3">
-                      <h3 className="text-[17px] font-medium tracking-[-0.01em] text-ink">{y.fy}</h3>
-                      {y.current ? <Pill tone="accent">Current</Pill> : null}
-                    </div>
-                    <ul className="mt-4 divide-y divide-line border-t border-line">
-                      {y.slots.map((slot) => (
-                        <li key={slot.name} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <p className="text-[15px] font-medium text-ink">
-                              {slot.name}
-                              {slot.required && !slot.file ? <span className="ml-2 text-xs font-normal text-warn">Required</span> : null}
-                            </p>
-                            <p className="mt-0.5 text-xs text-ink-3">{slot.file ?? slot.formats}</p>
-                          </div>
-                          {slot.file ? <Button>Download</Button> : <Button variant="primary">Choose file</Button>}
-                        </li>
-                      ))}
-                    </ul>
-                  </Card>
-                ))
-              )}
-            </KpiSection>
-          </Reveal>
-        );
-      })}
-      <ComingSoonKpis kpis={COMING_SOON_KPIS} what="Documents" />
     </PageShell>
   );
 }

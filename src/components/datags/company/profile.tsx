@@ -1,15 +1,15 @@
 /*
-  Company page, top half: a profile card in the shape of a people profile.
+  Company page, top: a profile card in the shape of a people profile.
 
     Cover          aurora wash in the theme's aura colours, light beams, a dot grid and two glossy orbs. Decorative.
     Identity       monogram tile overlapping the cover with an MCA-verified seal, name, one-line summary, CIN chip,
-                   and actions: ⋯ (copy CIN, copy address, open MCA), Upload filing, Download record (CSV).
-    Company record About (with Read more) beside a facts grid, then the CIN split into its parts.
+                   and actions: ⋯ (copy CIN, copy address, open MCA), Add documents (jumps to the section below),
+                   Download record (CSV).
+    Company record About (what it sells, Read more) beside a facts grid, then the CIN split into its parts.
 
-  Every value comes from COMPANY_RECORD / COMPANY_ABOUT / CIN_PARTS (data/kpi-pages.ts).
+  Every value comes from COMPANY_RECORD / COMPANY_ABOUT / CIN_PARTS (data/kpi-pages.ts). Nothing here is per KPI.
 */
 import { useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowUpRightIcon,
@@ -22,7 +22,7 @@ import {
   UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { CIN_PARTS, COMPANY_ABOUT, COMPANY_PROFILE, COMPANY_RECORD } from "@/data/kpi-pages";
+import { CIN_PARTS, COMPANY_ABOUT, COMPANY_RECORD } from "@/data/kpi-pages";
 import { Button, Pill } from "../primitives";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -54,7 +54,6 @@ async function copyText(text: string) {
 }
 
 function downloadRecord() {
-  const rfh = COMPANY_PROFILE.rfh;
   const rows: [string, string][] = [
     ["Legal name", R.legalName],
     ["CIN", R.cin],
@@ -63,8 +62,9 @@ function downloadRecord() {
     ["State", `${R.state}, ${R.country}`],
     ["Registered office", R.registeredOffice],
     ["Paid-up capital", R.paidUpCapital],
-    ...(rfh ? rfh.fields.map((f) => [`${f.label} (RFH)`, f.value] as [string, string]) : []),
-    ...(rfh ? [["Comparison group (RFH)", `${rfh.group.size} similar companies`] as [string, string]] : []),
+    ["Industry", R.industry],
+    ["Sells to", R.sellsTo],
+    ["What it sells", COMPANY_ABOUT.offerings.join("; ")],
     ["Synced from MCA", R.syncedOn],
   ];
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
@@ -219,6 +219,7 @@ function MoreMenu() {
 }
 
 function Identity() {
+  const reduce = useReducedMotion();
   return (
     <div className="flex flex-col gap-5 px-5 pb-7 sm:px-8 lg:flex-row lg:items-start lg:gap-6">
       <Logo />
@@ -237,13 +238,20 @@ function Identity() {
       </div>
       <div className="flex flex-wrap items-center gap-2 lg:pt-5">
         <MoreMenu />
-        <Link
-          to="/documents"
+        <a
+          href="#documents"
+          onClick={(e) => {
+            // Scroll even when the URL already ends in #documents (a hash that doesn't change triggers nothing).
+            const el = document.getElementById("documents");
+            if (!el) return;
+            e.preventDefault();
+            el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          }}
           className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-2 bg-white px-4 text-[13px] font-medium text-ink transition-[transform,border-color] duration-150 hover:border-ink/30 active:scale-[0.98] max-sm:flex-1"
         >
           <UploadSimpleIcon className="size-4" aria-hidden />
-          Upload filing
-        </Link>
+          Add documents
+        </a>
         <Button variant="primary" onClick={downloadRecord} className="px-4 max-sm:flex-1">
           <DownloadSimpleIcon className="size-4" aria-hidden />
           Download record
@@ -277,6 +285,16 @@ function About() {
         {COMPANY_ABOUT.paragraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}
+        <div>
+          <h4 className="text-[13px] text-ink-3">What it sells</h4>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {COMPANY_ABOUT.offerings.map((o) => (
+              <li key={o} className="rounded-full bg-white px-3 py-1 text-[13px] font-medium text-ink ring-1 ring-line">
+                {o}
+              </li>
+            ))}
+          </ul>
+        </div>
         <AnimatePresence initial={false}>
           {more ? (
             <motion.div
@@ -334,6 +352,8 @@ function Facts() {
       <Fact label="Paid-up capital">
         <span className="tabular">{R.paidUpCapital}</span>
       </Fact>
+      <Fact label="Industry">{R.industry}</Fact>
+      <Fact label="Sells to">{R.sellsTo}</Fact>
       <Fact label="Registered office" wide>
         <span className="flex items-start gap-2">
           <MapPinIcon className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />

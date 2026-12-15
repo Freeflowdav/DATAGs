@@ -4,7 +4,7 @@
     account                                   Work email, then a code (before either phase)
     Verify you're a director   company → director → code
     Set up your company        confirm → business → documents
-    then the portal's Overview, which shows the first assessment being prepared (lib/first-assessment.ts)
+    then the portal's Ask me page, which shows the first assessment being prepared (lib/first-assessment.ts)
 */
 import type { MockCompany, MockDirector } from "@/data/mock/registry";
 

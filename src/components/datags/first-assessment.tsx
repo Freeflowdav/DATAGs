@@ -1,9 +1,9 @@
 /*
-  Overview while the first assessment is being prepared (straight after registration).
+  Ask me while the first assessment is being prepared (straight after registration).
 
   One card in the middle of the page: a sphere of filings that gathers while we fetch, links up while we analyse and
   settles when the result is ready; the stage in words; three steps (Fetching filings, Analysing, Ready); and the
-  promise that the founder can leave and will get an email. When it's ready, one action opens the usual Overview.
+  promise that the founder can leave and will get an email. When it's ready, one action opens the usual Ask me page.
 */
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -131,7 +131,7 @@ export function FirstAssessmentView({ record, stage, onOpen }: { record: FirstAs
   const copy = COPY[stage];
   return (
     <PageContainer className="flex flex-col pb-16 pt-4 sm:pt-6">
-      <h1 className="text-[28px] font-medium tracking-[-0.03em] text-ink sm:text-[34px]">Overview</h1>
+      <h1 className="text-[28px] font-medium tracking-[-0.03em] text-ink sm:text-[34px]">Welcome to Datags</h1>
       <section aria-labelledby="first-title" className="card mx-auto mt-6 w-full max-w-[600px] px-6 pb-8 pt-8 text-center sm:mt-10 sm:px-10 sm:pb-10">
         <FilingsSphere stage={stage} />
         <div aria-live="polite" className="mt-5">
@@ -176,7 +176,7 @@ export function FirstAssessmentView({ record, stage, onOpen }: { record: FirstAs
             autoFocus
             className="mt-7 inline-flex h-12 items-center justify-center rounded-full bg-[#161616] px-7 text-[15px] font-medium text-white shadow-ink transition-[transform,background-color] duration-150 hover:bg-black active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-data"
           >
-            See your overview
+            See where you stand
           </button>
         ) : (
           <p className="mx-auto mt-7 flex w-fit max-w-full items-start gap-2.5 rounded-[14px] bg-data-50 px-4 py-3 text-left text-[13.5px] leading-snug text-ink-2">

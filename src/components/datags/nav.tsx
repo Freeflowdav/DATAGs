@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { signOut } from "@/lib/session";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { AngleIcon, BuildingsIcon, CaretDownIcon, ClockClockwiseIcon, CloudArrowUpIcon, FileTextIcon, GaugeIcon, QuestionIcon, SidebarSimpleIcon, SignOutIcon, StackIcon, XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { AngleIcon, BuildingsIcon, CaretDownIcon, ClockClockwiseIcon, FileTextIcon, QuestionIcon, SidebarSimpleIcon, SignOutIcon, SparkleIcon, StackIcon, XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { company } from "@/data/overview";
 import { KPIS, kpiPath, type Kpi } from "@/config/kpis";
@@ -13,7 +15,8 @@ import datagsLogo from "@/assets/datags-logo.png";
 type IconSpec = PhosphorIcon;
 
 interface LinkEntry {
-  kind: "link";
+  /** "ask" is the chatbot, drawn as the violet-to-rose pill; every other page is a plain "link" row. */
+  kind: "link" | "ask";
   key: string;
   label: string;
   to: string;
@@ -23,13 +26,12 @@ type NavEntry = LinkEntry | { kind: "kpis" };
 
 /** Sidebar order. "kpis" is the collapsible KPI group, built from the KPI registry. */
 const NAV: NavEntry[] = [
-  { kind: "link", key: "overview", label: "Overview", to: "/overview", icon: GaugeIcon },
+  { kind: "ask", key: "ask-me", label: "Ask me", to: "/ask-me", icon: SparkleIcon },
   { kind: "kpis" },
   { kind: "link", key: "metrics", label: "Metrics", to: "/metrics", icon: AngleIcon },
   { kind: "link", key: "assessments", label: "Assessments", to: "/assessments", icon: ClockClockwiseIcon },
   { kind: "link", key: "company", label: "Company", to: "/company", icon: BuildingsIcon },
   { kind: "link", key: "report", label: "Report", to: "/report", icon: FileTextIcon },
-  { kind: "link", key: "documents", label: "Documents", to: "/documents", icon: CloudArrowUpIcon },
 ];
 
 const KPIS_ICON: IconSpec = StackIcon;
@@ -90,19 +92,62 @@ export function Logo({ height = 34, full = true, className }: { height?: number;
 
 /* ---------- Building blocks ---------- */
 
+/**
+ * The collapsed rail's name tag, 12px right of its row. Drawn in a portal on <body>: inside the rail the scrolling
+ * list clips it, and the rail's backdrop-filter traps position: fixed. It reads its row from the parent element, so
+ * it only has to be placed as the row's last child. The row's own aria-label names it, so the tag is hidden from
+ * assistive tech.
+ */
 function Tooltip({ label, show }: { label: string; show: boolean }) {
+  const marker = useRef<HTMLSpanElement>(null);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const row = marker.current?.parentElement;
+    if (!row || !show) return;
+    const open = (e: Event) => {
+      if (e.type === "focus" && !row.matches(":focus-visible")) return;
+      const r = row.getBoundingClientRect();
+      setAt({ x: r.right + 12, y: r.top + r.height / 2 });
+    };
+    const close = () => setAt(null);
+    row.addEventListener("pointerenter", open);
+    row.addEventListener("pointerleave", close);
+    row.addEventListener("focus", open);
+    row.addEventListener("blur", close);
+    // The tag is pinned to where the row was; any scroll would leave it behind.
+    window.addEventListener("scroll", close, true);
+    return () => {
+      row.removeEventListener("pointerenter", open);
+      row.removeEventListener("pointerleave", close);
+      row.removeEventListener("focus", open);
+      row.removeEventListener("blur", close);
+      window.removeEventListener("scroll", close, true);
+    };
+  }, [show]);
   return (
-    <span
-      role="tooltip"
-      className={cn(
-        "pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#161616] px-3 py-1.5 text-xs font-medium text-white shadow-float",
-        "opacity-0 -translate-x-1 transition-[opacity,translate] duration-150 ease-out",
-        show && "group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100",
+    <>
+      <span ref={marker} hidden />
+      {createPortal(
+        <AnimatePresence>
+          {at ? (
+            <motion.span
+              key="tip"
+              aria-hidden
+              initial={{ opacity: 0, x: -4 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -4 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              style={{ left: at.x, top: at.y }}
+              className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#161616] px-3 py-1.5 font-sans text-xs font-medium text-white shadow-float"
+            >
+              {label}
+              <span aria-hidden className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rotate-45 rounded-[1px] bg-[#161616]" />
+            </motion.span>
+          ) : null}
+        </AnimatePresence>,
+        document.body,
       )}
-    >
-      {label}
-      <span aria-hidden className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rotate-45 rounded-[1px] bg-[#161616]" />
-    </span>
+    </>
   );
 }
 
@@ -165,6 +210,41 @@ function TopItem({
       {active ? <AccentBar /> : null}
       <span className="relative flex min-w-0 flex-1 items-center gap-3">
         <NavIcon icon={entry.icon} active={active} />
+        <Label show={expanded}>{entry.label}</Label>
+      </span>
+      {!expanded ? <Tooltip label={entry.label} show /> : null}
+    </NavLink>
+  );
+}
+
+/**
+ * "Ask me", the chatbot, after the "ask ai" reference: a violet-to-rose pill (the ask-pill utility, all from the colour tokens) with a white sparkle, a glossy top edge and a soft
+ * glow under it, so the assistant reads as something you talk to rather than one more page. Collapsed, the same pill
+ * is a 44px circle. Selected, a pale violet halo (data-100) rings it in place of the white surface and violet bar of other rows.
+ */
+function AskItem({
+  expanded,
+  entry,
+  active,
+  onNavigate,
+}: {
+  expanded: boolean;
+  entry: LinkEntry;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <NavLink
+      to={entry.to}
+      onClick={onNavigate}
+      aria-label={expanded ? undefined : entry.label}
+      aria-current={active ? "page" : undefined}
+      className={cn(ROW, "rounded-full font-medium text-white transition-transform active:scale-[0.98]")}
+    >
+      {active ? <span aria-hidden className="absolute -inset-[3px] rounded-full bg-data-100" /> : null}
+      <span aria-hidden className="ask-pill absolute inset-0 rounded-full transition-[filter] duration-150 group-hover:brightness-[1.07]" />
+      <span className="relative flex min-w-0 flex-1 items-center gap-3">
+        <entry.icon weight="fill" className="size-5 shrink-0 drop-shadow-xs drop-shadow-data-800/40" aria-hidden />
         <Label show={expanded}>{entry.label}</Label>
       </span>
       {!expanded ? <Tooltip label={entry.label} show /> : null}
@@ -300,11 +380,14 @@ function NavContent({
   };
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-[13px] [scrollbar-width:thin]">
+      {/* pt-1 leaves room above the Ask me pill for its selected halo, which this scrolling box would otherwise clip. */}
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-[13px] pt-1 [scrollbar-width:thin]">
         <ul className="flex flex-col gap-1">
           {NAV.map((entry) => (
-            <li key={entry.kind === "kpis" ? "kpis" : entry.key}>
-              {entry.kind === "kpis" ? (
+            <li key={entry.kind === "kpis" ? "kpis" : entry.key} className={entry.kind === "ask" ? "mb-1" : undefined}>
+              {entry.kind === "ask" ? (
+                <AskItem expanded={expanded} entry={entry} active={isActiveLink(entry, pathname)} onNavigate={onNavigate} />
+              ) : entry.kind === "kpis" ? (
                 <KpiGroup
                   expanded={expanded}
                   pathname={pathname}
@@ -339,7 +422,10 @@ function NavContent({
           type="button"
           onClick={() => {
             onNavigate?.();
-            navigate("/register"); // no auth yet: logging out returns to registration
+            // No auth yet: logging out clears this browser's session and returns to registration. Replace, so
+            // Back doesn't reopen the portal; the Shell also sends any portal page to /register until sign-in.
+            signOut();
+            navigate("/register", { replace: true });
           }}
           aria-label={expanded ? undefined : "Log out"}
           className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}
@@ -359,10 +445,10 @@ function NavContent({
 function Brand({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () => void }) {
   return (
     <Link
-      to="/overview"
+      to="/ask-me"
       onClick={onNavigate}
-      aria-label="DATAGs overview"
-      className="relative mx-2 mb-3 mt-2 flex h-14 shrink-0 items-center rounded-[12px] pl-[11px] outline-offset-2"
+      aria-label="DATAGs home"
+      className="relative mx-2 mb-2 mt-2 flex h-14 shrink-0 items-center rounded-[12px] pl-[11px] outline-offset-2"
     >
       <Logo height={32} full={expanded} />
       <span className="absolute left-[11px] top-[46px] max-w-[200px]">
@@ -453,7 +539,8 @@ export function Sidebar() {
           transition={SPRING}
           className={cn(
             "glass sticky top-3 flex h-[calc(100dvh-24px)] flex-col gap-2 rounded-[28px] pb-3 transition-shadow duration-200",
-            floating && "shadow-[0_28px_56px_-18px_rgb(60_40_150/0.4),0_2px_6px_rgb(40_30_90/0.08)]",
+            // Important, or the glass utility's own resting shadow wins and the hover-opened rail never lifts.
+            floating && "shadow-[0_28px_56px_-18px_rgb(60_40_150/0.4),0_2px_6px_rgb(40_30_90/0.08)]!",
           )}
         >
           <Brand expanded={expanded} />

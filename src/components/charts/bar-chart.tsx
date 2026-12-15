@@ -81,6 +81,8 @@ export interface BarChartProps {
   className?: string;
   /** Gap between bar groups as a fraction of band width (0-1). Default: 0.2 */
   barGap?: number;
+  /** A value the value axis must reach even when no bar does, such as a target line above every bar. */
+  valueDomainInclude?: number;
   /** Fixed bar width in pixels. If not set, bars auto-size to fill the band. */
   barWidth?: number;
   /** Bar chart orientation. Default: "vertical" */
@@ -105,6 +107,20 @@ export interface BarChartProps {
 }
 
 const DEFAULT_MARGIN: Margin = { top: 40, right: 40, bottom: 40, left: 40 };
+
+type ValueExtents = ReturnType<typeof collectBarValueExtents>;
+
+/** Stretch the bars' value extents to reach `value` (see `valueDomainInclude`). */
+function includeInExtents(extents: ValueExtents, value?: number): ValueExtents {
+  if (value === undefined || !Number.isFinite(value)) {
+    return extents;
+  }
+  return {
+    ...extents,
+    minValue: Math.min(extents.minValue, value),
+    maxValue: Math.max(extents.maxValue, value),
+  };
+}
 
 function isSeriesOverlayComponent(child: ReactElement): boolean {
   const childType = child.type as { displayName?: string; name?: string };
@@ -174,6 +190,7 @@ interface ChartInnerProps {
   enterTransition?: Transition;
   revealSignature?: string;
   barGap: number;
+  valueDomainInclude?: number;
   barWidthProp?: number;
   orientation: BarOrientation;
   stacked: boolean;
@@ -205,6 +222,7 @@ const ChartCore = memo(function ChartCore({
   enterTransition,
   revealSignature = "",
   barGap,
+  valueDomainInclude,
   barWidthProp,
   orientation,
   stacked,
@@ -274,12 +292,15 @@ const ChartCore = memo(function ChartCore({
 
   const valueExtents = useMemo(
     () =>
-      collectBarValueExtents(
-        data,
-        lines.map((line) => line.dataKey),
-        stacked
+      includeInExtents(
+        collectBarValueExtents(
+          data,
+          lines.map((line) => line.dataKey),
+          stacked
+        ),
+        valueDomainInclude
       ),
-    [data, lines, stacked]
+    [data, lines, stacked, valueDomainInclude]
   );
 
   // Value scale (linear) - for the value axis. Always includes zero so bars
@@ -301,9 +322,14 @@ const ChartCore = memo(function ChartCore({
       data,
       innerHeight,
       resolveDomain: (dataKeys) =>
-        resolveBarValueDomain(collectBarValueExtents(data, dataKeys, stacked)),
+        resolveBarValueDomain(
+          includeInExtents(
+            collectBarValueExtents(data, dataKeys, stacked),
+            valueDomainInclude
+          )
+        ),
     });
-  }, [data, innerHeight, isHorizontal, lines, stacked, valueScale]);
+  }, [data, innerHeight, isHorizontal, lines, stacked, valueScale, valueDomainInclude]);
 
   const primaryYScale = getPrimaryYScale(yScales, valueScale);
 
@@ -692,6 +718,7 @@ export function BarChart({
   aspectRatio = "2 / 1",
   className = "",
   barGap = 0.2,
+  valueDomainInclude,
   barWidth,
   orientation = "vertical",
   stacked = false,
@@ -718,6 +745,7 @@ export function BarChart({
               animationDuration={animationDuration}
               animationEasing={animationEasing}
               barGap={barGap}
+              valueDomainInclude={valueDomainInclude}
               barWidthProp={barWidth}
               containerRef={containerRef}
               data={data}

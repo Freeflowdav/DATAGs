@@ -3,20 +3,24 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom
 import { LayoutGroup } from "motion/react";
 import { MobileNavDrawer, Sidebar } from "@/components/datags/nav";
 import { PageHeader } from "@/components/datags/overview-sections";
-import OverviewPage from "@/pages/OverviewPage";
+import AskMePage from "@/pages/AskMePage";
 import KpiPage from "@/pages/KpiPage";
 import MetricsLibrary from "@/pages/MetricsLibrary";
 import MetricView from "@/pages/MetricView";
 import Report from "@/pages/Report";
-import { AssessmentsPage, DocumentsPage } from "@/pages/KpiPages";
+import { AssessmentsPage } from "@/pages/KpiPages";
 import { CompanyPage } from "@/pages/CompanyPage";
 import NotBuilt from "@/pages/NotBuilt";
 import StatesPage from "./pages/StatesPage";
 import RegisterPage from "@/pages/RegisterPage";
+import { isSignedOut, useSignedOutRedirect } from "@/lib/session";
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  useSignedOutRedirect();
+  // Logged out: every portal page goes back to registration until the person signs in again.
+  if (isSignedOut()) return <Navigate to="/register" replace />;
   return (
     <div className="min-h-dvh bg-canvas lg:flex lg:gap-3 lg:p-3">
       <LayoutGroup>
@@ -44,8 +48,10 @@ export default function App() {
             </Shell>
           }
         >
-          <Route path="/" element={<Navigate to="/overview" replace />} />
-          <Route path="/overview" element={<OverviewPage />} />
+          <Route path="/" element={<Navigate to="/ask-me" replace />} />
+          <Route path="/ask-me" element={<AskMePage />} />
+          {/* Overview will summarise the company's health; until it exists, old links land on Ask me. */}
+          <Route path="/overview" element={<Navigate to="/ask-me" replace />} />
           {/* KPIs */}
           <Route path="/kpi/:kpiId" element={<KpiPage />} />
           <Route path="/kpi/:kpiId/metrics/:metricId" element={<MetricView />} />
@@ -54,7 +60,8 @@ export default function App() {
           <Route path="/assessments" element={<AssessmentsPage />} />
           <Route path="/company" element={<CompanyPage />} />
           <Route path="/report" element={<Report />} />
-          <Route path="/documents" element={<DocumentsPage />} />
+          {/* Documents live on the Company page now */}
+          <Route path="/documents" element={<Navigate to="/company#documents" replace />} />
           <Route path="/states" element={<StatesPage />} />
           {/* Old paths */}
           <Route path="/history" element={<Navigate to="/assessments" replace />} />

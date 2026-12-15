@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { kpiLabel, type Kpi } from "@/config/kpis";
 import { Card, Pill } from "./primitives";
 
-/** Page heading used by every top-level page (History, Report, Documents, Company). */
+/** Page heading used by the top-level pages grouped by KPI (Assessments). */
 export function PageTitle({
   title,
   sub,

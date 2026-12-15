@@ -3,7 +3,7 @@
 import type { ScaleBand as D3ScaleBand } from "d3-scale";
 import type { Transition } from "motion/react";
 import { m } from "motion/react";
-import { memo, useId, useMemo } from "react";
+import { memo, useCallback, useId, useMemo } from "react";
 import { barDepthAndRise, barDepthMaxDepth } from "./bar-depth-geometry";
 import {
   type BarValueLabelOrientation,
@@ -100,7 +100,21 @@ export interface BarProps {
   valueLabelPosition?: BarValueLabelPosition;
   /** Optional class for value labels. */
   valueLabelClassName?: string;
+  /** 1px edge drawn around each bar, e.g. the outline of a pale "ghost" bar. Default: none */
+  edge?: string;
+  /** Datum key holding this bar's own paint, `{ fill?, edge?, dashed? }`. Overrides `fill` and `edge` per bar. */
+  paintKey?: string;
 }
+
+/** Per-bar paint read from `paintKey`. */
+export interface BarPaint {
+  fill?: string;
+  edge?: string;
+  /** Dashed edge, e.g. for projected or below-zero bars. */
+  dashed?: boolean;
+}
+
+const EDGE_DASH = "4 3";
 
 interface BarInnerProps extends BarProps {
   barScale: ScaleBand<string>;
@@ -114,6 +128,8 @@ interface AnimatedBarProps {
   width: number;
   height: number;
   fill: string;
+  edge?: string;
+  dashed?: boolean;
   rx: number;
   ry: number;
   index: number;
@@ -141,6 +157,8 @@ function AnimatedBar({
   width,
   height,
   fill,
+  edge,
+  dashed,
   rx,
   ry,
   index,
@@ -188,6 +206,9 @@ function AnimatedBar({
             filter: "blur(0px)",
           }}
           fill={fill}
+          stroke={edge}
+          strokeWidth={edge ? 1 : undefined}
+          strokeDasharray={dashed ? EDGE_DASH : undefined}
           height={height}
           initial={{ opacity: 0, filter: "blur(2px)" }}
           key={`fade-${index}-${revealEpoch}`}
@@ -218,6 +239,9 @@ function AnimatedBar({
       <m.rect
         animate={target}
         fill={fill}
+        stroke={edge}
+        strokeWidth={edge ? 1 : undefined}
+        strokeDasharray={dashed ? EDGE_DASH : undefined}
         initial={initial}
         key={`grow-${index}-${revealEpoch}`}
         rx={rx}
@@ -243,6 +267,9 @@ interface BarGeometry {
   labelX: number;
   labelY: number;
   labelTransform?: string;
+  fill?: string;
+  edge?: string;
+  dashed?: boolean;
 }
 
 const STATIC_BAR_STYLE = {
@@ -254,6 +281,8 @@ const STATIC_LABEL_STYLE = { transition: "opacity 0.15s ease-in-out" } as const;
 interface StaticBarProps {
   geometry: BarGeometry;
   fill: string;
+  edge?: string;
+  dashed?: boolean;
   opacity: number;
   valueLabelColor: string;
   valueLabelClassName?: string;
@@ -267,6 +296,8 @@ interface StaticBarProps {
 const StaticBar = memo(function StaticBar({
   geometry,
   fill,
+  edge,
+  dashed,
   opacity,
   valueLabelColor,
   valueLabelClassName,
@@ -275,6 +306,9 @@ const StaticBar = memo(function StaticBar({
     <g>
       <rect
         fill={fill}
+        stroke={edge}
+        strokeWidth={edge ? 1 : undefined}
+        strokeDasharray={dashed ? EDGE_DASH : undefined}
         height={geometry.height}
         opacity={opacity}
         rx={geometry.rx}
@@ -324,6 +358,8 @@ const BarInner = memo(function BarInner({
   valueLabelOrientation = "auto",
   valueLabelPosition = "center",
   valueLabelClassName,
+  edge,
+  paintKey,
   barScale,
   bandWidth,
   barXAccessor,
@@ -370,6 +406,14 @@ const BarInner = memo(function BarInner({
 
   const seriesCount = lines.length;
   const isLastSeries = seriesIndex === seriesCount - 1;
+
+  const paintFor = useCallback(
+    (d: Record<string, unknown>): BarPaint => {
+      const own = paintKey ? (d[paintKey] as BarPaint | undefined) : undefined;
+      return { fill: own?.fill, edge: own ? own.edge : edge, dashed: own?.dashed };
+    },
+    [paintKey, edge],
+  );
 
   // Calculate the width for each bar within a group (for non-stacked)
   const barWidth = useMemo(() => {
@@ -556,6 +600,7 @@ const BarInner = memo(function BarInner({
       }
 
       result.push({
+        ...paintFor(d),
         // Use categoryValue as key since it's the unique identifier from data
         key: `bar-${dataKey}-${categoryValue}`,
         index: i,
@@ -587,6 +632,7 @@ const BarInner = memo(function BarInner({
     isHorizontal,
     isLastSeries,
     minBarHeight,
+    paintFor,
     perspective,
     seriesCount,
     seriesIndex,
@@ -615,7 +661,9 @@ const BarInner = memo(function BarInner({
               animationType={animationType}
               enterTransition={enterTransition}
               fadedOpacity={fadedOpacity}
-              fill={fill}
+              fill={bar.fill ?? fill}
+              edge={bar.edge}
+              dashed={bar.dashed}
               growOrigin={bar.growOrigin}
               height={bar.height}
               index={bar.index}
@@ -642,7 +690,9 @@ const BarInner = memo(function BarInner({
         // Static bar after animation completes
         return (
           <StaticBar
-            fill={fill}
+            fill={bar.fill ?? fill}
+            edge={bar.edge}
+            dashed={bar.dashed}
             geometry={bar}
             key={bar.key}
             opacity={isFaded ? fadedOpacity : 1}

@@ -375,7 +375,14 @@ function KpiSummary({ kpi, detail, onGroup }: { kpi: Kpi; detail: KpiDetailDTO; 
                 <div>
                   <dt className="text-xs text-ink-3">Change</dt>
                   <dd className="tabular font-medium text-data">
-                    {h.change.display} <span className="font-normal text-ink-3">vs {h.change.comparedTo}</span>
+                    {h.change ? (
+                      <>
+                        {h.change.display} <span className="font-normal text-ink-3">vs {h.change.comparedTo}</span>
+                      </>
+                    ) : (
+                      // A KPI's first run has nothing earlier to compare with.
+                      <span className="font-normal text-ink-3">First run</span>
+                    )}
                   </dd>
                 </div>
                 <div>
@@ -426,7 +433,9 @@ function KpiSummary({ kpi, detail, onGroup }: { kpi: Kpi; detail: KpiDetailDTO; 
                       <span className="text-[15px] font-medium leading-[22px] text-ink-3">Not scored</span>
                       <span className="block h-1.5 rounded-full bg-[repeating-linear-gradient(90deg,var(--color-line-2)_0_4px,transparent_4px_8px)]" />
                       <span className="text-[11px] text-ink-3">
-                        {g.metrics.length} {g.metrics.length === 1 ? "metric" : "metrics"} waiting for data
+                        {/* Metrics with a value but no score describe something; the rest are waiting. */}
+                        {g.metrics.length} {g.metrics.length === 1 ? "metric" : "metrics"}{" "}
+                        {g.metrics.every((m) => m.value.raw !== null) ? "shown for context, not scored" : "waiting for data"}
                       </span>
                     </span>
                   )}

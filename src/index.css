@@ -138,6 +138,13 @@
     linear-gradient(to top, var(--color-data-700), var(--color-data) 55%, var(--color-data-300));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
+/* The same glow for small unit marks (the role seats): no sparkle dots, which read as dice at that size. */
+@utility seat-glow {
+  background-image: linear-gradient(to top, var(--color-data-700), var(--color-data) 55%, var(--color-data-300));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 2px 6px -2px color-mix(in oklab, var(--color-data) 60%, transparent);
+}
 @utility bar-glow-x {
   background-image:
     radial-gradient(circle at 84% 30%, rgb(255 255 255 / 0.9) 0 1px, transparent 1.6px),
@@ -148,6 +155,10 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 @utility glow-shadow {
+  filter: drop-shadow(0 6px 14px color-mix(in oklab, var(--color-data) 40%, transparent));
+}
+/* KPI charts (SVG) in the same style: any mark painted with a "-glow" gradient gets the glow-shadow above. */
+.chart-glow-marks [fill*="-glow"] {
   filter: drop-shadow(0 6px 14px color-mix(in oklab, var(--color-data) 40%, transparent));
 }
 /* The white knob where a reference line meets the bar that matters. */
@@ -173,7 +184,7 @@
   -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
-/* Glossy orb — the product's assistant mark (Overview greeting). */
+/* Glossy orb — the product's assistant mark (Ask me greeting). */
 @utility orb {
   border-radius: 9999px;
   background:
@@ -184,6 +195,38 @@
     inset 0 -10px 22px rgb(70 45 190 / 0.35),
     inset 0 8px 14px rgb(255 255 255 / 0.65),
     0 22px 44px -16px rgb(110 80 230 / 0.55);
+}
+
+/* "Ask me" in the sidebar: the "ask ai" reference's gradient, built only from the primitives above. The primary
+   violet (data-600 into data) runs into the rose tone lifted with the rose aura, the same violet-to-pink as the
+   assistant orb, blended in oklch so the middle stays a clear magenta instead of greying. It is darkest on the
+   left, where the sparkle and label sit, so white text stays above 4.5:1. A surface-white sheen on the top half,
+   a bright top edge and a violet glow under it give the glossy finish. */
+@utility ask-pill {
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--color-surface) 22%, transparent), transparent 55%),
+    linear-gradient(
+      100deg in oklch,
+      var(--color-data-600) 0%,
+      var(--color-data) 40%,
+      color-mix(in oklab, var(--color-tone-rose) 75%, var(--color-aura-rose)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-surface) 50%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--color-surface) 14%, transparent),
+    0 10px 20px -10px color-mix(in oklab, var(--color-data) 75%, transparent);
+}
+
+/* The key phrase of a report verdict headline: violet text over a soft violet bar. The bar is a background, cloned
+   onto every line, so the phrase can wrap in a narrow column and the bar follows it. */
+@utility mark-data {
+  color: var(--color-data);
+  background-image: linear-gradient(var(--color-data-100), var(--color-data-100));
+  background-repeat: no-repeat;
+  background-size: 100% 0.28em;
+  background-position: 0 calc(100% - 0.06em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .tabular { font-variant-numeric: tabular-nums; }

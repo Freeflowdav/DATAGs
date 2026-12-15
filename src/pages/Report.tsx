@@ -2,11 +2,13 @@ import { useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { ClockIcon } from "@phosphor-icons/react";
 import { ENABLED_KPIS, kpiLabel } from "@/config/kpis";
-import { GAP_BLOCKS, getKpiReport, reportAnchors, type KpiReport } from "@/data/report";
+import { CLAIM_BLOCKS, GAP_BLOCKS, getKpiReport, reportAnchors, type KpiReport } from "@/data/report";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { useScrollSpy } from "@/lib/use-scroll-spy";
 import { Card } from "@/components/datags/primitives";
 import { FinancialGapSection } from "@/components/datags/report/financial-gap";
+import { MarketClaimsSection } from "@/components/datags/report/market-claims";
+import { DeckClaims } from "@/components/datags/report/deck-claims";
 import { ReportIndex, ReportIndexSelect, type ReportIndexGroup } from "@/components/datags/report/report-index";
 import { KpiSection, PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
@@ -15,7 +17,7 @@ import { PageContainer } from "@/components/datags/page-container";
 const SCROLL_MT = "scroll-mt-[156px] xl:scroll-mt-[104px]";
 
 /**
- * The index for every KPI report: the Financial gap section with its blocks nested.
+ * The index for every KPI report: each ready section (Financial gap, then Market claims) with its blocks nested.
  */
 function buildIndex(): ReportIndexGroup[] {
   const groups: ReportIndexGroup[] = ENABLED_KPIS.flatMap((kpi) => {
@@ -33,6 +35,16 @@ function buildIndex(): ReportIndexGroup[] {
             status: "ready" as const,
             children: GAP_BLOCKS.map((b) => ({ id: reportAnchors.gapBlock(kpi.id, b.id), title: b.title })),
           },
+          ...(report.marketClaims
+            ? [
+                {
+                  id: reportAnchors.claims(kpi.id),
+                  title: "Market claims and market size",
+                  status: "ready" as const,
+                  children: CLAIM_BLOCKS.map((b) => ({ id: reportAnchors.claimsBlock(kpi.id, b.id), title: b.title })),
+                },
+              ]
+            : []),
         ],
       },
     ];
@@ -88,8 +100,28 @@ function KpiReportBody({ kpiId }: { kpiId: string }) {
         </div>
       </Card>
 
-      {/* Financial gap is 01, so upcoming sections start at 02. */}
-      <StillToCome report={report} startAt={2} />
+      {report.marketClaims ? (
+        <Card
+          id={reportAnchors.claims(kpiId)}
+          tabIndex={-1}
+          className={`${SCROLL_MT} p-6 outline-none sm:p-8`}
+          aria-labelledby={`${kpiId}-claims-title`}
+        >
+          {/* Rides along the card's top: the deck's own claims, one click away from any chart below. The title's -mt-9
+              takes back the height of its sticky row. */}
+          <DeckClaims report={report} />
+          <h2 id={`${kpiId}-claims-title`} className="-mt-9 pr-[124px] text-[22px] font-medium leading-[1.15] tracking-[-0.025em] text-ink sm:pr-[212px] sm:text-[26px]">
+            Market claims and market size
+            <span aria-hidden className="ml-1 align-top text-[0.7em] text-data-2">*</span>
+          </h2>
+          <div className="mt-8 border-t border-line pt-12">
+            <MarketClaimsSection report={report} />
+          </div>
+        </Card>
+      ) : null}
+
+      {/* Upcoming sections are numbered on from the ready ones: Financial gap is 01, Market claims 02. */}
+      <StillToCome report={report} startAt={report.marketClaims ? 3 : 2} />
     </>
   );
 }

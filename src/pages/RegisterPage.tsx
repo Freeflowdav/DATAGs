@@ -10,7 +10,7 @@
     Work email, then a code    one screen for sign-in and sign-up; an existing account goes straight to the portal
     Verify you're a director   1 Find your company  →  2 Pick your name   →  3 Enter the code
     Set up your company        1 Confirm your company → 2 Business type → 3 Documents
-    → Overview, showing the first assessment being prepared
+    → Ask me, showing the first assessment being prepared
 
   No backend: lookups and codes resolve from data/mock/registry.ts, and progress is kept in sessionStorage so a
   reload lands on the same step. The step is also in the URL (?step=business), so Back / Forward work; a link to a
@@ -25,6 +25,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import SplitText from "@/components/SplitText";
 import { Logo } from "@/components/datags/nav";
 import { LoginStory } from "@/components/register/login-story";
+import { markSignedIn } from "@/lib/session";
 import { PhaseStepper } from "@/components/register/stepper";
 import { AccountStep, CodeStep, CompanyStep, DirectorStep, SUPPORT_HREF, type ReportCopy, type StepCopy } from "@/components/register/steps-verify";
 import { BusinessStep, ConfirmStep, DocumentsStep } from "@/components/register/steps-setup";
@@ -113,18 +114,21 @@ export default function RegisterPage() {
     await wait(900);
     if (state.company && state.account) startFirstAssessment({ company: state.company.name, cin: state.company.cin, email: state.account.email });
     clearState();
-    navigate("/overview");
+    markSignedIn();
+    navigate("/ask-me");
   };
 
   // The email already has an account: the code signed them in.
   const signIn = () => {
     clearState();
-    navigate("/overview");
+    markSignedIn();
+    navigate("/ask-me");
   };
 
   const later = () => {
     clearState();
-    navigate("/overview");
+    markSignedIn();
+    navigate("/ask-me");
   };
 
   const at = phaseOf(step);

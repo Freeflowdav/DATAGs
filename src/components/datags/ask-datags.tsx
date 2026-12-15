@@ -1,5 +1,5 @@
 /*
-  "Ask Datags" on Overview: three cards that sum up where the company stands,
+  "Ask Datags" on the Ask me page: three cards that sum up where the company stands,
   then a chat box (Kokonut AI Prompt, restyled to DATAGS tokens) inviting a question.
   Each card offers a question that drops into the box, so the cards lead into the chat.
 */
@@ -32,10 +32,10 @@ const SUGGESTIONS = [
   "What should I fix first?",
 ];
 
-/* ---------------- Overview cards ----------------
+/* ---------------- Summary cards ----------------
    Kept to four things: metric name, value, change, and a question to ask about it. */
 
-export function OverviewCard({
+export function SummaryCard({
   tint,
   tone,
   name,
@@ -115,7 +115,7 @@ export function OverviewCard({
   );
 }
 
-function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
+function SummaryCards({ onAsk }: { onAsk: (q: string) => void }) {
   const d = getKpiDetail("rfh")!.data;
   const h = d.headline!;
   const scored = d.metricGroups.flatMap((g) => g.metrics).filter((m): m is MetricDTO & { score: number } => m.score !== null);
@@ -125,7 +125,7 @@ function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
   // Phones: a swipeable row, so the page still fits one screen. sm+: three columns.
   return (
     <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-      <OverviewCard
+      <SummaryCard
         tint="bg-tint-violet"
         tone="text-tone-violet"
         name={d.name}
@@ -136,7 +136,7 @@ function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
         question="Why did my score go up?"
         onAsk={onAsk}
       />
-      <OverviewCard
+      <SummaryCard
         tint="bg-tint-sky"
         tone="text-tone-sky"
         name={best.name}
@@ -146,7 +146,7 @@ function OverviewCards({ onAsk }: { onAsk: (q: string) => void }) {
         question={`What’s behind my ${best.name.toLowerCase()} score?`}
         onAsk={onAsk}
       />
-      <OverviewCard
+      <SummaryCard
         tint="bg-tint-rose"
         tone="text-tone-rose"
         name={worst.name}
@@ -220,7 +220,7 @@ export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (tur
 
 /* ---------------- Section ---------------- */
 
-/** Fills a fixed-height flex column (the Overview <main>), so the page never scrolls.
+/** Fills a fixed-height flex column (the Ask me <main>), so the page never scrolls.
     Before the first question: hero (flexes to fit) → cards → suggestions → chat box.
     Once a conversation starts, the hero gives its space to the conversation, which scrolls on its own. */
 export function AskDatags({ hero }: { hero?: React.ReactNode }) {
@@ -258,7 +258,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
       {turns.length ? null : hero}
       <Reveal i={1} className="shrink-0">
         <section aria-label="Where you stand" className="mx-auto w-full max-w-[760px]">
-          <OverviewCards onAsk={ask} />
+          <SummaryCards onAsk={ask} />
         </section>
       </Reveal>
 

@@ -19,7 +19,7 @@ import { MetricChart } from "@/components/datags/kpi/metric-chart";
 import { MetricSection } from "@/components/datags/kpi/metric-section";
 import { KpiHeader } from "@/components/datags/kpi/kpi-header";
 import { ScoreDialState } from "@/components/datags/overview-sections";
-import { Conversation, OverviewCard, type Turn } from "@/components/datags/ask-datags";
+import { Conversation, SummaryCard, type Turn } from "@/components/datags/ask-datags";
 import { NotificationsList } from "@/components/datags/notifications";
 import { EmptyState, ErrorState, type DataState } from "@/components/datags/states";
 import { PageContainer } from "@/components/datags/page-container";
@@ -123,14 +123,14 @@ function DialExample({ initial }: { initial: DataState }) {
   );
 }
 
-function OverviewCardExample({ initial }: { initial: DataState }) {
+function SummaryCardExample({ initial }: { initial: DataState }) {
   const d = getKpiDetail("rfh")!.data;
   const h = d.headline!;
   const [state, retry] = useDemo(initial);
   return (
     <Cell state={initial}>
       <ul>
-        <OverviewCard
+        <SummaryCard
           tint="bg-tint-violet"
           tone="text-tone-violet"
           name={d.name}
@@ -265,13 +265,13 @@ export default function StatesPage() {
           </div>
         </Section>
 
-        <Section id="overview-cards" title="Overview card" when="The three summary cards on Overview. Loading keeps the card’s size; Error is inline with Retry and disables the Ask row; Empty asks how to get scored.">
+        <Section id="overview-cards" title="Summary card" when="The three summary cards on Ask me. Loading keeps the card’s size; Error is inline with Retry and disables the Ask row; Empty asks how to get scored.">
           <div className="grid max-w-[1000px] gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-            {STATES.map((s) => <OverviewCardExample key={s} initial={s} />)}
+            {STATES.map((s) => <SummaryCardExample key={s} initial={s} />)}
           </div>
         </Section>
 
-        <Section id="chat" title="Chat answers" when="Overview chat. A failed answer offers Retry; a reply the user stopped does not.">
+        <Section id="chat" title="Chat answers" when="Ask me chat. A failed answer offers Retry; a reply the user stopped does not.">
           <ChatExample />
         </Section>
 
@@ -299,7 +299,7 @@ export default function StatesPage() {
                   icon={<CompassIcon />}
                   title="This page doesn’t exist"
                   body="The link may be old. Your dashboard is one click away."
-                  action={<Link to="/overview" className="inline-flex h-8 items-center rounded-full bg-ink px-3.5 text-xs font-medium text-white">Back to Overview</Link>}
+                  action={<Link to="/ask-me" className="inline-flex h-8 items-center rounded-full bg-ink px-3.5 text-xs font-medium text-white">Go to Ask me</Link>}
                 />
               </Card>
             </Cell>

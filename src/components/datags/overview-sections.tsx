@@ -287,8 +287,8 @@ export function SubmetricExtremes({ summary = rfhSummary() }: { summary?: ScoreS
   return (
     <section aria-labelledby="extremes-title" className="flex h-full flex-col gap-4">
       <div>
-        <h3 id="extremes-title" className="text-[15px] font-medium tracking-[-0.01em] text-ink">Strongest and weakest measure</h3>
-        <p className="mt-0.5 text-xs text-ink-3">Out of {scored.length} scored measures in {kpiLabel(summary.kpi)}</p>
+        <h3 id="extremes-title" className="text-[15px] font-medium tracking-[-0.01em] text-ink">{scored.length === 1 ? "The scored measure" : "Strongest and weakest measure"}</h3>
+        <p className="mt-0.5 text-xs text-ink-3">Out of {scored.length} scored {scored.length === 1 ? "measure" : "measures"} in {kpiLabel(summary.kpi)}</p>
       </div>
       <dl className="divide-y divide-line">
         <ExtremeRow label="Strongest" m={strongest} />

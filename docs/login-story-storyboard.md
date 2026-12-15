@@ -9,10 +9,11 @@ Built in `src/components/register/login-story.tsx`, in three layers, back to fro
 2. **Interaction:** the dotted field, which lifts under the pointer.
 3. **Motion graphics:** the story itself, centred vertically in the panel.
 
-- **Length:** 10.7 s, then loops.
+- **Length:** 11.7 s, then loops.
 - **Graphics first.** One caption line per step and a handful of short labels. Everything else is shapes, gauges and
   motion.
-- **No cards.** Nothing sits in a box or panel. Every element is drawn straight onto the glow.
+- **One set of cards.** Step 2's three startup profiles sit on see-through glass cards. Nothing else sits in a box or
+  panel: every other element is drawn straight onto the glow.
 - **Caption:** a single white line at the top left, with a four-part white progress bar above it. It changes with
   each step. A soft shade in the haze's own deep violet (#3C14BE) evens out the haze's pale corner behind it, and the
   dots clear out there, so the caption reads at 6.5:1 or better.
@@ -55,10 +56,29 @@ The weak measure in step 4 also comes from Talent Pool:
 | Time | Step | What's on screen | Caption (placeholder) |
 |---|---|---|---|
 | 0.0 – 2.6 s | 1. Read | The mark builds in: its brackets slide in from the corners, then its dots pop in column by column. The pills fly out of it, blurred, to their spots. From 0.75 s the five live pills come into focus one by one, 0.15 s apart, alternating between the two KPIs (Adjusted revenue, Hiring velocity, Margins, Founder conviction, Cash conversion), and each one's green gauge fills. Small dots stream from every pill back into the mark, and at 1.3 s a light runs across its dots, left to right, as it reads them. | We read every measure in your filings and your team |
-| 2.6 – 4.6 s | 2. Compare | The pills shrink and fade while the mark swells and fades into a rotating 3D sphere of lit glass: the cohort of similar startups inside it. The glass has a blue core, a bright fresnel edge, a reeded (fluted) texture and fine grain on its lit side, a soft caustic at the bottom, a blue bloom round it, and a rim and specular highlight over the cohort. Front points are white with a soft glow; points behind the glass's middle are pale blue. Smaller dust points fill the glass's inside so it reads full; they fade out as the sphere flattens, so only the 84 cohort points form step 3's ring. A glowing blue diamond labelled "You" sits inside, and lines draw to its six nearest peers. | We compare you with startups like yours |
-| 4.6 – 5.8 s | 3. Score | The sphere flattens. Its points slide onto a ring and fade, the ring fills to 72%, and the number counts up from 0 to 72 with "out of 100" under it. | It all comes down to one score |
-| 5.8 – 10.3 s | 4. Improve | The ring shrinks to the centre and the pills come back around it, dimmed. A weak measure slides out of the Hiring velocity pill, orange, and the fix appears under it. A pointer ticks the fix, a large green check bursts open, and the gain flows through the measure into the score. | Do what your report suggests, and watch your score rise |
-| 10.3 – 10.7 s | Loop | Everything fades out. | (unchanged) |
+| 2.6 – 5.6 s | 2. Compare | The pills shrink and fade while the mark swells and fades into a rotating 3D sphere of lit glass: the cohort of similar startups inside it. The glass has a blue core, a bright fresnel edge, a reeded (fluted) texture and fine grain on its lit side, a soft caustic at the bottom, a blue bloom round it, and a rim and specular highlight over the cohort. Front points are white with a soft glow; points behind the glass's middle are pale blue. Smaller dust points fill the glass's inside so it reads full; they fade out as the sphere flattens, so only the 84 cohort points form step 3's ring. A glowing blue diamond labelled "You" sits inside. Three startups from round the world pop up on glass cards round the sphere, each tied by a thin line to its point. Then lines draw from "You" to its six nearest peers, and "You" pings twice. | We compare you with similar startups worldwide to see where you stand |
+| 5.6 – 6.8 s | 3. Score | The sphere flattens. Its points slide onto a ring and fade, the ring fills to 72%, and the number counts up from 0 to 72 with "out of 100" under it. | It all comes down to one score |
+| 6.8 – 11.3 s | 4. Improve | The ring shrinks to the centre and the pills come back around it, dimmed. A weak measure slides out of the Hiring velocity pill, orange, and the fix appears under it. A pointer ticks the fix, a large green check bursts open, and the gain flows through the measure into the score. | Do what your report suggests, and watch your score rise |
+| 11.3 – 11.7 s | Loop | Everything fades out. | (unchanged) |
+
+### Step 2 beats (seconds into the step)
+
+The sphere turns at 0.32 radians a second and starts from the same angle every loop, so "You" and the profiles'
+points take the same path each time.
+
+| Beat | What happens |
+|---|---|
+| 0.1 – 0.9 | The sphere grows out of the mark. "You" fades in from 0.35. |
+| 0.55, 0.9, 1.25 | The three profile cards pop up one by one: Kestrel Learn (top left), Shiksha Loop (right), Nuvola Tutors (bottom left). Each grows out of the side that faces its point. |
+| card + 0.22 | A thin white line draws from the card to its startup's point on the sphere, and a ring lands on the point. The line follows the point as the sphere turns. |
+| 1.6 – 2.05 | Lines draw from "You" to its six nearest peers. |
+| 2.0, 2.45 | "You" pings twice while it finds its place. |
+| 3.0 | Step 3 starts: the cards, their lines and "You"'s links fade out in about 0.2 s as the sphere flattens. |
+
+The cards are glass you can see through: a faint white sheen, the lightest indigo tint, a white edge and a 5px blur
+of what is behind them, so the sphere's points show through softly and the white type stays readable. Each card has
+the startup's initials in a small glass tile, its name, its sector and its city and country. On short panels (phones
+and tablets) the top-left card sits a little lower so it clears the two-line caption.
 
 ### Step 4 beats (seconds into the step)
 
@@ -88,13 +108,16 @@ The improvement is the hero of this step, so it gets the most time and the bigge
 - Fix: "Hire a domain expert".
 - Score: "72" (then "78"), "out of 100", "+6".
 - In the sphere: "You".
+- Profile cards: "Kestrel Learn, Edtech · Teacher training, Nairobi, Kenya", "Shiksha Loop, Edtech · School
+  software, Pune, India" and "Nuvola Tutors, Edtech · Assessments, São Paulo, Brazil". Made-up edtech companies, like
+  the startup in the mock data.
 
 ## Transitions
 
 1 → 2. The pills pull back and fade while the mark swells and gives way to the glass sphere, so what the startup's
 measures add up to becomes the thing being compared.
 
-2 → 3. The sphere keeps turning as it flattens. Its points land on the score ring, and "You" slides to the centre,
+2 → 3. The profile cards fade out first. The sphere keeps turning as it flattens. Its points land on the score ring, and "You" slides to the centre,
 where the number takes its place.
 
 3 → 4. The score ring shrinks where it stands and the pills return around it, so the same 72 carries through and the
@@ -113,6 +136,7 @@ measures it came from are back in view.
 - Reduced motion: the panel holds still on the end of step 4, with the fix checked, Expert density at 64 and the
   score at 78.
 - Placeholder copy and layout live in constants at the top of `login-story.tsx`: `CHAPTERS` (captions), `PILLS` (pill
-  positions, relative to the centre, and the two live readings), `WEAK` (the weak measure) and `FIX` (the fix). The
+  positions, relative to the centre, and the two live readings), `PROFILES` (the three startup cards, their spots and
+  where on the sphere their points sit), `WEAK` (the weak measure) and `FIX` (the fix). The
   centre is `CY`, the mark's geometry `MARK` and `MARK_DOTS`, the haze's middle and reach `HAZE_Y` and `HAZE_INK`. Timing lives in
-  `PHASE_MS`, and step 4's beats in `BEAT`.
+  `PHASE_MS`, step 2's beats in `COMPARE_BEAT` and step 4's in `BEAT`.

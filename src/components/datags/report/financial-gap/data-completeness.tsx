@@ -88,8 +88,14 @@ function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
 
       {hasAction ? (
         <div className="col-span-2 flex flex-col gap-2 sm:col-span-1 sm:items-end">
-          <Link to={row.action.to} className={cn(linkButton, "w-full")}>
+          <Link
+            to={row.action.to}
+            // An outside site (MCA) opens in a new tab so the report stays open.
+            {...(/^https?:/.test(row.action.to) ? { target: "_blank", rel: "noreferrer" } : {})}
+            className={cn(linkButton, "w-full")}
+          >
             {row.action.label}
+            {/^https?:/.test(row.action.to) ? <span className="sr-only"> (opens in a new tab)</span> : null}
           </Link>
           {row.followUp ? (
             <Link

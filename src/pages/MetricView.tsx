@@ -72,7 +72,7 @@ export default function MetricView() {
             <div className="flex flex-col gap-3">
               <Pill tone="na" className="self-start">Not scored</Pill>
               <p className="max-w-[62ch] text-[15px] text-ink-2">{measure.reason}</p>
-              <TextLink href="/documents" className="self-start">{measure.fixLabel}</TextLink>
+              <TextLink href="/company#documents" className="self-start">{measure.fixLabel}</TextLink>
             </div>
           )}
         </Card>

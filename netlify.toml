@@ -1,0 +1,14 @@
+# Netlify build for the DATAGs prototype (a Vite single-page app).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Every path serves index.html; React Router picks the page. Same rule as public/_redirects, which also covers a
+# drag-and-drop deploy of dist.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

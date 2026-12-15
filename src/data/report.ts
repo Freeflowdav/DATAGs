@@ -9,6 +9,8 @@
   Units: amounts in ₹ lakh are suffixed `Lakh`; amounts in rupees are suffixed `Rupees`; percentages are 0–100.
 */
 import { investor } from "@/data/overview";
+import { CLAIM_ANALYSIS, CLAIM_MOVES, DECK_PAGES, type ClaimFix, type DeckPage } from "@/data/mock/claims";
+import type { ClaimAnalysisDTO } from "@/data/mock/kpi-api";
 
 /** Filed = from statutory filings. Inferred = calculated by DATAgs from filed figures. Deck = from the founder's pitch deck. */
 export type SourceKind = "filed" | "inferred" | "deck";
@@ -134,6 +136,8 @@ export interface KpiReport {
   investorReadiness: typeof investor;
   summary: string;
   financialGap: FinancialGap;
+  /** Section 02: the deck's market claims checked against market data (the Claim analysis engine's run). */
+  marketClaims?: MarketClaims;
   /**
    * Report sections that aren't built yet, in reading order, shown greyed in the report index as "Coming soon".
    * TODO(product): confirm the names and order. These come from what the report already points to: the
@@ -141,6 +145,27 @@ export interface KpiReport {
    */
   upcomingSections: { id: string; title: string }[];
 }
+
+export interface MarketClaims {
+  analysis: ClaimAnalysisDTO;
+  /** The deck's pages that hold a claim, keyed by page number, for the claims panel's page previews. */
+  deckPages: Record<number, DeckPage>;
+  moves: ClaimFix[];
+  /** The verdict that leads the section, written like the Financial gap's: status, headline, its key phrase, one line. */
+  verdict: { status: string; headline: string; emphasis: string; supporting: string };
+  sources: string;
+  engine: string;
+}
+
+/** The blocks of the Market claims section, in reading order, with their index titles. */
+export const CLAIM_BLOCKS = [
+  { id: "claims", title: "Claims against our data" },
+  { id: "detail", title: "Claim by claim" },
+  { id: "sizes", title: "TAM, SAM and SOM" },
+  { id: "customers", title: "Who the deck sells to" },
+  { id: "fixes", title: "What to fix" },
+] as const;
+export type ClaimBlock = (typeof CLAIM_BLOCKS)[number]["id"];
 
 /** The blocks of the Financial gap section, in founder reading order, with their index titles. */
 export const GAP_BLOCKS = [
@@ -289,7 +314,7 @@ const RFH_REPORT: KpiReport = {
         missing: "Cash balance and monthly MIS",
         unlocks: "How many weak months you can survive",
         complete: false,
-        action: { label: "Upload MIS", to: "/documents" },
+        action: { label: "Upload MIS", to: "/company#documents" },
         details: [
           "Closing cash",
           "Revenue by stream: paid schools, online classes, Padakattu kits, teacher training, CSR-funded placements",
@@ -304,15 +329,15 @@ const RFH_REPORT: KpiReport = {
         missing: "Revenue split by stream",
         unlocks: "Margin for every stream and a check on the deck's 70/30 mix",
         complete: false,
-        action: { label: "Upload MIS", to: "/documents" },
+        action: { label: "Upload MIS", to: "/company#documents" },
       },
       {
         id: "fy26",
         missing: "FY26 accounts",
         unlocks: "This read reflects FY26 instead of FY25",
         complete: false,
-        action: { label: "File FY26 AOC-4", to: "/documents" },
-        followUp: { label: "Check for new filings", to: "/overview" },
+        action: { label: "File FY26 AOC-4", to: "https://www.mca.gov.in" },
+        followUp: { label: "Check for new filings", to: "/ask-me" },
         dataAge: "Latest filed: FY25",
       },
       {
@@ -320,7 +345,7 @@ const RFH_REPORT: KpiReport = {
         missing: "Updated deck",
         unlocks: "Projections compared against current plans",
         complete: false,
-        action: { label: "Upload deck", to: "/documents" },
+        action: { label: "Upload deck", to: "/company#documents" },
       },
     ],
     notAPriority: [
@@ -334,6 +359,20 @@ const RFH_REPORT: KpiReport = {
       cohorts: ["n=86", "n=80"],
       reference: "EdTech reference ranges 2025-26",
     },
+  },
+  marketClaims: {
+    analysis: CLAIM_ANALYSIS,
+    deckPages: DECK_PAGES,
+    moves: CLAIM_MOVES,
+    verdict: {
+      status: "1 claim off the data",
+      headline: "3 of 4 claims fit our data, but 75,000+ schools is 3.6× our estimate",
+      emphasis: "3.6× our estimate",
+      supporting:
+        "We estimate 21,000 private unaided primary schools in Karnataka. 75,000 only works if you count nearly every primary school, government ones included, so say which schools you'll reach.",
+    },
+    sources: `${CLAIM_ANALYSIS.deck.name}, ${CLAIM_ANALYSIS.deck.uploaded} (${CLAIM_ANALYSIS.deck.pages} pages), UDISE+ 2025-26, HCES 2023-24, School central view`,
+    engine: "DATAgs claim checks g1c-4",
   },
   upcomingSections: [
     { id: "growth-drivers", title: "Growth drivers" },
@@ -355,6 +394,9 @@ export const reportAnchors = {
   /** One block inside the Financial gap section, e.g. #rfh-gap-block-break-even. */
   gapBlock: (kpiId: string, block: GapBlock) => `${kpiId}-gap-block-${block}`,
   financialGap: (kpiId: string) => `${kpiId}-financial-gap`,
+  /** The Market claims section, and one block inside it, e.g. #rfh-claims-block-sizes. */
+  claims: (kpiId: string) => `${kpiId}-claims`,
+  claimsBlock: (kpiId: string, block: ClaimBlock) => `${kpiId}-claims-block-${block}`,
   action: (kpiId: string, actionId: string) => `${kpiId}-gap-${actionId}`,
   investorReadiness: (kpiId: string) => `${kpiId}-investor-readiness`,
 };

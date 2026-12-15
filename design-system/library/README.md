@@ -1,0 +1,72 @@
+# DATAGs component library
+
+The source of the engineers' portal: every DATAGs component as plain HTML and CSS, with all of its states,
+ready to copy. The portal is one self-contained page built from this folder.
+
+```
+design-system/library/
+  tokens.css               semantic tokens (colour, type, space, radius, elevation, motion) + 3 shared helpers
+  components/<category>.mjs one file per category; each exports the category and its components
+  portal.template.html     the portal's shell (navigation, search, previews, copy buttons)
+  build.mjs                builds the portal and the drop-in stylesheet
+  dist/datags.css          GENERATED: tokens + every component's CSS, for engineers to drop in
+design-system/components.html   GENERATED: the portal, one file, works offline
+```
+
+## Build
+
+```bash
+node design-system/library/build.mjs          # check every component, then write the portal and dist/datags.css
+node design-system/library/build.mjs --check  # check only
+```
+
+## Adding or changing a component
+
+1. Find its category file in `components/` (or add a new `<category>.mjs` and list it in `build.mjs`).
+2. Add an entry to `components`, following the shape below. Read the app's source for exact values.
+3. Run the build. It refuses a component that breaks a rule below and says which one.
+
+```js
+{
+  id: "button",                     // kebab-case, unique across the library
+  name: "Button",
+  summary: "One sentence on what it is for.",
+  source: "src/components/datags/primitives.tsx",   // where it lives in the app
+  guidelines: ["When to use it", "What not to do"],  // 2 to 5 short lines
+  a11y: ["What the markup must keep"],               // 1 to 3 short lines
+  stage: "canvas",                  // preview ground: canvas | surface | glass
+  css: String.raw`.dg-button { ... }`,
+  js: String.raw`...`,              // optional: vanilla JS, statements that act on elements inside \`root\`
+  examples: [                       // one per variant and per state, errors included
+    { name: "Default", html: String.raw`<button class="dg-btn dg-btn--primary" type="button">Continue</button>` },
+    { name: "Hover", pin: "is-hover", html: "..." },   // pin: class added to the first element in the preview only
+    { name: "Error", note: "Shown when...", html: "..." },
+    { name: "In a form", width: 360, html: "..." },      // width: the preview box's width in px, when it matters
+  ],
+}
+```
+
+## Rules
+
+- **Tokens only.** Colours, shadows, radii, fonts and durations come from `var(--…)` in `tokens.css`.
+  A raw value is allowed only for one-off geometry (a 3px bar, a 52px box).
+- **Prefix every class with `dg-`.** Blocks `dg-name`, parts `dg-name__part`, variants `dg-name--variant`,
+  states as real attributes first (`disabled`, `aria-invalid="true"`, `aria-current="page"`, `aria-expanded`,
+  `aria-busy="true"`, `aria-selected`) and `is-…` classes only where no attribute fits.
+- **Pinnable states.** Every `:hover`, `:focus-visible` and `:active` rule also matches `.is-hover`, `.is-focus`
+  and `.is-active`, so the portal can show the state and static mocks can use it:
+  `.dg-btn:hover, .dg-btn.is-hover { … }`.
+- **Icons** are Phosphor. Write `{{icon:Name}}` for the regular weight or `{{icon:Name:fill}}`; the build inlines
+  the SVG as `<svg class="dg-icon" viewBox="0 0 256 256" aria-hidden="true">`. Size icons in the component CSS.
+- **Logo.** Write `<img src="{{logo}}" alt="DATAGs" width="121" height="32">`. Copied HTML points at
+  `datags-logo.png` (the file is `src/assets/datags-logo.png`); the portal shows the real logo.
+- **Composing.** Examples may use another component's classes (a header uses the copy chip and icon button);
+  say so in that component's guidelines.
+- **States.** Show every state the app has: default, hover, focus, active or selected, disabled, loading,
+  empty, error, success. Errors use `--color-negative` with an icon and words, never colour alone.
+- **Copy** reads like a person wrote it, in DATAGs' own words (SAMPARKISU PRIVATE LIMITED, Revenue & Financial
+  Health, Burn, Cash conversion). No em or en dashes in prose.
+- **Colour rules from the app:** no shades of one colour to tell categories apart; coral (`--color-secondary`)
+  only for targets, goals, losses and overshoot; no checkbox-looking marks in legends.
+- **Accessibility:** 44px targets for primary controls, visible focus, labels on icon-only buttons, `role="alert"`
+  on errors, and `prefers-reduced-motion` respected (tokens.css stops `dg-` animations).

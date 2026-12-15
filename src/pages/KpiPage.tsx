@@ -108,8 +108,9 @@ export default function KpiPage() {
           </section>
 
           <div id="kpi-metrics" tabIndex={-1} className="flex scroll-mt-[156px] flex-col gap-12 outline-none xl:scroll-mt-[104px]">
-            {groups.map((g) => (
-              <MetricGroupSection key={g.id} kpi={kpi} group={g} />
+            {groups.map((g, gi) => (
+              // Metrics are numbered down the page, like the blocks of a report.
+              <MetricGroupSection key={g.id} kpi={kpi} group={g} startIndex={1 + groups.slice(0, gi).reduce((n, x) => n + x.metrics.length, 0)} />
             ))}
           </div>
           {/* Room to scroll the last metric up to the reading line, so the scroll-spy and

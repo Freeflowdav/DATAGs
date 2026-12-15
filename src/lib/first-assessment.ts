@@ -21,7 +21,7 @@ export function startFirstAssessment(r: Omit<FirstAssessment, "startedAt">) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ ...r, startedAt: Date.now() }));
   } catch {
-    /* private mode: Overview opens as usual */
+    /* private mode: Ask me opens as usual */
   }
 }
 

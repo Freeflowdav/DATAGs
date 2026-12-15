@@ -5,6 +5,8 @@
 
     Summary row   icon · name (search match highlighted) · health · definition | sparkline | value · change | minimise
     Open body     target · score (with bar) · compared with | the metric's chart (same charts as the KPI page) | note
+                  A metric with no target (Talent Pool's) is an observation: no health badge, and the cohort
+                  median where the target would be. Its notes show under the chart, as on the KPI page.
 
   The icon tile takes the group's hue (violet, sky, peach or rose) so groups are easy to tell apart. Everything
   that shows data (sparkline, score bar, chart) is in the primary violet, the same as the KPI pages.
@@ -19,6 +21,7 @@ import type { GroupAccent } from "@/config/group-accents";
 import type { MetricDTO } from "@/data/mock/kpi-api";
 import { ChangeIndicator, HealthBadge } from "../kpi/change";
 import { MetricChart } from "../kpi/metric-chart";
+import { MedianFact, MetricNotes } from "../kpi/metric-section";
 import { HueTile, MiniBars, ScoreBar, Sparkline } from "./graphics";
 import { metricIcon } from "./metric-icons";
 
@@ -72,6 +75,7 @@ export function MetricCard({
   const bodyId = useId();
   const titleId = `${metricAnchor(metric)}-title`;
   const scored = metric.value.raw !== null;
+  const observed = !metric.target;
   const hue = accent.hue;
   const s = metric.series;
   const span = s.length > 1 ? `${s[0].period} – ${s[s.length - 1].period}` : metric.breakdown?.length ? "Breakdown" : "";
@@ -110,7 +114,7 @@ export function MetricCard({
             <h3 id={titleId} className="text-[16px] font-medium tracking-[-0.015em] text-ink">
               <Highlight text={metric.name} query={query} />
             </h3>
-            <HealthBadge tone={scored ? metric.status.tone : "not_scored"} label={scored ? metric.status.label : "Not scored"} />
+            {observed && scored ? null : <HealthBadge tone={scored ? metric.status.tone : "not_scored"} label={scored ? metric.status.label : "Not scored"} />}
           </div>
           <p className="mt-1 max-w-[64ch] text-[13px] leading-[1.5] text-ink-2">
             <Highlight text={metric.definition} query={query} />
@@ -122,7 +126,7 @@ export function MetricCard({
         <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-white/70 px-3 py-2 ring-1 ring-ink/[0.05] sm:col-span-1 sm:rounded-none sm:bg-transparent sm:p-0 sm:ring-0 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:justify-center sm:gap-1">
           <span className="flex items-baseline gap-3 sm:flex-col sm:items-end sm:gap-1">
           <span className="tabular whitespace-nowrap text-[22px] font-medium leading-none tracking-[-0.03em] text-ink">{metric.value.display}</span>
-          <ChangeIndicator change={metric.change} showComparison={false} />
+          {metric.change ? <ChangeIndicator change={metric.change} showComparison={false} /> : null}
           </span>
           <span className="shrink-0 pr-1 sm:hidden">{trend}</span>
         </div>
@@ -153,14 +157,20 @@ export function MetricCard({
           >
             <div className="flex flex-col gap-4 border-t border-line/70 px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
               <dl className="flex flex-wrap gap-x-8 gap-y-3">
-                <Fact label="Target">
-                  {metric.target?.display ?? "None set"}
-                  {metric.target && metric.target.met !== null ? (
-                    <span className={cn("ml-1.5 font-normal", metric.target.met ? "text-pos" : "text-ink-3")}>
-                      · {metric.target.met ? "Met" : "Not yet"}
-                    </span>
-                  ) : null}
-                </Fact>
+                {observed ? (
+                  <Fact label="Cohort median">
+                    <MedianFact metric={metric} />
+                  </Fact>
+                ) : (
+                  <Fact label="Target">
+                    {metric.target?.display ?? "None set"}
+                    {metric.target && metric.target.met !== null ? (
+                      <span className={cn("ml-1.5 font-normal", metric.target.met ? "text-pos" : "text-ink-3")}>
+                        · {metric.target.met ? "Met" : "Not yet"}
+                      </span>
+                    ) : null}
+                  </Fact>
+                )}
                 <Fact label="Score">
                   {metric.score !== null ? (
                     <span className="flex items-center gap-2.5">
@@ -173,10 +183,12 @@ export function MetricCard({
                     "Not scored"
                   )}
                 </Fact>
-                <Fact label="Compared with">{metric.change?.comparedTo ?? "—"}</Fact>
+                {metric.change ? <Fact label="Compared with">{metric.change.comparedTo}</Fact> : null}
               </dl>
 
               <MetricChart metric={metric} />
+
+              {metric.notes?.length ? <MetricNotes notes={metric.notes} /> : null}
 
               {metric.unavailableReason ? (
                 <p className="flex items-start gap-2 rounded-xl bg-plot px-3.5 py-2.5 text-[13px] leading-[1.5] text-ink-2">
