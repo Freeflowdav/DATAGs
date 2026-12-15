@@ -21,7 +21,7 @@ const OUT_PORTAL = join(HERE, "..", "components.html");
 const OUT_CSS = join(HERE, "dist", "datags.css");
 
 /** Category files, in portal order. Add a new one here. */
-const CATEGORIES = ["actions", "forms", "feedback", "navigation", "data", "report"];
+const CATEGORIES = ["actions", "forms", "feedback", "navigation", "layout", "data", "charts", "insights", "report"];
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
@@ -156,6 +156,7 @@ for (const cat of CATEGORIES) {
       stage: c.stage || "canvas",
       css: (c.css || "").trim(),
       js: (c.js || "").trim(),
+      icons: [...new Set((c.examples || []).flatMap((ex) => [...(ex.html || "").matchAll(/\{\{icon:([A-Za-z0-9]+)/g)].map((m) => m[1])))],
       examples,
     });
   }

@@ -46,6 +46,13 @@ node design-system/library/build.mjs --check  # check only
 }
 ```
 
+## What the portal shows for each component
+
+The same sections as the side-nav handoff (`design-system/side-nav.html`): States (live previews, with Copy HTML),
+Specs, Palette, Gradients and effects, Icons, Tokens it uses, and Code. Specs, Palette, Effects and Tokens are read
+from the component's CSS when the page opens, so write the CSS with tokens and they stay right. Copy standalone CSS
+gives the component, anything it composes, the shared helpers and only the tokens it uses.
+
 ## Rules
 
 - **Tokens only.** Colours, shadows, radii, fonts and durations come from `var(--…)` in `tokens.css`.

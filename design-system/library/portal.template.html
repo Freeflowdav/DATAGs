@@ -214,6 +214,40 @@ button { font: inherit; }
 .p-icon svg { width: 20px; height: 20px; fill: currentColor; }
 .p-icon span svg + svg { fill: var(--p-accent); }
 .p-icon b { font-size: 13px; font-weight: 500; }
+.p-sub { margin: -6px 0 16px; }
+.p-jump { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; margin: 28px 0 0; padding: 8px 0; overflow-x: auto; background: var(--p-bg); border-bottom: 1px solid var(--p-rule); scrollbar-width: none; }
+.p-jump a { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; color: var(--p-ink-2); font-size: 13.5px; text-decoration: none; }
+.p-jump a:hover { background: color-mix(in oklab, var(--p-ink) 6%, transparent); color: var(--p-ink); }
+.p-jump a:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 1px; }
+@media (max-width: 959px) { .p-jump { top: 60px; } }
+.p-specs { border: 1px solid var(--p-rule); border-radius: 20px; background: var(--p-card); }
+.p-specs table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.p-specs th, .p-specs td { padding: 12px 16px; border-bottom: 1px solid var(--p-rule); text-align: left; vertical-align: top; }
+.p-specs tr:last-child th, .p-specs tr:last-child td { border-bottom: 0; }
+.p-specs th { width: 32%; min-width: 200px; font-weight: 400; }
+.p-specs th code { color: var(--p-ink); font-size: 12.5px; overflow-wrap: anywhere; }
+.p-specs th small { display: block; margin-top: 4px; color: var(--p-ink-3); font-size: 12px; }
+.p-specs td { display: flex; flex-wrap: wrap; gap: 6px 18px; min-width: 260px; }
+.p-kv { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; max-width: 100%; }
+.p-kv b { color: var(--p-ink-3); font-size: 12px; font-weight: 500; }
+.p-kv code { color: var(--p-ink); font-size: 12.5px; }
+.p-kv i, .p-fx-card i { color: var(--p-ink-3); font-size: 12px; font-style: normal; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.p-kv i::before { content: "= "; }
+.p-swatch ul { margin: 6px 0 0; padding: 0; list-style: none; color: var(--p-ink-3); font-size: 12px; line-height: 1.45; }
+.p-swatch ul li { overflow-wrap: anywhere; }
+.p-fx { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.p-fx-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid var(--p-rule); border-radius: 16px; background: var(--p-card); color: var(--p-ink); text-align: left; cursor: pointer; }
+.p-fx-card:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+.p-fx-card > div:last-child { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+.p-fx-card b { font-size: 13px; font-weight: 600; }
+.p-fx-card small { color: var(--p-ink-3); font-size: 12px; font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.p-fx-card code { font-size: 12px; overflow-wrap: anywhere; }
+.p-fx-ground { display: grid; place-items: center; height: 132px; background: #f4f4f5; color-scheme: light; }
+.p-fx-ground.is-colour { background: radial-gradient(45% 80% at 25% 30%, #cbc3ff, transparent 70%), radial-gradient(40% 70% at 75% 70%, #ffc8e4, transparent 70%), radial-gradient(30% 60% at 60% 15%, #c8dcff, transparent 70%), #f4f4f5; }
+.p-fx-tile { width: 128px; height: 72px; border-radius: 16px; background: #fff; }
+.p-fx-text { font-size: 40px; font-weight: 600; color: #fff; }
+.p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-chips code { padding: 3px 8px; border: 1px solid var(--p-rule); border-radius: 8px; background: var(--p-card); font-size: 12px; }
 .p-note { margin: 16px 0 0; padding: 14px 18px; border: 1px solid var(--p-rule); border-radius: 14px; background: var(--p-card); color: var(--p-ink-2); font-size: 14px; }
 </style>
 </head>
@@ -378,6 +412,165 @@ const jsSnippet = (c) => `// ${c.name}: run once after the markup is on the page
 const cssWithDeps = (c) => [c, ...depsOf(c)].map((x) => `/* ${x.name} */\n${x.css}`).join("\n\n");
 const bundleCss = () => [`@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");`, DATA.tokens.trim(), ...COMPONENTS.map((c) => `/* ${c.cat.name} · ${c.name} */\n${c.css}`)].join("\n\n") + "\n";
 
+/* ---------- Reading a component's CSS: specs, palette, effects (the side-nav handoff, for every component) ---------- */
+const TOKMAP = new Map(allTokens.map((t) => [t.name, t.value]));
+const TOKORDER = new Map(allTokens.map((t, i) => [t.name, i]));
+const HELPERS = DATA.tokens.slice(DATA.tokens.search(/\n\}\s*\n/) + 2).trim();
+function splitDecls(body) {
+  const out = [];
+  let depth = 0, quote = "", start = 0;
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (quote) { if (ch === quote && body[i - 1] !== "\\") quote = ""; continue; }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    else if (ch === ";" && depth === 0) { out.push(body.slice(start, i)); start = i + 1; }
+  }
+  out.push(body.slice(start));
+  return out.map((d) => {
+    const k = d.indexOf(":");
+    return k < 0 ? null : { p: d.slice(0, k).trim().toLowerCase(), v: d.slice(k + 1).trim().replace(/\s+/g, " ") };
+  }).filter((d) => d && d.p && d.v);
+}
+function parseCss(css) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [];
+  (function walk(t, media) {
+    let i = 0;
+    while (i < t.length) {
+      const open = t.indexOf("{", i);
+      if (open < 0) break;
+      const prelude = t.slice(i, open).trim();
+      let depth = 1, j = open + 1;
+      while (j < t.length && depth) { if (t[j] === "{") depth++; else if (t[j] === "}") depth--; j++; }
+      const body = t.slice(open + 1, j - 1);
+      if (/^@(keyframes|-webkit-keyframes|font-face|property)/.test(prelude)) { /* not a spec */ }
+      else if (prelude.startsWith("@")) walk(body, prelude.replace(/\s+/g, " "));
+      else if (!body.includes("{")) rules.push({ sel: prelude.replace(/\s+/g, " "), media, decls: splitDecls(body) });
+      i = j;
+    }
+  })(text, "");
+  return rules;
+}
+const VAR_RE = /var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g;
+function resolveVars(v, map, depth = 0) {
+  if (depth > 8 || !v.includes("var(")) return v;
+  return v.replace(VAR_RE, (m, n, fb) => (map.has(n) ? resolveVars(map.get(n), map, depth + 1) : fb != null ? resolveVars(fb.trim(), map, depth + 1) : m));
+}
+function tokensReached(v, map, seen = new Set()) {
+  for (const [, n] of v.matchAll(VAR_RE)) {
+    if (seen.has(n)) continue;
+    seen.add(n);
+    if (map.has(n)) tokensReached(map.get(n), map, seen);
+  }
+  return seen;
+}
+const COLOUR_RE = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\((?:[^()]|\([^()]*\))*\)/g;
+const SKIP = /^(display|position|flex|flex-[\w-]+|order|align-[\w-]+|justify-[\w-]+|place-[\w-]+|cursor|overflow|overflow-[\w-]+|white-space|pointer-events|z-index|appearance|-webkit-[\w-]+|-moz-[\w-]+|user-select|list-style|list-style-[\w-]+|box-sizing|vertical-align|isolation|will-change|contain|resize|scroll-[\w-]+|scrollbar-[\w-]+|touch-action|text-overflow|text-align|word-break|overflow-wrap|hyphens|content|visibility|object-fit|transform-origin|backface-visibility|font-family|font-feature-settings|text-rendering|font-synthesis|outline-style|clip|clip-path|inset-inline|inset-block|margin-inline|margin-block|counter-[\w-]+|table-layout|border-collapse|border-spacing)$/;
+const LABEL = {
+  height: "Height", "min-height": "Min height", "max-height": "Max height", width: "Width", "min-width": "Min width", "max-width": "Max width",
+  padding: "Padding", "padding-top": "Padding top", "padding-right": "Padding right", "padding-bottom": "Padding bottom", "padding-left": "Padding left", "padding-inline": "Padding sides", "padding-block": "Padding top and bottom",
+  margin: "Margin", "margin-top": "Margin top", "margin-right": "Margin right", "margin-bottom": "Margin bottom", "margin-left": "Margin left",
+  gap: "Gap", "row-gap": "Row gap", "column-gap": "Column gap", "border-radius": "Radius", "font-size": "Text size", "font-weight": "Weight", "line-height": "Line height",
+  "letter-spacing": "Tracking", color: "Text colour", background: "Fill", "background-color": "Fill", "background-image": "Image", "background-size": "Image size", "background-position": "Image position",
+  border: "Stroke", "border-top": "Stroke top", "border-right": "Stroke right", "border-bottom": "Stroke bottom", "border-left": "Stroke left", "border-color": "Stroke colour", "border-width": "Stroke width", "border-style": "Stroke style",
+  outline: "Outline", "outline-offset": "Outline offset", "outline-color": "Outline colour", "box-shadow": "Shadow", "backdrop-filter": "Backdrop", filter: "Filter", opacity: "Opacity", transform: "Transform",
+  transition: "Transition", "transition-duration": "Duration", animation: "Animation", fill: "SVG fill", stroke: "SVG stroke", "stroke-width": "SVG stroke width", "stroke-dasharray": "Dash", "stroke-linecap": "Line cap",
+  top: "Top", right: "Right", bottom: "Bottom", left: "Left", inset: "Inset", "grid-template-columns": "Columns", "grid-template-rows": "Rows", "text-transform": "Case",
+  "text-decoration": "Underline", "text-decoration-color": "Underline colour", "text-decoration-thickness": "Underline weight", "text-underline-offset": "Underline offset",
+  "caret-color": "Caret", "accent-color": "Accent", "font-variant-numeric": "Numerals", "aspect-ratio": "Ratio", "font-style": "Style", "mask-image": "Mask", mask: "Mask", "text-shadow": "Text shadow",
+  "mix-blend-mode": "Blend", rotate: "Rotate", scale: "Scale", translate: "Move", "stroke-dashoffset": "Dash offset",
+};
+const USE = { color: "text", background: "fill", "background-color": "fill", "background-image": "fill", border: "stroke", "border-color": "stroke", "border-top": "stroke", "border-bottom": "stroke", "border-left": "stroke", "border-right": "stroke", outline: "outline", "outline-color": "outline", "box-shadow": "shadow", fill: "SVG fill", stroke: "SVG stroke", "caret-color": "caret", "text-decoration-color": "underline", "text-decoration": "underline", "accent-color": "accent", "text-shadow": "text shadow", filter: "filter" };
+const firstSel = (sel) => sel.split(",").map((s) => s.trim()).find((s) => !/\.is-(hover|focus|active)\b/.test(s)) || sel.split(",")[0].trim();
+function analyse(c) {
+  const all = [c, ...depsOf(c)];
+  const rules = parseCss(c.css);
+  const local = new Map(TOKMAP);
+  for (const x of all) for (const r of parseCss(x.css)) for (const d of r.decls) if (d.p.startsWith("--")) local.set(d.p, d.v);
+  // Specs: every rule, read out.
+  const specs = rules.map((r) => ({ sel: firstSel(r.sel), media: r.media, decls: r.decls.filter((d) => !SKIP.test(d.p) && d.v !== "none" || ["box-shadow", "transform", "filter", "border", "outline"].includes(d.p) && d.v === "none").map((d) => ({ ...d, r: resolveVars(d.v, local) })) })).filter((r) => r.decls.length);
+  // Palette: colour tokens it reaches, with what each is used for; colours written in directly.
+  const pal = new Map(), raw = new Map();
+  const addUse = (m, key, use) => { if (!m.has(key)) m.set(key, new Set()); m.get(key).add(use); };
+  for (const r of rules) for (const d of r.decls) {
+    const use = `${USE[d.p] || (LABEL[d.p] || d.p).toLowerCase()} · ${firstSel(r.sel)}`;
+    for (const n of tokensReached(d.v, local)) if (n.startsWith("--color-")) addUse(pal, n, use);
+    if (d.p.startsWith("--")) continue;
+    const literal = d.v.replace(VAR_RE, "");
+    if (!/shadow|filter/.test(d.p)) for (const col of literal.match(COLOUR_RE) || []) addUse(raw, col.toLowerCase(), use);
+  }
+  // Effects: gradients, shadows, blur and filters, resolved so they render anywhere.
+  const fx = new Map();
+  for (const r of rules) for (const d of r.decls) {
+    if (d.p.startsWith("--") || d.v === "none") continue;
+    const resolved = resolveVars(d.v, local);
+    const isFx = /^(box-shadow|backdrop-filter|filter|text-shadow|mask-image|mask)$/.test(d.p) || /gradient\(/.test(resolved);
+    if (!isFx) continue;
+    const key = `${d.p}|${resolved}`;
+    if (!fx.has(key)) fx.set(key, { p: d.p, v: d.v, r: resolved, sels: new Set() });
+    fx.get(key).sels.add(firstSel(r.sel));
+  }
+  // Icon sizes, from rules that size an icon.
+  const sizes = new Set();
+  for (const r of rules) if (/dg-icon|svg|__icon|-icon\b/.test(r.sel)) for (const d of r.decls) if (/^(width|height|font-size)$/.test(d.p)) sizes.add(resolveVars(d.v, local));
+  // Tokens it needs, so a copy can stand alone.
+  const used = new Set();
+  for (const x of all) for (const r of parseCss(x.css)) for (const d of r.decls) for (const n of tokensReached(d.v, local)) if (TOKMAP.has(n)) used.add(n);
+  return { specs, pal, raw, fx: [...fx.values()], sizes: [...sizes], used: [...used].sort((a, b) => TOKORDER.get(a) - TOKORDER.get(b)) };
+}
+function standaloneCss(c, a) {
+  const root = `:root {\n${a.used.map((n) => `  ${n}: ${TOKMAP.get(n)};`).join("\n")}\n}`;
+  return [`/* ${c.name}, with only the tokens it uses. Figtree from Google Fonts. */`, `@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");`, root, HELPERS, ...[...depsOf(c), c].map((x) => `/* ${x.name} */\n${x.css}`)].join("\n\n") + "\n";
+}
+const bare = (v) => v.replace(/var\(\s*(--[\w-]+)\s*\)/g, "$1");
+const showVal = (d) => `<code>${esc(bare(d.v))}</code>${d.r !== d.v ? `<i>${esc(d.r)}</i>` : ""}`;
+function fxPreview(f) {
+  const p = f.p, v = esc(f.r);
+  if (p === "box-shadow") return `<div class="p-fx-ground"><div class="p-fx-tile" style="box-shadow:${v}"></div></div>`;
+  if (p === "backdrop-filter") return `<div class="p-fx-ground is-colour"><div class="p-fx-tile" style="background:rgb(255 255 255 / .35);-webkit-backdrop-filter:${v};backdrop-filter:${v}"></div></div>`;
+  if (p === "filter") return `<div class="p-fx-ground"><div class="p-fx-tile" style="background:#5546e0;filter:${v}"></div></div>`;
+  if (p === "text-shadow") return `<div class="p-fx-ground"><b class="p-fx-text" style="text-shadow:${v}">Ag</b></div>`;
+  if (/^mask/.test(p)) return `<div class="p-fx-ground"><div class="p-fx-tile" style="background:#5546e0;-webkit-mask-image:${v};mask-image:${v}"></div></div>`;
+  return `<div class="p-fx-ground"><div class="p-fx-tile" style="background:${v}"></div></div>`;
+}
+function renderDetail(c) {
+  const a = analyse(c);
+  const usesList = (set) => { const xs = [...set]; return `<ul>${xs.slice(0, 4).map((u) => `<li>${esc(u)}</li>`).join("")}${xs.length > 4 ? `<li>and ${xs.length - 4} more</li>` : ""}</ul>`; };
+  const pal = [...a.pal.entries()].sort((x, y) => TOKORDER.get(x[0]) - TOKORDER.get(y[0]));
+  const icons = (c.icons || []).map((n) => DATA.icons.find((i) => i.name === n)).filter(Boolean);
+  return `
+    <h2 class="p-h2" id="specs-${c.id}">Specs</h2>
+    <p class="p-deps p-sub">Every rule in the CSS, read out. The token or value as written, then what it comes to in the app.</p>
+    <div class="p-specs scroll"><table><tbody>${a.specs.map((r) => `
+      <tr><th scope="row"><code>${esc(r.sel)}</code>${r.media ? `<small>${esc(r.media)}</small>` : ""}</th>
+      <td>${r.decls.map((d) => `<span class="p-kv"><b>${esc(LABEL[d.p] || d.p)}</b>${showVal(d)}</span>`).join("")}</td></tr>`).join("")}
+    </tbody></table></div>
+    <h2 class="p-h2" id="palette-${c.id}">Palette</h2>
+    <p class="p-deps p-sub">Semantic colours only. Click a swatch to copy its variable.</p>
+    ${pal.length ? `<div class="p-swatches">${pal.map(([n, uses]) => `
+      <button class="p-swatch" type="button" data-clip="${clip(`var(${n})`, `var(${n})`)}" aria-label="Copy var(${n})">
+        <i><span style="background:var(${n})"></span></i>
+        <div><b>${esc(n)}</b><code>${esc(TOKMAP.get(n) || "")}</code>${usesList(uses)}</div>
+      </button>`).join("")}</div>` : `<p class="p-note">No colour tokens: it takes its colours from where it sits.</p>`}
+    ${a.raw.size ? `<h3 class="p-h3">Written in directly</h3><p class="p-deps p-sub">One-off values with no token yet.</p><div class="p-swatches">${[...a.raw.entries()].map(([col, uses]) => `
+      <button class="p-swatch" type="button" data-clip="${clip(col, col)}" aria-label="Copy ${esc(col)}"><i><span style="background:${esc(col)}"></span></i><div><b>${esc(col)}</b>${usesList(uses)}</div></button>`).join("")}</div>` : ""}
+    ${a.fx.length ? `<h2 class="p-h2" id="effects-${c.id}">Gradients and effects</h2>
+    <p class="p-deps p-sub">Shadows, gradients, blur and filters, drawn on their own. Click one to copy the declaration.</p>
+    <div class="p-fx">${a.fx.map((f) => `
+      <button class="p-fx-card" type="button" data-clip="${clip(`${f.p}: ${f.v};`, `the ${LABEL[f.p] || f.p} declaration`)}" aria-label="Copy ${esc(f.p)}">
+        ${fxPreview(f)}
+        <div><b>${esc(LABEL[f.p] || f.p)}</b><small>${esc([...f.sels].slice(0, 2).join(", "))}${f.sels.size > 2 ? ` and ${f.sels.size - 2} more` : ""}</small><code>${esc(bare(f.v))}</code>${f.r !== f.v ? `<i>${esc(f.r)}</i>` : ""}</div>
+      </button>`).join("")}</div>` : ""}
+    ${icons.length ? `<h2 class="p-h2" id="icons-${c.id}">Icons</h2>
+    <p class="p-deps p-sub">Phosphor Icons in the current text colour${a.sizes.length ? `, at ${a.sizes.map(esc).join(", ")}` : ""}. Click one to copy its SVG.</p>
+    <div class="p-icons">${icons.map((i) => `<button class="p-icon" type="button" data-clip="${clip(i.regular, `the ${i.name} icon`)}" aria-label="Copy the ${esc(i.name)} icon"><span>${i.regular}${i.fill || ""}</span><b>${esc(i.name)}</b></button>`).join("")}</div>` : ""}
+    <h2 class="p-h2" id="tokens-${c.id}">Tokens it uses</h2>
+    <p class="p-deps p-sub">${a.used.length} tokens. Copy standalone CSS gives you these, the shared helpers and the component, with nothing else needed.</p>
+    <div class="p-chips">${a.used.map((n) => `<code title="${esc(TOKMAP.get(n))}">${esc(n)}</code>`).join("")}</div>`;
+}
+
 /* ---------- Views ---------- */
 const view = $("#view");
 function renderStart() {
@@ -417,6 +610,7 @@ function renderStart() {
       </ul></div>
       <div class="p-panel"><h3>Where it comes from</h3><ul>
         <li>Each component is read from the DATAGs app, file by file. Its page names the source file.</li>
+        <li>Every component page has the same sections as the side-nav handoff: States, Specs, Palette, Gradients and effects, Icons, Tokens and Code. Specs and Palette are read from the component's own CSS, so they always match it.</li>
         <li>The library lives in the repo under <code>design-system/library</code>. When a component is added or changes in the app, its entry is updated and the build runs again: <code>node design-system/library/build.mjs</code>.</li>
         <li>This copy was built on ${esc(DATA.built)}. Light theme only, as in the app.</li>
       </ul></div>
@@ -442,13 +636,14 @@ function renderComponent(c) {
     <p class="p-lede">${esc(c.summary)}</p>
     <p class="p-meta"><span>${c.examples.length} states</span>${c.source ? `<span>From the app: <code>${esc(c.source)}</code></span>` : ""}</p>
     <div class="p-actions">
-      <button class="p-btn" type="button" data-clip="${clip(c.css, `${c.name} CSS`)}">${ICON.copy}Copy CSS</button>
-      ${deps.length ? `<button class="p-btn p-btn--ghost" type="button" data-clip="${clip(cssWithDeps(c), `${c.name} CSS with what it uses`)}">${ICON.copy}Copy CSS with what it uses</button>` : ""}
+      <button class="p-btn" type="button" data-clip="${clip(standaloneCss(c, analyse(c)), `${c.name} standalone CSS`)}">${ICON.copy}Copy standalone CSS</button>
+      <button class="p-btn p-btn--ghost" type="button" data-clip="${clip(c.css, `${c.name} CSS`)}">${ICON.copy}Copy CSS only</button>
       ${c.js ? `<button class="p-btn p-btn--ghost" type="button" data-clip="${clip(jsSnippet(c), `${c.name} JS`)}">${ICON.copy}Copy JS</button>` : ""}
-      <a class="p-btn p-btn--ghost" href="#code-${c.id}">${ICON.code}See the code</a>
+
     </div>
-    ${deps.length ? `<p class="p-deps">Also uses ${deps.map((d) => `<a href="#${d.id}">${esc(d.name)}</a>`).join(", ")}. Every component needs the tokens.</p>` : `<p class="p-deps">Needs only the tokens.</p>`}
-    <h2 class="p-h2">States</h2>
+    ${deps.length ? `<p class="p-deps">Also uses ${deps.map((d) => `<a href="#${d.id}">${esc(d.name)}</a>`).join(", ")}. Standalone CSS includes them and the tokens.</p>` : `<p class="p-deps">Needs only the tokens. Standalone CSS includes them.</p>`}
+    <nav class="p-jump" aria-label="On this page">${[["states", "States"], ["specs", "Specs"], ["palette", "Palette"], ["effects", "Gradients and effects"], ["icons", "Icons"], ["tokens", "Tokens"], ["code", "Code"]].map(([k, t]) => `<a href="#${k}-${c.id}" data-jump>${t}</a>`).join("")}</nav>
+    <h2 class="p-h2" id="states-${c.id}">States</h2>
     <div class="p-states">${c.examples.map((ex, i) => `
       <article class="p-state${ex.width >= 420 ? " is-wide" : ""}" aria-label="${esc(ex.name)}">
         <div class="p-stage" data-stage="${esc(ex.stage || c.stage)}"><div class="p-box" data-i="${i}" style="${ex.width ? `max-width:${ex.width}px;` : ""}"></div></div>
@@ -466,6 +661,7 @@ function renderComponent(c) {
       ${c.guidelines.length ? `<div class="p-panel"><h3>Using it</h3><ul>${c.guidelines.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
       ${c.a11y.length ? `<div class="p-panel"><h3>Accessibility</h3><ul>${c.a11y.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
     </div>` : ""}
+    ${renderDetail(c)}
     <h2 class="p-h2" id="code-${c.id}">Code</h2>
     <div class="p-code"><div class="p-code-head"><p>CSS<small>needs tokens.css</small></p><button class="p-btn p-btn--sm" type="button" data-clip="${clip(c.css, `${c.name} CSS`)}">${ICON.copy}Copy CSS</button></div><pre><code>${esc(c.css)}</code></pre></div>
     ${c.js ? `<div class="p-code"><div class="p-code-head"><p>JS<small>vanilla, no dependencies</small></p><button class="p-btn p-btn--sm" type="button" data-clip="${clip(jsSnippet(c), `${c.name} JS`)}">${ICON.copy}Copy JS</button></div><pre><code>${esc(jsSnippet(c))}</code></pre></div>` : ""}
@@ -481,6 +677,11 @@ function renderComponent(c) {
     if (c.js && JS[c.id]) {
       try { JS[c.id](box); } catch (err) { console.warn(`${c.id} behaviour failed`, err); }
     }
+  });
+  view.querySelectorAll("[data-jump]").forEach((a) => {
+    const target = document.getElementById(a.getAttribute("href").slice(1));
+    if (!target) { a.remove(); return; }
+    a.addEventListener("click", (e) => { e.preventDefault(); target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
   });
   view.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {
     const pre = document.getElementById(b.getAttribute("aria-controls"));
@@ -565,10 +766,10 @@ function route() {
   else renderStart();
   document.title = `${c ? c.name : FOUNDATIONS.find((f) => f.id === id)?.name || "Components"} · DATAGs component library`;
   markCurrent();
-  if (!location.hash.startsWith("#code-")) window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 renderNav();
-window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#code-")) route(); });
+window.addEventListener("hashchange", () => route());
 route();
 }
 </script>
