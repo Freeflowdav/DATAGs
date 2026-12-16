@@ -286,7 +286,7 @@ const ICON = {
 };
 
 for (const id of ["side-logo", "top-logo"]) document.getElementById(id).src = DATA.logo;
-const previewHtml = (html) => html.replaceAll('src="datags-logo.png"', `src="${DATA.logo}"`);
+const previewHtml = (html) => Object.entries(DATA.assets || {}).reduce((h, [file, uri]) => h.replaceAll(`src="${file}"`, `src="${uri}"`), html.replaceAll('src="datags-logo.png"', `src="${DATA.logo}"`));
 
 /* ---------- Index ---------- */
 const COMPONENTS = DATA.categories.flatMap((cat) => cat.components.map((c) => ({ ...c, cat })));
@@ -299,11 +299,16 @@ for (const c of COMPONENTS) {
     if (!owner.has(block)) owner.set(block, c.id);
   }
 }
+// Keyframes too: a component may borrow another's animation (the gauge's loading pulse lives with the line chart).
+const keyOwner = new Map();
+for (const c of COMPONENTS) for (const [, name] of c.css.matchAll(/@keyframes\s+([\w-]+)/g)) if (!keyOwner.has(name)) keyOwner.set(name, c.id);
 function depsOf(c) {
   const used = new Set();
   for (const ex of c.examples) for (const [, list] of ex.html.matchAll(/class="([^"]*)"/g)) for (const k of list.split(/\s+/)) if (k.startsWith("dg-")) used.add(k.split("__")[0].split("--")[0]);
   const ids = new Set();
   for (const b of used) { const o = owner.get(b); if (o && o !== c.id) ids.add(o); }
+  const own = new Set([...c.css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
+  for (const [name, o] of keyOwner) if (o !== c.id && !own.has(name) && new RegExp(`animation(-name)?\\s*:[^;]*\\b${name}\\b`).test(c.css)) ids.add(o);
   return [...ids].map((id) => byId.get(id)).filter(Boolean);
 }
 

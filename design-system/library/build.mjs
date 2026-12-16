@@ -55,9 +55,16 @@ function iconSvg(name, weight) {
   return svg;
 }
 const usedIcons = new Set();
+const usedAssets = new Set();
 function inlineIcons(where, text) {
   // {{logo}}: the supplied DATAGs logo. Copied HTML points at datags-logo.png; the portal shows the real image.
   text = text.replace(/\{\{logo\}\}/g, "datags-logo.png");
+  // {{asset:file}}: an image from src/assets. Copied HTML points at the file name; the portal shows the real image.
+  text = text.replace(/\{\{asset:([\w.-]+)\}\}/g, (m, file) => {
+    if (!existsSync(join(APP, "src", "assets", file))) { fail(where, `no src/assets/${file}`); return file; }
+    usedAssets.add(file);
+    return file;
+  });
   return text.replace(/\{\{icon:([A-Za-z0-9]+)(?::(fill|regular|bold))?\}\}/g, (m, name, weight = "regular") => {
     const svg = iconSvg(name, weight);
     if (!svg) {
@@ -187,7 +194,9 @@ writeFileSync(OUT_CSS, bundle);
 
 const icons = [...usedIcons].sort().map((n) => ({ name: n, regular: iconSvg(n, "regular"), fill: iconSvg(n, "fill") }));
 const logo = `data:image/png;base64,${readFileSync(join(APP, "src", "assets", "datags-logo.png")).toString("base64")}`;
-const data = { built: new Date().toISOString().slice(0, 10), tokens, categories, icons, count, exampleCount, logo };
+const MIME = { png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", gif: "image/gif" };
+const assets = Object.fromEntries([...usedAssets].map((f) => [f, `data:${MIME[f.split(".").pop()] || "application/octet-stream"};base64,${readFileSync(join(APP, "src", "assets", f)).toString("base64")}`]));
+const data = { built: new Date().toISOString().slice(0, 10), tokens, categories, icons, count, exampleCount, logo, assets };
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const template = readFileSync(join(HERE, "portal.template.html"), "utf8");
 const componentCss = categories.flatMap((c) => c.components.map((x) => x.css)).join("\n\n");
@@ -205,3 +214,10 @@ const portal = template
   .replace("__DATA__", () => json);
 writeFileSync(OUT_PORTAL, portal);
 console.log(`wrote ${relative(APP, OUT_PORTAL)} (${Math.round(portal.length / 1024)} KB) and ${relative(APP, OUT_CSS)} (${Math.round(bundle.length / 1024)} KB)`);
+
+// The public copy: Vite copies public/ into the site as is, so the deployed app serves the library at /library/.
+const OUT_SITE = join(APP, "public", "library");
+mkdirSync(OUT_SITE, { recursive: true });
+writeFileSync(join(OUT_SITE, "index.html"), portal);
+writeFileSync(join(OUT_SITE, "datags.css"), bundle);
+console.log(`wrote ${relative(APP, OUT_SITE)}/ (index.html and datags.css), served at /library/ on the deployed site`);

@@ -67,6 +67,14 @@ gives the component, anything it composes, the shared helpers and only the token
   the SVG as `<svg class="dg-icon" viewBox="0 0 256 256" aria-hidden="true">`. Size icons in the component CSS.
 - **Logo.** Write `<img src="{{logo}}" alt="DATAGs" width="121" height="32">`. Copied HTML points at
   `datags-logo.png` (the file is `src/assets/datags-logo.png`); the portal shows the real logo.
+- **Images.** Write `{{asset:register-haze.webp}}` for any file in `src/assets`. Copied HTML points at the file
+  name; the portal shows the real image.
+- **Publishing.** The build also writes `public/library/index.html` and `datags.css`. Vite copies `public/` into
+  the site, so once that copy is committed and deployed, the library is at `/library/` on the app's own address.
+  Netlify serves real files before the single-page redirect, so `/library/` never falls through to the app.
+- **Login story.** Its chapters are the app's SVG, captured into `components/login-story.frames.mjs`. After the
+  story changes, run `node design-system/library/capture-login-story.mjs http://localhost:<port>/register` with the
+  dev server up, then build.
 - **Composing.** Examples may use another component's classes (a header uses the copy chip and icon button);
   say so in that component's guidelines.
 - **States.** Show every state the app has: default, hover, focus, active or selected, disabled, loading,
