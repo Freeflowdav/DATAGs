@@ -271,7 +271,7 @@ export default {
   <div class="dg-page-title__row">
     <div class="dg-page-title__text">
       <h1 class="dg-page-title__h1">Report</h1>
-      <p class="dg-page-title__sub">Your assessment reports, one section per KPI.</p>
+      <p class="dg-page-title__sub">Your company’s assessment reports.</p>
     </div>
     <div class="dg-page-title__action">
       <button class="dg-btn dg-btn--secondary dg-btn--sm" type="button">{{icon:ArrowClockwise}}Check for new filings</button>
@@ -1738,6 +1738,7 @@ export default {
       source: "src/components/datags/kpi-section.tsx (KpiSection, ComingSoonKpis) · kpi/metric-section.tsx (MetricSection, MetricGroupSection, MedianFact, MetricNotes)",
       guidelines: [
         "One section per KPI, headed by its pill (KPI RFH) and name. A KPI that isn't live keeps its place with a dashed Coming soon card.",
+        "Only the KPI pages are divided this way. The Report page isn't: its reports cover the whole company, so they carry no KPI pill or heading.",
         "On KPI pages every group uses the same violet; groups differ by icon and heading, never by shade.",
         "A metric leads with its current value, the largest figure. With no target it is an observation: no health pill, the cohort median instead.",
         "The coral asterisk after a metric's name is the report's block marker, as in the app.",
@@ -2004,31 +2005,21 @@ export default {
       source: "src/components/datags/report/report-index.tsx (ReportIndex, ReportIndexSelect) · src/pages/Report.tsx",
       guidelines: [
         "An index, not tabs: the report is one long read, and the index shows where you are and what's next without hiding anything.",
+        "The reports are the company's, not one KPI's, so each one is a top-level entry with no KPI heading above it. Its caret opens and closes its blocks.",
         "The section being read gets aria-current=\"location\" from the scroll-spy; its parent stays dark with a violet number (is-parent).",
         "Sections not built yet keep their place in the order, greyed, with a clock and Coming soon in words.",
         "From 1280px it is a 232px sticky column left of the report. Narrower, the same list is a sticky select; upcoming sections are disabled options.",
       ],
       a11y: [
-        "A <nav> labelled In this report. KPI headings and section carets are buttons with aria-expanded and aria-controls.",
+        "A <nav> labelled In this report. Each report's caret is a button with aria-expanded and aria-controls, labelled Collapse or Expand and the report's name.",
         "The select has a visible label and jumps to the chosen section.",
       ],
       stage: "canvas",
       css: String.raw`.dg-report-index { color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-base); }
 .dg-report-index__title { margin: 0 0 var(--space-3); padding: 0 var(--space-3); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: 500; }
-.dg-report-index__groups { display: flex; flex-direction: column; gap: var(--space-6); }
-.dg-report-index__group-toggle {
-  display: flex; align-items: flex-start; gap: var(--space-2); width: 100%; padding: var(--space-1) var(--space-3);
-  border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) ease;
-}
-.dg-report-index__group-toggle:hover, .dg-report-index__group-toggle.is-hover { background: rgb(18 17 24 / 0.03); } /* ink at 3%: no token */
-.dg-report-index__group-text { flex: 1; min-width: 0; }
-.dg-report-index__group-label { display: block; color: var(--color-text-tertiary); font-size: var(--text-sm); }
-.dg-report-index__group-name { display: block; font-size: var(--text-md); font-weight: 500; }
 .dg-report-index__caret { display: grid; flex: none; width: 14px; height: 14px; font-size: 14px; color: var(--color-text-tertiary); transition: transform var(--dur-fast) ease; }
-.dg-report-index__group-toggle .dg-report-index__caret { margin-top: 10px; }
-.dg-report-index__group-toggle:hover .dg-report-index__caret, .dg-report-index__group-toggle.is-hover .dg-report-index__caret { color: var(--color-text); }
 .dg-report-index [aria-expanded="false"] > .dg-report-index__caret { transform: rotate(-90deg); }
-.dg-report-index__list { display: flex; flex-direction: column; gap: 2px; margin: var(--space-2) 0 0; padding: 0; border-left: 1px solid var(--color-border); list-style: none; }
+.dg-report-index__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; border-left: 1px solid var(--color-border); list-style: none; }
 .dg-report-index__sublist { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 var(--space-1); padding: 0; list-style: none; }
 .dg-report-index__list[hidden], .dg-report-index__sublist[hidden] { display: none; }
 .dg-report-index__item { position: relative; }
@@ -2051,7 +2042,7 @@ export default {
   border: 0; border-radius: 6px; background: none; color: var(--color-text-tertiary); cursor: pointer; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .dg-report-index__sub-toggle:hover, .dg-report-index__sub-toggle.is-hover { background: rgb(18 17 24 / 0.05); color: var(--color-text); }
-.dg-report-index__group-toggle:focus-visible, .dg-report-index__group-toggle.is-focus, .dg-report-index__sub-toggle:focus-visible, .dg-report-index__sub-toggle.is-focus { outline: 2px solid var(--color-focus-quiet); outline-offset: 1px; }
+.dg-report-index__sub-toggle:focus-visible, .dg-report-index__sub-toggle.is-focus { outline: 2px solid var(--color-focus-quiet); outline-offset: 1px; }
 .dg-report-index__coming { display: flex; align-items: flex-start; gap: var(--space-2-5); padding: var(--space-1-5) var(--space-2) var(--space-1-5) var(--space-3); color: var(--color-text-tertiary); font-size: var(--text-md); line-height: 1.375; }
 .dg-report-index__soon { display: flex; align-items: center; gap: var(--space-1); margin-top: 2px; font-size: var(--text-sm); }
 .dg-report-index__soon .dg-icon { width: 12px; height: 12px; }
@@ -2073,7 +2064,7 @@ export default {
 .dg-report-select__field > .dg-icon { position: absolute; top: 50%; right: var(--space-3); width: 16px; height: 16px; color: var(--color-text-tertiary); pointer-events: none; transform: translateY(-50%); }`,
       js: String.raw`const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const jump = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); };
-root.querySelectorAll(".dg-report-index__group-toggle, .dg-report-index__sub-toggle").forEach((btn) => {
+root.querySelectorAll(".dg-report-index__sub-toggle").forEach((btn) => {
   btn.addEventListener("click", () => {
     const open = btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", String(open));
@@ -2103,70 +2094,77 @@ root.querySelectorAll(".dg-report-select__control").forEach((sel) => sel.addEven
           width: 260,
           html: String.raw`<nav class="dg-report-index" aria-labelledby="dg-ex-ri1-title">
   <p class="dg-report-index__title" id="dg-ex-ri1-title">In this report</p>
-  <div class="dg-report-index__groups">
-    <section aria-label="KPI RFH Revenue &amp; Financial Health">
-      <button class="dg-report-index__group-toggle" type="button" aria-expanded="true" aria-controls="dg-ex-ri1-list"><span class="dg-report-index__group-text"><span class="dg-report-index__group-label">KPI RFH</span><span class="dg-report-index__group-name">Revenue &amp; Financial Health</span></span><span class="dg-report-index__caret">{{icon:CaretDown}}</span><span class="dg-sr-only">Collapse</span></button>
-      <ol class="dg-report-index__list" id="dg-ex-ri1-list">
-        <li class="dg-report-index__item">
-          <a class="dg-report-index__link dg-report-index__link--has-sub is-parent" href="#rfh-financial-gap"><span class="dg-report-index__num" aria-hidden="true">01</span><span>Financial gap and opportunity</span></a>
-          <button class="dg-report-index__sub-toggle" type="button" aria-expanded="true" aria-controls="dg-ex-ri1-gap" aria-label="Collapse Financial gap and opportunity" data-title="Financial gap and opportunity"><span class="dg-report-index__caret">{{icon:CaretDown}}</span></button>
-          <ol class="dg-report-index__sublist" id="dg-ex-ri1-gap">
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-break-even" aria-current="location">Break-even</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-waterfall">Where revenue went</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-plan">Deck vs filed</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-peers">How you compare</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-actions">Where to act</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-data">Improve this read</a></li>
-          </ol>
-        </li>
-        <li class="dg-report-index__item">
-          <a class="dg-report-index__link dg-report-index__link--has-sub" href="#rfh-claims"><span class="dg-report-index__num" aria-hidden="true">02</span><span>Market claims and market size</span></a>
-          <button class="dg-report-index__sub-toggle" type="button" aria-expanded="false" aria-controls="dg-ex-ri1-claims" aria-label="Expand Market claims and market size" data-title="Market claims and market size"><span class="dg-report-index__caret">{{icon:CaretDown}}</span></button>
-          <ol class="dg-report-index__sublist" id="dg-ex-ri1-claims" hidden>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-claims">Claims against our data</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-detail">Claim by claim</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-sizes">TAM, SAM and SOM</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-customers">Who the deck sells to</a></li>
-            <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-fixes">What to fix</a></li>
-          </ol>
-        </li>
-        <li class="dg-report-index__coming"><span class="dg-report-index__num" aria-hidden="true">03</span><span>Growth drivers<span class="dg-report-index__soon">{{icon:Clock}}Coming soon</span></span></li>
-        <li class="dg-report-index__coming"><span class="dg-report-index__num" aria-hidden="true">04</span><span>Unit economics and pricing<span class="dg-report-index__soon">{{icon:Clock}}Coming soon</span></span></li>
+  <ol class="dg-report-index__list">
+    <li class="dg-report-index__item">
+      <a class="dg-report-index__link dg-report-index__link--has-sub is-parent" href="#rfh-financial-gap"><span class="dg-report-index__num" aria-hidden="true">01</span><span>Financial gap and opportunity</span></a>
+      <button class="dg-report-index__sub-toggle" type="button" aria-expanded="true" aria-controls="dg-ex-ri1-gap" aria-label="Collapse Financial gap and opportunity" data-title="Financial gap and opportunity"><span class="dg-report-index__caret">{{icon:CaretDown}}</span></button>
+      <ol class="dg-report-index__sublist" id="dg-ex-ri1-gap">
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-break-even" aria-current="location">Break-even</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-waterfall">Where revenue went</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-plan">Deck vs filed</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-peers">How you compare</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-actions">Where to act</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-data">Improve this read</a></li>
       </ol>
-    </section>
-  </div>
+    </li>
+    <li class="dg-report-index__item">
+      <a class="dg-report-index__link dg-report-index__link--has-sub" href="#rfh-claims"><span class="dg-report-index__num" aria-hidden="true">02</span><span>Market claims and market size</span></a>
+      <button class="dg-report-index__sub-toggle" type="button" aria-expanded="false" aria-controls="dg-ex-ri1-claims" aria-label="Expand Market claims and market size" data-title="Market claims and market size"><span class="dg-report-index__caret">{{icon:CaretDown}}</span></button>
+      <ol class="dg-report-index__sublist" id="dg-ex-ri1-claims" hidden>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-claims">Claims against our data</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-detail">Claim by claim</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-sizes">TAM, SAM and SOM</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-customers">Who the deck sells to</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-fixes">What to fix</a></li>
+      </ol>
+    </li>
+    <li class="dg-report-index__coming"><span class="dg-report-index__num" aria-hidden="true">03</span><span>Growth drivers<span class="dg-report-index__soon">{{icon:Clock}}Coming soon</span></span></li>
+    <li class="dg-report-index__coming"><span class="dg-report-index__num" aria-hidden="true">04</span><span>Unit economics and pricing<span class="dg-report-index__soon">{{icon:Clock}}Coming soon</span></span></li>
+  </ol>
 </nav>`,
         },
         {
-          name: "Group collapsed",
+          name: "Reports collapsed",
+          note: "Each report's caret hides its blocks; the reports themselves always stay listed. Click a caret to open one.",
           width: 260,
           html: String.raw`<nav class="dg-report-index" aria-labelledby="dg-ex-ri2-title">
   <p class="dg-report-index__title" id="dg-ex-ri2-title">In this report</p>
-  <section aria-label="KPI RFH Revenue &amp; Financial Health">
-    <button class="dg-report-index__group-toggle" type="button" aria-expanded="false" aria-controls="dg-ex-ri2-list"><span class="dg-report-index__group-text"><span class="dg-report-index__group-label">KPI RFH</span><span class="dg-report-index__group-name">Revenue &amp; Financial Health</span></span><span class="dg-report-index__caret">{{icon:CaretDown}}</span><span class="dg-sr-only">Expand</span></button>
-    <ol class="dg-report-index__list" id="dg-ex-ri2-list" hidden>
-      <li class="dg-report-index__item"><a class="dg-report-index__link" href="#rfh-financial-gap"><span class="dg-report-index__num" aria-hidden="true">01</span><span>Financial gap and opportunity</span></a></li>
-    </ol>
-  </section>
+  <ol class="dg-report-index__list">
+    <li class="dg-report-index__item">
+      <a class="dg-report-index__link dg-report-index__link--has-sub" href="#rfh-financial-gap" aria-current="location"><span class="dg-report-index__num" aria-hidden="true">01</span><span>Financial gap and opportunity</span></a>
+      <button class="dg-report-index__sub-toggle" type="button" aria-expanded="false" aria-controls="dg-ex-ri2-gap" aria-label="Expand Financial gap and opportunity" data-title="Financial gap and opportunity"><span class="dg-report-index__caret">{{icon:CaretDown}}</span></button>
+      <ol class="dg-report-index__sublist" id="dg-ex-ri2-gap" hidden>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-break-even">Break-even</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-waterfall">Where revenue went</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-gap-block-plan">Deck vs filed</a></li>
+      </ol>
+    </li>
+    <li class="dg-report-index__item">
+      <a class="dg-report-index__link dg-report-index__link--has-sub" href="#rfh-claims"><span class="dg-report-index__num" aria-hidden="true">02</span><span>Market claims and market size</span></a>
+      <button class="dg-report-index__sub-toggle" type="button" aria-expanded="false" aria-controls="dg-ex-ri2-claims" aria-label="Expand Market claims and market size" data-title="Market claims and market size"><span class="dg-report-index__caret">{{icon:CaretDown}}</span></button>
+      <ol class="dg-report-index__sublist" id="dg-ex-ri2-claims" hidden>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-claims">Claims against our data</a></li>
+        <li><a class="dg-report-index__link dg-report-index__link--sub" href="#rfh-claims-block-sizes">TAM, SAM and SOM</a></li>
+      </ol>
+    </li>
+  </ol>
 </nav>`,
         },
         { name: "Row, hover", pin: "is-hover", width: 260, html: String.raw`<a class="dg-report-index__link" href="#rfh-claims"><span class="dg-report-index__num" aria-hidden="true">02</span><span>Market claims and market size</span></a>` },
         { name: "Row, focus", pin: "is-focus", width: 260, note: "The quiet grey ring used on navigation rows.", html: String.raw`<a class="dg-report-index__link" href="#rfh-claims"><span class="dg-report-index__num" aria-hidden="true">02</span><span>Market claims and market size</span></a>` },
         {
           name: "Phone select",
-          note: "Under 1280px. Upcoming sections are listed but disabled.",
+          note: "Under 1280px. The reports and their blocks in one list, with no KPI group; upcoming sections are listed but disabled.",
           width: 358,
           html: String.raw`<div class="dg-report-select">
   <label class="dg-report-select__label" for="dg-ex-ri3-select">In this report</label>
   <div class="dg-report-select__field">
     <select class="dg-report-select__control" id="dg-ex-ri3-select">
-      <optgroup label="KPI RFH · Revenue &amp; Financial Health">
-        <option value="rfh-financial-gap">01 Financial gap and opportunity</option>
-        <option value="rfh-gap-block-break-even" selected>   Break-even</option>
-        <option value="rfh-gap-block-waterfall">   Where revenue went</option>
-        <option value="rfh-claims">02 Market claims and market size</option>
-        <option value="growth-drivers" disabled>03 Growth drivers (coming soon)</option>
-      </optgroup>
+      <option value="rfh-financial-gap">01 Financial gap and opportunity</option>
+      <option value="rfh-gap-block-break-even" selected>   Break-even</option>
+      <option value="rfh-gap-block-waterfall">   Where revenue went</option>
+      <option value="rfh-claims">02 Market claims and market size</option>
+      <option value="growth-drivers" disabled>03 Growth drivers (coming soon)</option>
     </select>
     {{icon:CaretDown}}
   </div>

@@ -3037,20 +3037,9 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
    ========================================================================================== */
 .dg-report-index { color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-base); }
 .dg-report-index__title { margin: 0 0 var(--space-3); padding: 0 var(--space-3); color: var(--color-text-tertiary); font-size: var(--text-sm); font-weight: 500; }
-.dg-report-index__groups { display: flex; flex-direction: column; gap: var(--space-6); }
-.dg-report-index__group-toggle {
-  display: flex; align-items: flex-start; gap: var(--space-2); width: 100%; padding: var(--space-1) var(--space-3);
-  border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) ease;
-}
-.dg-report-index__group-toggle:hover, .dg-report-index__group-toggle.is-hover { background: rgb(18 17 24 / 0.03); } /* ink at 3%: no token */
-.dg-report-index__group-text { flex: 1; min-width: 0; }
-.dg-report-index__group-label { display: block; color: var(--color-text-tertiary); font-size: var(--text-sm); }
-.dg-report-index__group-name { display: block; font-size: var(--text-md); font-weight: 500; }
 .dg-report-index__caret { display: grid; flex: none; width: 14px; height: 14px; font-size: 14px; color: var(--color-text-tertiary); transition: transform var(--dur-fast) ease; }
-.dg-report-index__group-toggle .dg-report-index__caret { margin-top: 10px; }
-.dg-report-index__group-toggle:hover .dg-report-index__caret, .dg-report-index__group-toggle.is-hover .dg-report-index__caret { color: var(--color-text); }
 .dg-report-index [aria-expanded="false"] > .dg-report-index__caret { transform: rotate(-90deg); }
-.dg-report-index__list { display: flex; flex-direction: column; gap: 2px; margin: var(--space-2) 0 0; padding: 0; border-left: 1px solid var(--color-border); list-style: none; }
+.dg-report-index__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; border-left: 1px solid var(--color-border); list-style: none; }
 .dg-report-index__sublist { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 var(--space-1); padding: 0; list-style: none; }
 .dg-report-index__list[hidden], .dg-report-index__sublist[hidden] { display: none; }
 .dg-report-index__item { position: relative; }
@@ -3073,7 +3062,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   border: 0; border-radius: 6px; background: none; color: var(--color-text-tertiary); cursor: pointer; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .dg-report-index__sub-toggle:hover, .dg-report-index__sub-toggle.is-hover { background: rgb(18 17 24 / 0.05); color: var(--color-text); }
-.dg-report-index__group-toggle:focus-visible, .dg-report-index__group-toggle.is-focus, .dg-report-index__sub-toggle:focus-visible, .dg-report-index__sub-toggle.is-focus { outline: 2px solid var(--color-focus-quiet); outline-offset: 1px; }
+.dg-report-index__sub-toggle:focus-visible, .dg-report-index__sub-toggle.is-focus { outline: 2px solid var(--color-focus-quiet); outline-offset: 1px; }
 .dg-report-index__coming { display: flex; align-items: flex-start; gap: var(--space-2-5); padding: var(--space-1-5) var(--space-2) var(--space-1-5) var(--space-3); color: var(--color-text-tertiary); font-size: var(--text-md); line-height: 1.375; }
 .dg-report-index__soon { display: flex; align-items: center; gap: var(--space-1); margin-top: 2px; font-size: var(--text-sm); }
 .dg-report-index__soon .dg-icon { width: 12px; height: 12px; }
