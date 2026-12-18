@@ -50,7 +50,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
           onClick={() => setSplit((v) => !v)}
           className={cn(
             "inline-flex h-9 items-center rounded-full border px-4 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data",
-            split ? "border-ink bg-ink text-white" : "border-line-2 bg-white text-ink hover:border-ink/30",
+            split ? "btn-ink-selected" : "border-line-2 bg-surface text-ink hover:border-ink/30",
           )}
         >
           Split by stream
@@ -95,7 +95,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
                 </DrawBar>
                 {/* Label at the bar's end, on the leader line */}
                 <motion.span
-                  className="absolute top-1/2 ml-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(20_16_60/0.05),0_4px_12px_-4px_rgb(20_16_60/0.08)] sm:block"
+                  className="absolute top-1/2 ml-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-raise px-3 py-1 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] sm:block"
                   style={{ left: `${pct(r.total)}%` }}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: drawn ? 1 : 0 }}

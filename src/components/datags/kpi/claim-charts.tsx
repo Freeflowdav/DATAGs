@@ -40,7 +40,7 @@ const TYPE: Record<ClaimType, string> = {
 const MODEL: Record<CustomerPoolDTO["model"], string> = { b2c: "B2C", b2b_institution: "B2B", b2g: "B2G", b2b_factory: "B2B" };
 
 type PillTone = React.ComponentProps<typeof Pill>["tone"];
-const TONE_TEXT: Partial<Record<PillTone, string>> = { critical: "text-[#a8321c]", weak: "text-warn", developing: "text-[#7a6400]", healthy: "text-pos", na: "text-na" };
+const TONE_TEXT: Partial<Record<PillTone, string>> = { critical: "text-critical", weak: "text-warn", developing: "text-developing", healthy: "text-pos", na: "text-na" };
 
 /** The founder's words for each outcome. Lower bound, comparison and the two gaps are grey: neutral, never a pass. */
 const VERDICT: Record<ClaimVerdict, { tone: PillTone; label: string }> = {
@@ -65,11 +65,11 @@ const OUTCOMES: Record<Outcome, { title: string; tone: PillTone; note?: string }
 
 /** Tinted chip colours per tone: the reading sits on a wash of its own colour, so it reads as a status, not body text. */
 const CHIP: Partial<Record<PillTone, string>> = {
-  critical: "bg-[#a8321c]/[0.09] text-[#a8321c]",
+  critical: "bg-critical/[0.09] text-critical",
   weak: "bg-warn/[0.09] text-warn",
-  developing: "bg-[#7a6400]/[0.09] text-[#7a6400]",
+  developing: "bg-developing/[0.09] text-developing",
   healthy: "bg-pos/[0.09] text-pos",
-  na: "bg-white text-na ring-1 ring-inset ring-ink/15",
+  na: "bg-surface text-na ring-1 ring-inset ring-ink/15",
 };
 
 /** A status chip: tinted, a dot (hollow for neutral) or an arrow for which way a claim misses. */
@@ -164,7 +164,7 @@ function CompareBars({ check, drawn, instant, delay }: { check: ClaimCheckDTO; d
               className="bar-ghost-coral absolute -inset-y-0.5 grid origin-left place-items-center overflow-hidden rounded-r-full border border-dashed border-data-2-ink"
               style={span(over, c.value)}
             >
-              <span className="tabular truncate px-1 text-[10px] font-medium leading-none text-data-2-ink">+{amount(c.value - over, m.display)} past our data</span>
+              <span className="tabular truncate px-1 text-[11px] font-medium leading-none text-data-2-ink">+{amount(c.value - over, m.display)} past our data</span>
             </motion.span>
           ) : null}
           {short !== null && c.value < short ? (
@@ -190,7 +190,7 @@ function CompareBars({ check, drawn, instant, delay }: { check: ClaimCheckDTO; d
           {lo < 0 ? <span className="absolute -inset-y-1.5 w-px bg-ink/30" style={{ left: `${x(0)}%` }} /> : null}
         </div>
         <span className={cn(value, "text-ink-2")}>
-          {m.display} <span className="text-[10px] text-ink-3">{qualifier}</span>
+          {m.display} <span className="text-[11px] text-ink-3">{qualifier}</span>
         </span>
       </div>
     </div>
@@ -238,7 +238,7 @@ function ClaimItem({ row, outcome, pools, drawn, instant, delay }: { row: ClaimR
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {TIER[claim.tier] ? <Tag>{TIER[claim.tier]}</Tag> : null}
-          <span className="text-[17px] font-medium leading-snug tracking-[-0.015em] text-ink">{claim.label}</span>
+          <span className="text-[17px] font-medium leading-snug text-ink">{claim.label}</span>
           <span className="text-xs text-ink-3">{TYPE[claim.type]}</span>
         </p>
         {outcome === "gap" ? <Chip tone="na">Couldn't check</Chip> : <Verdict verdict={primary.verdict} />}
@@ -250,7 +250,7 @@ function ClaimItem({ row, outcome, pools, drawn, instant, delay }: { row: ClaimR
       ) : null}
       {/* One reading line; off the data, the reading that does fit is the way back. */}
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5">
-        <p className="min-w-0 text-[13px] leading-snug text-ink-2">
+        <p className="min-w-0 text-sm leading-[1.6] text-ink-2">
           {outcome === "gap" ? primary.reason : <Emph text={primary.text} />}
           {fitsElsewhere?.market ? (
             <span className="text-pos">
@@ -329,7 +329,7 @@ export function ClaimChecksChart({ analysis }: { analysis: ClaimAnalysisDTO }) {
         return (
           <section key={g.outcome} aria-label={o.title} className={cn(PANEL, g.outcome === "gap" && "border-dashed border-ink/20")}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line-2 px-4 pb-3 pt-4 sm:px-5">
-              <h4 className="flex items-center gap-2 text-[15px] font-medium tracking-[-0.015em] text-ink">
+              <h4 className="flex items-center gap-2 text-[15px] font-medium text-ink">
                 <span aria-hidden className={cn("size-2 rounded-full", TONE_TEXT[o.tone], o.tone === "na" ? "ring-[1.5px] ring-current" : "bg-current")} />
                 {o.title}
               </h4>
@@ -436,7 +436,7 @@ export function ClaimsOverview({ analysis, bare }: {
   return (
     <section aria-labelledby="claims-overview-title" className={cn(!bare && PANEL, !bare && "px-4 pb-4 pt-4 sm:px-5")}>
       <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-2 pb-3", bare && "justify-end")}>
-        <h4 id="claims-overview-title" className={cn("text-[15px] font-medium tracking-[-0.015em] text-ink", bare && "sr-only")}>
+        <h4 id="claims-overview-title" className={cn("text-[15px] font-medium text-ink", bare && "sr-only")}>
           Your claims against our data
         </h4>
         {checked.length ? (
@@ -495,7 +495,7 @@ export function ClaimsOverview({ analysis, bare }: {
                           className="bar-ghost-coral absolute inset-y-0 grid origin-left place-items-center overflow-hidden rounded-r-full border border-dashed border-data-2-ink"
                           style={{ left: `${x(limit)}%`, width: `${x(v) - x(limit)}%` }}
                         >
-                          <span className="tabular truncate px-1 text-[10.5px] font-medium leading-none text-data-2-ink">+{over}</span>
+                          <span className="tabular truncate px-1 text-[11px] font-medium leading-none text-data-2-ink">+{over}</span>
                         </motion.span>
                       ) : null}
                       {short !== null && v < short ? (
@@ -503,7 +503,7 @@ export function ClaimsOverview({ analysis, bare }: {
                       ) : null}
                       <span className="absolute -inset-y-[5px] border-l border-dashed border-ink/40" style={{ left: `${x(1)}%` }} />
                     </span>
-                    <span className="tabular text-right text-[15px] font-medium tracking-[-0.01em] text-ink sm:order-3">{num}</span>
+                    <span className="tabular text-right text-[15px] font-medium text-ink sm:order-3">{num}</span>
                   </OverviewRow>
                 </li>
               );
@@ -512,7 +512,7 @@ export function ClaimsOverview({ analysis, bare }: {
           {/* The scale: even to 100%, then whole multiples. */}
           <div className={cn(grid, "pt-1")} aria-hidden>
             {blank}
-            <span className="tabular relative h-4 text-[10.5px] text-ink-3">
+            <span className="tabular relative h-4 text-[11px] text-ink-3">
               <span className="absolute left-0">0</span>
               <span className="absolute -translate-x-1/2" style={{ left: `${x(0.5)}%` }}>50%</span>
               <span className="absolute -translate-x-1/2 font-medium text-ink-2" style={{ left: `${x(1)}%` }}>100%</span>
@@ -614,23 +614,23 @@ function Rings({ title, base, rings }: { title: string; base: Base; rings: Ring[
   });
   return (
     <section className={cn(PANEL, "flex flex-col px-4 pb-4 pt-4 sm:px-5")}>
-      <h4 className="text-[15px] font-medium tracking-[-0.015em] text-ink">{title}</h4>
+      <h4 className="text-[15px] font-medium text-ink">{title}</h4>
       <div ref={ref} className="mx-auto mt-2 w-full max-w-[240px]">
         <svg viewBox={`0 0 ${W} ${floor + 4}`} className="w-full overflow-visible" aria-hidden>
           {base.high ? <motion.circle {...circle(rOf(base.high), 0)} fill="none" stroke="var(--color-data-300)" strokeWidth={1} strokeDasharray="3 3" /> : null}
-          <motion.circle {...circle(rOf(base.value), 0.05)} fill="color-mix(in oklab, var(--color-data) 14%, white)" stroke="var(--color-data-400)" strokeWidth={1} />
+          <motion.circle {...circle(rOf(base.value), 0.05)} fill="color-mix(in oklab, var(--color-data) 14%, var(--color-surface))" stroke="var(--color-data-400)" strokeWidth={1} />
           {ordered.map((ring, i) => {
             const r = rOf(ring.value);
             const inside = r >= 20;
             return (
               <g key={ring.id}>
-                <motion.circle {...circle(r, 0.25 + i * 0.12)} fill="white" stroke="var(--color-data)" strokeWidth={1.5} />
+                <motion.circle {...circle(r, 0.25 + i * 0.12)} fill="var(--color-surface)" stroke="var(--color-data)" strokeWidth={1.5} />
                 <motion.text
                   {...pop(drawn, instant, 0.5 + i * 0.12)}
                   x={W / 2}
                   y={inside ? floor - 2 * r + 14 : floor - 2 * r - 5}
                   textAnchor="middle"
-                  className="fill-data text-[10px] font-semibold tracking-[0.04em]"
+                  className="fill-data text-[11px] font-semibold tracking-[0.04em]"
                 >
                   {ring.tier}
                 </motion.text>
@@ -654,7 +654,7 @@ function Rings({ title, base, rings }: { title: string; base: Base; rings: Ring[
           return (
             <div key={ring.id} className="flex items-center justify-between gap-3 py-2.5">
               <dt className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink">
-                <span aria-hidden className="size-2.5 shrink-0 rounded-full border-[1.5px] border-data bg-white" />
+                <span aria-hidden className="size-2.5 shrink-0 rounded-full border-[1.5px] border-data bg-surface" />
                 {ring.name}
                 <span className="tabular text-[11px] text-ink-3">{share(ring.value)} of the market</span>
               </dt>
@@ -688,7 +688,7 @@ function GroupsTable({ pools }: { pools: CustomerPoolDTO[] }) {
   return (
     <section className={cn(PANEL, "px-4 pb-3 pt-4 sm:px-5")}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line-2 pb-3">
-        <h4 className="text-[15px] font-medium tracking-[-0.015em] text-ink">Customer groups we counted</h4>
+        <h4 className="text-[15px] font-medium text-ink">Customer groups we counted</h4>
         <span className="text-xs text-ink-3">Karnataka · never added together</span>
       </div>
       <div className={cn("hidden grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] gap-x-4 py-2 sm:grid", head)}>
@@ -783,7 +783,7 @@ export function CustomerMatchChart({ analysis }: { analysis: ClaimAnalysisDTO })
         return (
           <li key={b.id} className="flex flex-col items-start gap-3 py-4 sm:flex-row sm:justify-between sm:gap-6">
             <div className="min-w-0">
-              <q className="block text-[15px] font-medium leading-snug tracking-[-0.015em] text-ink">{b.wording}</q>
+              <q className="block text-[15px] font-medium leading-snug text-ink">{b.wording}</q>
               <p className="mt-1 text-xs text-ink-3">
                 Page {b.page}
                 {b.match.missing ? <> · Not in our data: <span className="text-ink-2">{b.match.missing}</span></> : null}

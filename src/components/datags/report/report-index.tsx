@@ -157,7 +157,7 @@ export function ReportIndexSelect({ items, activeId, onSelect, className }: Prop
   const ready = items.flatMap((i) => (i.status === "ready" ? [i.id, ...(i.children?.map((c) => c.id) ?? [])] : []));
   const value = activeId && ready.includes(activeId) ? activeId : ready[0];
   return (
-    <div className={cn("flex items-center gap-3 rounded-full border border-line bg-white/90 py-1 pl-4 pr-1 shadow-card backdrop-blur", className)}>
+    <div className={cn("flex items-center gap-3 rounded-full border border-line bg-raise/90 py-1 pl-4 pr-1 shadow-card backdrop-blur", className)}>
       <label htmlFor="report-index-select" className="shrink-0 text-xs text-ink-3">
         In this report
       </label>

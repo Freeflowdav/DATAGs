@@ -1404,7 +1404,7 @@ export function LoginStory({ className }: { className?: string }) {
                     : { duration: 0.22, ease: TRAVEL }
                 }
               >
-                <span className="grid size-[32px] shrink-0 place-items-center rounded-[9px] border border-white/35 bg-white/15 text-[11px] font-bold tracking-[0.02em] text-white">
+                <span className="grid size-[32px] shrink-0 place-items-center rounded-[9px] border border-white/35 bg-white/15 text-[11px] font-semibold tracking-[0.02em] text-white">
                   {p.initials}
                 </span>
                 <span className="min-w-0 whitespace-nowrap">

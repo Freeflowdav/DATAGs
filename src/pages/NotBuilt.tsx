@@ -18,7 +18,7 @@ export default function NotBuilt() {
           title="This page doesn’t exist"
           body="The link may be old or mistyped. Ask me is one click away."
           action={
-            <Link to="/ask-me" className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-[13px] font-medium text-white hover:bg-black">
+            <Link to="/ask-me" className="btn-ink inline-flex h-9 items-center rounded-full px-4 text-[13px] font-medium">
               Go to Ask me
             </Link>
           }

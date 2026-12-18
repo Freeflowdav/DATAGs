@@ -155,7 +155,7 @@ export function MetricSection({
           ) : null}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h3 id={titleId} className="text-balance text-[19px] font-medium leading-[1.2] tracking-[-0.025em] text-ink sm:text-[21px]">
+              <h3 id={titleId} className="text-balance text-[19px] font-medium leading-[1.2] text-ink sm:text-[21px]">
                 {metric.name}
                 <span aria-hidden className="ml-1 align-top text-[0.8em] text-data-2">*</span>
               </h3>
@@ -183,7 +183,7 @@ export function MetricSection({
 
       {state === "error" ? (
         <ErrorState
-          className="mt-5 rounded-2xl border border-neg/20 bg-[#fdeeec]/60"
+          className="mt-5 rounded-2xl border border-neg/20 bg-neg-soft/60"
           title={`Couldn’t load ${metric.name.toLowerCase()}`}
           body="We couldn’t reach the scoring service. Your filings and scores are safe."
           onRetry={onRetry}
@@ -211,12 +211,11 @@ export function MetricGroupSection({ kpi, group, startIndex }: { kpi: Kpi; group
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <div id={id} tabIndex={-1} className="flex scroll-mt-[156px] items-center gap-3.5 pt-2 outline-none xl:scroll-mt-[104px]">
-        <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl border border-white shadow-[inset_0_1px_0_#fff,0_6px_16px_-8px_rgb(60_40_140/0.35)]", accent.tint, accent.tone)}>
+        <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl border border-raise shadow-[inset_0_1px_0_var(--color-raise),0_6px_16px_-8px_rgb(18_17_24/0.21)]", accent.tint, accent.tone)}>
           <Icon className="size-5" />
         </span>
         <div>
           <h2 id={`${id}-title`} className="text-[22px] font-medium tracking-[-0.02em] text-ink">{group.name}</h2>
-          <p className="mt-0.5 text-[13px] text-ink-3">{group.description}</p>
         </div>
       </div>
       {group.metrics.map((m, i) => (

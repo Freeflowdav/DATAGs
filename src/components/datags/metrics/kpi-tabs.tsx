@@ -1,10 +1,7 @@
 /*
-  The KPI tab bar on the Metrics page: a plain row of KPI names on a hairline, the selected one underlined in
-  violet. Each tab carries one quiet detail after its name: the metric count, "Example" or "Soon".
-
-    live     → selectable, with its metric count
-    example  → selectable, "Example" (illustrative data)
-    soon     → selectable too, so you can read what it will measure; muted, "Soon"
+  The KPI tab bar on the Metrics page: a plain row of KPI names on a hairline, the selected one underlined.
+  Only KPIs with metrics are tabs (live ones with their metric count, examples marked "Example"). KPIs that
+  aren't live yet fold into one muted "N more soon" label at the end; hovering it lists their names.
 
   Keyboard: a real tablist. ←/→ move between tabs and select them, Home/End jump to the ends.
   The underline slides between tabs (shared layout animation). On narrow screens the row scrolls sideways inside
@@ -21,8 +18,11 @@ export function KpiTabs({
   selected,
   counts,
   onSelect,
+  soon = [],
 }: {
   kpis: Kpi[];
+  /** KPIs not live yet: shown as one muted label, not as tabs. */
+  soon?: Kpi[];
   selected: string;
   /** Metric count per KPI id (live and example KPIs). */
   counts: Record<string, number>;
@@ -55,8 +55,7 @@ export function KpiTabs({
     >
       {kpis.map((k, i) => {
         const isSelected = k.id === selected;
-        const live = k.enabled || k.sample;
-        const detail = k.enabled ? String(counts[k.id] ?? 0) : k.sample ? "Example" : "Soon";
+        const detail = k.enabled ? String(counts[k.id] ?? 0) : "Example";
         return (
           <button
             key={k.id}
@@ -72,17 +71,11 @@ export function KpiTabs({
             onClick={() => onSelect(k.id)}
             className={cn(
               "relative flex shrink-0 items-center gap-2 pb-3.5 pt-1 text-sm font-medium outline-offset-4 transition-colors",
-              isSelected ? "text-ink" : live ? "text-ink-2 hover:text-ink" : "text-ink-3 hover:text-ink-2",
+              isSelected ? "text-ink" : "text-ink-2 hover:text-ink",
             )}
           >
             <span className="whitespace-nowrap">{k.name}</span>
-            <span
-              className={cn(
-                "tabular whitespace-nowrap rounded-full px-1.5 text-[11px] leading-[18px]",
-                isSelected ? "bg-data-50 text-data" : k.enabled ? "bg-ink/[0.05] text-ink-3" : "text-ink-3",
-                k.sample && !isSelected && "border border-dashed border-line-2 leading-4",
-              )}
-            >
+            <span className="tabular whitespace-nowrap text-xs font-normal text-ink-3">
               {detail}
               {k.enabled ? <span className="sr-only"> metrics</span> : null}
             </span>
@@ -90,13 +83,19 @@ export function KpiTabs({
               <motion.span
                 layoutId="kpi-tab-underline"
                 aria-hidden
-                className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-data"
+                className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-ink"
                 transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 40 }}
               />
             ) : null}
           </button>
         );
       })}
+      {soon.length ? (
+        <span title={soon.map((k) => k.name).join(", ")} className="ml-auto shrink-0 self-start whitespace-nowrap pt-1 text-xs text-ink-3">
+          {soon.length} more soon
+          <span className="sr-only">: {soon.map((k) => k.name).join(", ")}</span>
+        </span>
+      ) : null}
     </div>
   );
 }

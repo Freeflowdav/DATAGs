@@ -67,7 +67,7 @@ export const TextInput = forwardRef<HTMLInputElement, ComponentPropsWithoutRef<"
   { className, tone, trailing, ...props },
   ref,
 ) {
-  const input = <input ref={ref} className={cn(INPUT, tone === "ok" && "border-pos/70 hover:border-pos focus:border-pos focus:shadow-[0_0_0_3px_rgb(27_122_60/0.12)]", trailing && "pr-11", className)} {...props} />;
+  const input = <input ref={ref} className={cn(INPUT, tone === "ok" && "border-pos/70 hover:border-pos focus:border-pos focus:shadow-[0_0_0_3px_rgb(18_17_24/0.07)]", trailing && "pr-11", className)} {...props} />;
   if (!trailing) return input;
   return (
     <div className="relative">
@@ -129,9 +129,8 @@ export function PrimaryButton({
       aria-busy={busy || undefined}
       disabled={props.disabled || busy}
       className={cn(
-        "relative inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#161616] px-6 text-[14px] font-medium text-white shadow-ink transition-[transform,background-color,box-shadow,color] duration-150 ease-out hover:bg-black active:scale-[0.985] @max-sm:w-full",
-        FOCUS,
-        busy ? "cursor-wait" : "disabled:cursor-not-allowed disabled:bg-ink/[0.07] disabled:text-ink-3 disabled:shadow-none disabled:active:scale-100",
+        "btn-ink relative inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[14px] font-medium @max-sm:w-full",
+        busy ? undefined : "disabled:cursor-not-allowed",
         className,
       )}
     >
@@ -188,7 +187,7 @@ export function Notice({ tone = "error", title, children, action }: { tone?: "er
 
 export function LockNote({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-start gap-1.5 text-[12.5px] leading-snug text-ink-3">
+    <p className="flex items-start gap-1.5 text-sm leading-[1.6] text-ink-3">
       <LockSimpleIcon className="mt-px size-3.5 shrink-0" aria-hidden />
       {children}
     </p>
@@ -197,7 +196,7 @@ export function LockNote({ children }: { children: ReactNode }) {
 
 /** A small, honest marker that the data is mocked, with a one-click fill. */
 export function DemoHint({ children }: { children: ReactNode }) {
-  return <p className="rounded-[10px] border border-dashed border-line-2 px-3 py-2 text-[12px] leading-snug text-ink-3">{children}</p>;
+  return <p className="rounded-[10px] border border-dashed border-line-2 px-3 py-2 text-sm leading-[1.6] text-ink-3">{children}</p>;
 }
 
 export const INLINE_LINK = "font-medium text-data underline decoration-data-300 underline-offset-[4px] transition-colors hover:decoration-data";

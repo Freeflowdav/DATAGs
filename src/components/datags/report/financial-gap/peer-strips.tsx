@@ -104,7 +104,7 @@ function Strip({ m }: { m: PeerMeasure }) {
             animate={{ x: `${drawn ? you : anchor}%` }}
             transition={travel}
           >
-            <span className="absolute left-0 top-[7px] grid size-4 -translate-x-1/2 place-items-center rounded-full bg-white shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-data)_24%,transparent),0_2px_6px_rgb(30_20_90/0.28)]">
+            <span className="absolute left-0 top-[7px] grid size-4 -translate-x-1/2 place-items-center rounded-full bg-white shadow-[0_1px_2px_rgb(18_17_24/0.12)]">
               <span className="size-1.5 rounded-full bg-data" />
             </span>
           </motion.span>
@@ -124,7 +124,7 @@ export function PeerStrips({ gap, index, anchorId }: { gap: FinancialGap; index?
   const titleId = useId();
   return (
     <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-6 sm:gap-8">
-      <BlockTitle id={titleId} index={index} sub="Your value against early-stage companies and sector ranges">How you compare</BlockTitle>
+      <BlockTitle id={titleId} index={index} sub="Against early-stage companies and sector ranges">How you compare</BlockTitle>
       <ChartFrame>
       <ul className="flex flex-col gap-4">
         {gap.peers.map((m) => (

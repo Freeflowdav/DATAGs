@@ -7,6 +7,12 @@ import GradientASCII from "@/components/GradientASCII";
 import { PageContainer } from "@/components/datags/page-container";
 import { FirstAssessmentView } from "@/components/datags/first-assessment";
 import { useFirstAssessment } from "@/lib/first-assessment";
+import { useDarkTheme } from "@/lib/theme";
+
+/* The ASCII field's colours: violet, the ground it fades into, and the violet and rose auras. WebGL reads them as
+   values, so the dark theme passes its own set instead of the tokens. */
+const ASCII_LIGHT = ["#5546e0", "#ffffff", "#cbc3ff", "#ffc8e4"];
+const ASCII_DARK = ["#8e83ff", "#0e0d12", "#3b3172", "#4a2341"];
 
 /** Ask me (the chatbot) — /ask-me. Fits one screen, no page scroll: ASCII gradient behind the whole page, greeting hero (its band shrinks to
     fit the window height), a three-card summary, suggestions and the chat box at the bottom. */
@@ -17,6 +23,7 @@ export default function AskMePage() {
   }, []);
   // Straight after registration: the first assessment is still being prepared.
   const first = useFirstAssessment();
+  const dark = useDarkTheme();
   if (first.record) return <FirstAssessmentView record={first.record} stage={first.stage} onOpen={first.finish} />;
   // Starts 73px up (header + its hairline), behind the glass page header, so the gradient shows through its blur.
   return (
@@ -26,7 +33,7 @@ export default function AskMePage() {
           a fifth of the way down the screen: the glow sits above, the content sits under the curve. */}
       <div aria-hidden className="absolute inset-x-0 top-[-52%] -z-10 h-[110%]">
         <GradientASCII
-          colors={["#5546e0", "#ffffff", "#cbc3ff", "#ffc8e4"]}
+          colors={dark ? ASCII_DARK : ASCII_LIGHT}
           shape="horizon"
           characters=" .:-=+x*#"
           cellSize={16}

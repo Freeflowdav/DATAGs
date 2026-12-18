@@ -187,14 +187,15 @@ function usePaints() {
 }
 type Paints = ReturnType<typeof usePaints>;
 
-const GLOW_STOPS: [string, string][] = [["0%", "var(--color-data-700)"], ["55%", P], ["100%", "var(--color-data-300)"]];
+// Deep base to bright tip. The two ends are tokens of their own because the dark theme flips the 300/700 steps.
+const GLOW_STOPS: [string, string][] = [["0%", "var(--color-glow-base)"], ["55%", P], ["100%", "var(--color-glow-tip)"]];
 const GHOST_STOPS: [string, string][] = [
-  ["0%", "color-mix(in oklab, var(--color-data) 32%, white)"],
-  ["100%", "color-mix(in oklab, var(--color-data) 20%, white)"],
+  ["0%", "color-mix(in oklab, var(--color-data) 32%, var(--color-surface))"],
+  ["100%", "color-mix(in oklab, var(--color-data) 20%, var(--color-surface))"],
 ];
 const GHOST_CORAL_STOPS: [string, string][] = [
-  ["0%", "color-mix(in oklab, var(--color-data-2) 30%, white)"],
-  ["100%", "color-mix(in oklab, var(--color-data-2) 18%, white)"],
+  ["0%", "color-mix(in oklab, var(--color-data-2) 30%, var(--color-surface))"],
+  ["100%", "color-mix(in oklab, var(--color-data-2) 18%, var(--color-surface))"],
 ];
 const stops = (list: [string, string][]) => list.map(([offset, color]) => <stop key={offset} offset={offset} style={{ stopColor: color }} />);
 
@@ -218,7 +219,7 @@ function PaintDefs({ id }: { id: string }) {
 /** "Sample data" in the report's white read-out pill. */
 function SamplePill() {
   return (
-    <span className="inline-flex h-6 items-center rounded-full bg-white px-2.5 text-[11px] font-medium text-ink-3 shadow-[0_1px_2px_rgb(20_16_60/0.05),0_4px_12px_-4px_rgb(20_16_60/0.08)] ring-1 ring-ink/[0.04]">
+    <span className="inline-flex h-6 items-center rounded-full bg-raise px-2.5 text-[11px] font-medium text-ink-3 shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] ring-1 ring-ink/[0.04]">
       Sample data
     </span>
   );
@@ -293,7 +294,7 @@ function Key({ swatch, mark, children }: { swatch?: Swatch; mark?: React.ReactNo
     target: "h-0 w-3.5 border-t-2 border-dashed border-data-2",
     median: "h-0 w-3.5 border-t-[1.5px] border-dashed border-ink-3",
     seat: "seat-glow size-2.5 rounded-[3px]",
-    open: "size-2.5 rounded-[3px] border border-data-200 bg-white",
+    open: "size-2.5 rounded-[3px] border border-data-200 bg-surface",
     person: "bar-ghost size-2.5 rounded-[3px]",
     left: "bar-ghost-coral size-2.5 rounded-[3px] border border-dashed border-data-2-ink",
     departure: "size-2.5 rounded-full bg-data-2",
@@ -373,7 +374,7 @@ function RingTarget({ value, max = 100 }: { value: number; max?: number }) {
   const b = at(outerRadius + 3);
   return (
     <g aria-hidden>
-      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="white" strokeWidth={5.5} strokeLinecap="round" />
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--color-surface)" strokeWidth={5.5} strokeLinecap="round" />
       <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={TARGET} strokeWidth={2.5} strokeLinecap="round" />
     </g>
   );
@@ -402,7 +403,7 @@ function ChartSkeleton({ kind }: { kind: ChartKind }) {
         {[0, 1, 2, 3, 4].map((r) => (
           <div key={r} className="flex items-center gap-4">
             <Skeleton className="h-2.5 w-24 shrink-0" />
-            <div className="flex flex-1 gap-[5px]">{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-3.5 flex-1 rounded-[4px]" />)}</div>
+            <div className="flex flex-1 gap-1.5">{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-3.5 flex-1 rounded-[4px]" />)}</div>
           </div>
         ))}
       </div>
@@ -443,7 +444,7 @@ function ChartStatus({
   return (
     <figure
       aria-busy={state === "loading" || undefined}
-      className={cn("relative rounded-[20px] p-4 sm:p-6", state === "error" ? "border border-neg/20 bg-[#fdeeec]/60" : "chart-ground")}
+      className={cn("relative rounded-[20px] p-4 sm:p-6", state === "error" ? "border border-neg/20 bg-neg-soft/60" : "chart-ground")}
     >
       <figcaption className="mb-3 flex items-center justify-between gap-2 text-xs text-ink-3">
         <span>{metric.seriesUnit}</span>
@@ -526,7 +527,7 @@ export function MetricChart({
             <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
               <div>
                 <p className="tabular text-xl leading-none tracking-[-0.03em] text-ink">{data[last].value}%</p>
-                <p className="mt-1 text-[10px] text-ink-3">{data[last].label}</p>
+                <p className="mt-1 text-[11px] text-ink-3">{data[last].label}</p>
               </div>
             </div>
           </div>
@@ -723,7 +724,7 @@ function FiscalAxis({ periods, className }: { periods: string[]; className?: str
     else years.push({ fy, span: 1 });
   }
   return (
-    <div aria-hidden className={cn("grid gap-x-[3px] text-[10px] leading-none text-ink-3 sm:gap-x-1", className)} style={{ gridTemplateColumns: `repeat(${periods.length}, minmax(0, 1fr))` }}>
+    <div aria-hidden className={cn("grid gap-x-[3px] text-[11px] leading-none text-ink-3 sm:gap-x-1", className)} style={{ gridTemplateColumns: `repeat(${periods.length}, minmax(0, 1fr))` }}>
       {periods.map((p) => (
         <span key={p} className="tabular pt-2 text-center max-sm:hidden">{p.split(" ")[0]}</span>
       ))}
@@ -794,7 +795,7 @@ function FounderCard({ fit, index, drawn, instant }: { fit: FounderFitDTO; index
         </div>
         <div className="text-right">
           <p className="tabular text-[17px] leading-none text-ink">{f.score}</p>
-          <p className="mt-1 text-[10px] text-ink-3">on their own</p>
+          <p className="mt-1 text-[11px] text-ink-3">on their own</p>
         </div>
       </div>
       <ul className="mt-3 flex flex-col gap-2 border-t border-line-2 pt-3">
@@ -944,7 +945,7 @@ function SkillRow({ part, fit, open, onToggle, drawn, instant, delay }: { part: 
                   {/* The sum: each founder's exact years, which the dots above round to half years. The right padding
                       (caret column plus its gap) puts the total under the row's years. */}
                   <div className="flex items-baseline justify-between gap-x-3 pr-7 sm:pr-8">
-                    <p className="tabular min-w-0 text-xs leading-snug text-ink-2">
+                    <p className="tabular min-w-0 text-xs leading-[1.5] text-ink-2">
                       {holders.map((h, i) => (
                         <span key={h.f.id}>
                           {i ? <span className="px-1 text-ink-3">+</span> : null}
@@ -960,7 +961,7 @@ function SkillRow({ part, fit, open, onToggle, drawn, instant, delay }: { part: 
                   {/* Where each founder's years come from. */}
                   <div className={cn("grid gap-3", holders.length > 1 && "sm:grid-cols-2")}>
                     {holders.map((h) => (
-                      <div key={h.f.id} className="rounded-[10px] bg-white px-3 py-2.5 ring-1 ring-ink/[0.04]">
+                      <div key={h.f.id} className="rounded-[10px] bg-surface px-3 py-2.5 ring-1 ring-ink/[0.04]">
                         <p className="flex items-center justify-between gap-3 text-xs">
                           <span className="flex min-w-0 items-center gap-2">
                             <FounderMark />
@@ -1023,7 +1024,7 @@ function FounderFitChart({ metric, fit }: { metric: MetricDTO; fit: FounderFitDT
       <div ref={ref}>
         <div className={cn(PANEL, "px-2 pb-1 pt-4 sm:px-3")}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line-2 px-2 pb-3">
-            <h4 className="text-[16px] font-medium tracking-[-0.015em] text-ink">Skills the company needs</h4>
+            <h4 className="text-[16px] font-medium text-ink">Skills the company needs</h4>
             <p className="text-xs text-ink-2">
               Founders have{" "}
               <span className="tabular font-medium text-ink">
@@ -1138,11 +1139,11 @@ function CoverageChart({ metric, departments }: { metric: MetricDTO; departments
               <li key={d.id} className="grid items-baseline gap-x-4 gap-y-1.5 px-2 py-3 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
                 {name(d, true)}
                 <div className="min-w-0">
-                  <p className="text-xs leading-snug text-ink-2">
+                  <p className="text-xs leading-[1.5] text-ink-2">
                     {d.since ? `No one since ${d.since}` : "No one yet"}
                     {d.lastChange?.kind === "left" ? `, when the ${d.lastChange.role.toLowerCase()} left` : ""}
                   </p>
-                  {d.critical ? <p className="mt-1 text-[11px] leading-snug text-ink-3">{d.cover}</p> : null}
+                  {d.critical ? <p className="mt-1 text-[11px] leading-[1.5] text-ink-3">{d.cover}</p> : null}
                 </div>
               </li>
             ))}
@@ -1212,7 +1213,7 @@ function FlowChart({ metric, flow }: { metric: MetricDTO; flow: TeamFlowDTO[] })
                   <Person className={qi === last ? "text-data" : "text-data-300"} />
                 </motion.span>
               ))}
-              <span className={cn("tabular pb-1 text-[10px] leading-none", qi === last ? "font-medium text-ink" : "text-ink-3")}>{f.stayed}</span>
+              <span className={cn("tabular pb-1 text-[11px] leading-none", qi === last ? "font-medium text-ink" : "text-ink-3")}>{f.stayed}</span>
             </div>
           ))}
         </div>
@@ -1225,7 +1226,7 @@ function FlowChart({ metric, flow }: { metric: MetricDTO; flow: TeamFlowDTO[] })
                     <Person className="text-data-2" />
                   </motion.span>
                 ))}
-                {f.left ? <span className="tabular pt-0.5 text-[10px] font-medium leading-none text-data-2-ink">{f.left}</span> : null}
+                {f.left ? <span className="tabular pt-0.5 text-[11px] font-medium leading-none text-data-2-ink">{f.left}</span> : null}
               </div>
             ))}
           </div>

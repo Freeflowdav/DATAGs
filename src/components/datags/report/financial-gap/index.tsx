@@ -6,7 +6,6 @@
     plan vs record → break-even (read-only) → peers → diligence questions. No action list.
   The investor view isn't routed yet; only the founder order renders today.
 */
-import { Link } from "react-router-dom";
 import { reportAnchors, type GapBlock, type KpiReport } from "@/data/report";
 import { VerdictBand } from "./verdict-band";
 import { BreakEvenBar } from "./break-even-bar";
@@ -25,13 +24,6 @@ function SourceFooter({ report }: { report: KpiReport }) {
       <p className="max-w-[68ch]">
         Sources: {sources.filing}, pitch deck {plan.deckDate ?? "(date not on file)"}, DATAgs cohorts {sources.cohorts.join(" / ")},{" "}
         {sources.reference} · Last rescored {report.generatedOn}
-      </p>
-      {/* TODO(product): the report has no growth-drivers section yet; this points at the Revenue measures on the KPI page. */}
-      <p>
-        Growth drivers are covered under{" "}
-        <Link to={`/kpi/${report.kpiId}#group-revenue`} className="text-ink-2 underline decoration-line-2 underline-offset-4 hover:decoration-ink">
-          Revenue on the KPI page
-        </Link>
       </p>
     </footer>
   );

@@ -26,6 +26,7 @@ import SplitText from "@/components/SplitText";
 import { Logo } from "@/components/datags/nav";
 import { LoginStory } from "@/components/register/login-story";
 import { markSignedIn } from "@/lib/session";
+import { useLightOnly } from "@/lib/theme";
 import { PhaseStepper } from "@/components/register/stepper";
 import { AccountStep, CodeStep, CompanyStep, DirectorStep, SUPPORT_HREF, type ReportCopy, type StepCopy } from "@/components/register/steps-verify";
 import { BusinessStep, ConfirmStep, DocumentsStep } from "@/components/register/steps-setup";
@@ -81,6 +82,9 @@ export default function RegisterPage() {
   const [state, setState] = useState<RegState>(loadState);
   const [override, setOverride] = useState<{ step: StepId; copy: StepCopy } | null>(null);
   const reduce = useReducedMotion();
+  // Registration is drawn for the light theme only (its login story frames are fixed light images), so it stays
+  // light whatever the person picked.
+  useLightOnly();
 
   const step = useMemo(() => resolveStep(params.get("step"), state), [params, state]);
 

@@ -17,9 +17,9 @@ export interface PictogramPart {
 
 const DOT: Record<string, string> = {
   "solid-cost": "bg-data-2",
-  "ring-cost": "border-[1.5px] border-data-2-ink bg-white",
-  "solid-income": "bar-glow shadow-[0_2px_8px_-1px_color-mix(in_oklab,var(--color-data)_55%,transparent)]",
-  "ring-income": "border-[1.5px] border-data bg-white",
+  "ring-cost": "border-[1.5px] border-data-2-ink bg-surface",
+  "solid-income": "bar-glow shadow-[0_1px_2px_rgb(18_17_24/0.12)]",
+  "ring-income": "border-[1.5px] border-data bg-surface",
 };
 
 export function Pictogram({ title, parts }: { title: string; parts: PictogramPart[] }) {
@@ -28,9 +28,9 @@ export function Pictogram({ title, parts }: { title: string; parts: PictogramPar
   const summary = `${title}: ${parts.map((p) => `₹${p.count} ${p.label.toLowerCase()}`).join(", ")}.`;
 
   return (
-    <figure className="flex flex-col gap-4 rounded-[16px] bg-white/85 p-5 shadow-[0_1px_2px_rgb(20_16_60/0.05),0_8px_24px_-10px_rgb(20_16_60/0.12)] ring-1 ring-white">
+    <figure className="flex flex-col gap-4 rounded-[16px] bg-surface/85 p-5 shadow-[0_1px_2px_rgb(18_17_24/0.03),0_8px_24px_-10px_rgb(18_17_24/0.07)] ring-1 ring-raise">
       <figcaption className="text-[13px] font-medium text-ink">{title}</figcaption>
-      <div ref={ref} role="img" aria-label={summary} className="grid w-fit grid-cols-10 gap-[5px]">
+      <div ref={ref} role="img" aria-label={summary} className="grid w-fit grid-cols-10 gap-1.5">
         {dots.map((d, i) => (
           <motion.span
             key={i}

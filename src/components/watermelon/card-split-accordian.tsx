@@ -72,7 +72,7 @@ function Item({
               animate={{ rotate: isOpen ? 180 : 0 }}
               className={cn(
                 "grid size-8 shrink-0 place-items-center rounded-full border transition-colors",
-                isOpen ? "border-[#161616] bg-[#161616] text-white" : "border-line-2 bg-white text-ink",
+                isOpen ? "btn-ink-selected" : "border-line-2 bg-white text-ink",
               )}
             >
               <ChevronDown className="size-4" aria-hidden />

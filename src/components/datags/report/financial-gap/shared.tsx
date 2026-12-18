@@ -31,7 +31,7 @@ export function SourceTag({ source, align = "start" }: { source: SourceKind; ali
         role="tooltip"
         className={cn(
           // display:none until hover/focus, so the closed tooltip never widens the page.
-          "pointer-events-none absolute top-[calc(100%+8px)] z-40 hidden w-[min(280px,80vw)] rounded-xl bg-[#161616] px-3 py-2 text-left text-xs font-normal leading-[1.45] text-white shadow-float group-focus-within/tag:block group-hover/tag:block",
+          "pointer-events-none absolute top-[calc(100%+8px)] z-40 hidden w-[min(280px,80vw)] rounded-xl bg-[#161616] px-3 py-2 text-left text-xs font-normal leading-[1.55] text-white shadow-float dark:bg-raise dark:text-ink dark:ring-1 dark:ring-line-2 group-focus-within/tag:block group-hover/tag:block",
           align === "end" ? "right-0" : "left-0",
         )}
       >
@@ -107,7 +107,7 @@ export function ChartFrame({ children, className }: { children: ReactNode; class
 /** "Label | value" in a white pill, the read-out row above a chart. */
 export function StatPill({ label, value, tone = "data" }: { label: string; value: ReactNode; tone?: "data" | "warn" | "ink" }) {
   return (
-    <span className="inline-flex h-8 items-center gap-2 rounded-full bg-white px-3 text-xs text-ink sm:h-9 sm:gap-2.5 sm:px-4 sm:text-[13px] shadow-[0_1px_2px_rgb(20_16_60/0.05),0_4px_12px_-4px_rgb(20_16_60/0.08)] ring-1 ring-ink/[0.04]">
+    <span className="inline-flex h-8 items-center gap-2 rounded-full bg-surface px-3 text-xs text-ink sm:h-9 sm:gap-2.5 sm:px-4 sm:text-[13px] shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] ring-1 ring-ink/[0.04]">
       {label}
       <span aria-hidden className="h-3.5 w-px bg-line-2" />
       <span className={cn("tabular font-medium", tone === "data" ? "text-data" : tone === "warn" ? "text-data-2-ink" : "text-ink")}>{value}</span>

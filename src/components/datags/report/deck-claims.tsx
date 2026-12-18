@@ -87,7 +87,7 @@ function PageLine({ text, claim, reduce, className }: { text: string; claim: Dec
 function PagePreview({ page, claim, deck, reduce }: { page?: DeckPage; claim: DeckClaimDTO; deck: { name: string; pages: number }; reduce: boolean }) {
   if (!page) {
     return (
-      <div className="rounded-[12px] bg-white px-4 py-3 ring-1 ring-line">
+      <div className="rounded-[12px] bg-surface px-4 py-3 ring-1 ring-line">
         <PageLine text={claim.quote} claim={claim} reduce={reduce} />
       </div>
     );
@@ -96,15 +96,15 @@ function PagePreview({ page, claim, deck, reduce }: { page?: DeckPage; claim: De
   return (
     <figure
       aria-label={`Page ${claim.page} of your deck, with this claim marked`}
-      className="flex aspect-[16/10] flex-col overflow-hidden rounded-[12px] bg-white px-4 pb-3 pt-3.5 ring-1 ring-line shadow-[0_1px_2px_rgb(18_17_24/0.05),0_10px_24px_-14px_rgb(40_30_90/0.3)] sm:px-5"
+      className="flex aspect-[16/10] flex-col overflow-hidden rounded-[12px] bg-surface px-4 pb-3 pt-3.5 ring-1 ring-line shadow-[0_1px_2px_rgb(18_17_24/0.05),0_10px_24px_-14px_rgb(18_17_24/0.18)] sm:px-5"
     >
-      <div className="flex items-center justify-between gap-3 text-[10px] leading-none text-ink-3">
+      <div className="flex items-center justify-between gap-3 text-[11px] leading-none text-ink-3">
         <span className="truncate">{deck.name}</span>
         <span className="tabular shrink-0">
           {claim.page} / {deck.pages}
         </span>
       </div>
-      <p className="mt-3 text-[15px] font-semibold leading-tight tracking-[-0.02em] text-ink">{page.title}</p>
+      <p className="mt-3 text-[15px] font-semibold leading-tight text-ink">{page.title}</p>
       {page.lines.length ? (
         <div className="mt-2 flex flex-col gap-1">
           {page.lines.map((l) => (
@@ -184,9 +184,9 @@ function ClaimEntry({
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex min-w-0 items-center gap-2">
             {tier ? <Tag>{tier}</Tag> : null}
-            <span className="text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink">{claim.label}</span>
+            <span className="text-[14px] font-medium leading-5 text-ink">{claim.label}</span>
           </span>
-          <span className="text-[13px] leading-[1.45] text-ink-2">{reading}</span>
+          <span className="text-[13px] leading-[1.55] text-ink-2">{reading}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           {chip}
@@ -362,10 +362,10 @@ export function DeckClaims({ report }: { report: KpiReport }) {
             "inline-flex h-9 items-center gap-2 rounded-full pl-3 pr-1.5 text-[13px] font-medium ring-1",
             "transition-[translate,scale,box-shadow,background-color,color] duration-200 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.97]",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data/50",
-            open ? "bg-ink text-white ring-ink" : "bg-white text-ink ring-line hover:ring-ink/20",
+            open ? "btn-ink-selected ring-transparent" : "bg-surface text-ink ring-line hover:ring-ink/20",
             open || stuck
-              ? "shadow-[0_12px_28px_-10px_rgb(40_30_90/0.38),0_2px_6px_rgb(18_17_24/0.06)]"
-              : "shadow-[0_1px_2px_rgb(18_17_24/0.04)] hover:shadow-[0_8px_20px_-10px_rgb(40_30_90/0.3)]",
+              ? "shadow-[0_12px_28px_-10px_rgb(18_17_24/0.23),0_2px_6px_rgb(18_17_24/0.06)]"
+              : "shadow-[0_1px_2px_rgb(18_17_24/0.04)] hover:shadow-[0_8px_20px_-10px_rgb(18_17_24/0.18)]",
           )}
         >
           <span aria-hidden className="relative grid size-4 place-items-center">
@@ -387,7 +387,7 @@ export function DeckClaims({ report }: { report: KpiReport }) {
           <span
             className={cn(
               "tabular grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs transition-colors duration-200",
-              open ? "bg-white text-ink" : "bg-data text-white",
+              open ? "bg-on-ink text-ink" : "bg-data text-on-data",
             )}
           >
             {items.length}
@@ -407,18 +407,18 @@ export function DeckClaims({ report }: { report: KpiReport }) {
               exit={reduce ? { opacity: 0 } : { clipPath: shut, opacity: 0, transition: { duration: 0.24, ease: EASE } }}
               transition={{ duration: reduce ? 0.15 : 0.5, ease: EASE }}
               className={cn(
-                "absolute right-0 top-[calc(100%+10px)] flex flex-col rounded-[20px] bg-white outline-none ring-1 ring-line",
-                "shadow-[0_28px_60px_-24px_rgb(40_30_90/0.4),0_4px_12px_-4px_rgb(18_17_24/0.08)]",
+                "absolute right-0 top-[calc(100%+10px)] flex flex-col rounded-[20px] bg-raise outline-none ring-1 ring-line",
+                "shadow-[0_16px_40px_-20px_rgb(18_17_24/0.24),0_4px_12px_-4px_rgb(18_17_24/0.08)]",
                 "max-h-[min(640px,calc(100dvh-212px))] w-[440px] xl:max-h-[min(640px,calc(100dvh-160px))]",
                 // Phone: nearly the full screen width, the card's padding (24px) and the page's (16px) apart.
                 "max-sm:-right-[25px] max-sm:w-[calc(100vw-32px)]",
               )}
             >
               <div className="border-b border-line-2 px-5 pb-4 pt-5">
-                <h3 id={titleId} className="text-[17px] font-medium leading-snug tracking-[-0.015em] text-ink">
+                <h3 id={titleId} className="text-[17px] font-medium leading-snug text-ink">
                   What your deck claims
                 </h3>
-                <p className="mt-1 text-[13px] leading-[1.5] text-ink-2">
+                <p className="mt-1 text-sm leading-[1.6] text-ink-2">
                   {items.length} claims from your {deck.pages}-page deck, uploaded {analysis.deck.uploaded}. Open one to see it on its page.
                 </p>
               </div>
@@ -434,7 +434,7 @@ export function DeckClaims({ report }: { report: KpiReport }) {
                     {/* Page headers stay at the top of the list while their claims scroll under them. */}
                     <h4
                       id={`${panelId}-page-${page}`}
-                      className="sticky top-0 z-[1] flex items-center gap-3 bg-white px-5 pb-1.5 pt-3.5 text-xs font-medium text-ink-3"
+                      className="sticky top-0 z-[1] flex items-center gap-3 bg-raise px-5 pb-1.5 pt-3.5 text-xs font-medium text-ink-3"
                     >
                       <span className="tabular shrink-0">Page {page}</span>
                       <span aria-hidden className="h-px flex-1 bg-line" />

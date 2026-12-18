@@ -138,12 +138,6 @@ export interface KpiReport {
   financialGap: FinancialGap;
   /** Section 02: the deck's market claims checked against market data (the Claim analysis engine's run). */
   marketClaims?: MarketClaims;
-  /**
-   * Report sections that aren't built yet, in reading order, shown greyed in the report index as "Coming soon".
-   * TODO(product): confirm the names and order. These come from what the report already points to: the
-   * growth-drivers cross-reference and the summary's gaps (pricing, unit economics, proof the product works).
-   */
-  upcomingSections: { id: string; title: string }[];
 }
 
 export interface MarketClaims {
@@ -374,11 +368,6 @@ const RFH_REPORT: KpiReport = {
     sources: `${CLAIM_ANALYSIS.deck.name}, ${CLAIM_ANALYSIS.deck.uploaded} (${CLAIM_ANALYSIS.deck.pages} pages), UDISE+ 2025-26, HCES 2023-24, School central view`,
     engine: "DATAgs claim checks g1c-4",
   },
-  upcomingSections: [
-    { id: "growth-drivers", title: "Growth drivers" },
-    { id: "unit-economics", title: "Unit economics and pricing" },
-    { id: "outcomes", title: "Learning outcomes and renewals" },
-  ],
 };
 
 const REPORTS: Record<string, KpiReport> = { rfh: RFH_REPORT };

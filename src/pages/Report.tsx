@@ -109,7 +109,7 @@ export default function Report() {
   return (
     <PageContainer as="div" className="pb-32 pt-4 sm:pt-6 lg:pb-16">
       <Reveal i={0}>
-        <PageTitle title="Report" sub="Your company’s assessment reports." />
+        <PageTitle title="Report" />
       </Reveal>
 
       <div className="sticky top-[76px] z-20 mt-4 xl:hidden">

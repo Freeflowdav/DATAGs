@@ -50,7 +50,7 @@ function useDemo(initial: DataState) {
 
 function StateTag({ state }: { state: DataState }) {
   return (
-    <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-line bg-white px-2.5 py-[3px] text-xs font-medium text-ink-2">
+    <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-line bg-surface px-2.5 py-[3px] text-xs font-medium text-ink-2">
       <span aria-hidden className={cn("size-1.5 rounded-full", STATE_DOT[state])} />
       {STATE_LABEL[state]}
     </span>
@@ -152,7 +152,7 @@ function NotificationsExample({ initial }: { initial: DataState }) {
   const [state, retry] = useDemo(initial);
   return (
     <Cell state={initial}>
-      <div className="rounded-2xl border border-line bg-white p-1.5 shadow-float">
+      <div className="rounded-2xl border border-line bg-raise p-1.5 shadow-float">
         <NotificationsList items={state === "empty" ? [] : alerts} state={state} onRetry={retry} />
       </div>
     </Cell>
@@ -178,7 +178,7 @@ function ChatExample() {
       <ul className="flex flex-col gap-3 text-[13px] text-ink-2">
         {labels.map(([s, l], i) => (
           <li key={l} className="flex items-start gap-2">
-            <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-data text-[11px] font-semibold text-white">{i + 1}</span>
+            <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-data text-[11px] font-semibold text-on-data">{i + 1}</span>
             <span><span className="font-medium text-ink">{l}.</span> {s === "ready" ? "Answer with a link to the source page." : s === "loading" ? "Status words cycle while the answer loads." : s === "stopped" ? "No Retry: the user chose to stop." : "Inline error with Retry; the question stays visible."}</span>
           </li>
         ))}
@@ -210,7 +210,7 @@ export default function StatesPage() {
         <button
           type="button"
           onClick={() => setRun((n) => n + 1)}
-          className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full border border-line-2 bg-white px-4 text-[13px] font-medium text-ink transition hover:border-ink/30 sm:self-auto"
+          className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full border border-line-2 bg-surface px-4 text-[13px] font-medium text-ink transition hover:border-ink/30 sm:self-auto"
         >
           <ArrowCounterClockwiseIcon aria-hidden className="size-4" />
           Reset examples
@@ -289,7 +289,7 @@ export default function StatesPage() {
                   icon={<MagnifyingGlassIcon />}
                   title="No metrics match “inventory”"
                   body="Try a shorter word, like “cash” or “margin”."
-                  action={<span className="inline-flex h-8 items-center rounded-full border border-line-2 bg-white px-3.5 text-xs font-medium text-ink">Clear search</span>}
+                  action={<span className="inline-flex h-8 items-center rounded-full border border-line-2 bg-surface px-3.5 text-xs font-medium text-ink">Clear search</span>}
                 />
               </Card>
             </Cell>
@@ -299,7 +299,7 @@ export default function StatesPage() {
                   icon={<CompassIcon />}
                   title="This page doesn’t exist"
                   body="The link may be old. Your dashboard is one click away."
-                  action={<Link to="/ask-me" className="inline-flex h-8 items-center rounded-full bg-ink px-3.5 text-xs font-medium text-white">Go to Ask me</Link>}
+                  action={<Link to="/ask-me" className="btn-ink inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium">Go to Ask me</Link>}
                 />
               </Card>
             </Cell>

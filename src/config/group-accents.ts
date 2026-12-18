@@ -1,8 +1,7 @@
 /*
   Metric-group styling.
   On KPI pages every group uses the same primary (violet) so the page reads as one system; groups are told
-  apart by their icon and heading. The Metrics page adds a `hue` per group (violet, sky, peach, rose, from the
-  theme's tint/tone/aura tokens) to colour its cards, icons and summary graphics. The chart palette
+  apart by their icon and heading. The Metrics page uses the same neutral tile for every group (HUES stays for one-off use). The chart palette
   (primary + coral secondary) lives in metric-chart.tsx and stays the same everywhere.
 */
 import { ArrowsClockwiseIcon, BriefcaseIcon, ChartLineIcon, HandshakeIcon, PercentIcon, TrendUpIcon, UsersIcon, UsersThreeIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
@@ -41,16 +40,8 @@ export const HUES = {
   rose: { tint: "bg-tint-rose", tone: "text-tone-rose", ring: "ring-tone-rose/15", swatch: "bg-tone-rose", stroke: "var(--color-tone-rose)", aura: "var(--color-aura-rose)" },
 } satisfies Record<string, Hue>;
 
-const GROUP_HUES: Record<string, Hue> = {
-  revenue: HUES.violet,
-  profitability: HUES.sky,
-  cash: HUES.peach,
-  customers: HUES.rose,
-  founders: HUES.violet,
-  strength: HUES.sky,
-  hiring: HUES.peach,
-  retention: HUES.rose,
-};
+/** Every group shares one neutral tile: groups are told apart by icon and name, never by colour. */
+const NEUTRAL: Hue = { tint: "bg-canvas", tone: "text-ink-2", ring: "ring-ink/[0.08]", swatch: "bg-ink-3", stroke: "var(--color-data)", aura: "var(--color-aura-violet)" };
 
 const PRIMARY = { tint: "bg-data-50", tone: "text-data", dot: "bg-data", hatch: "text-data/15", color: "var(--color-data)" };
 
@@ -66,5 +57,5 @@ const ICONS: Record<string, PhosphorIcon> = {
 };
 
 export function groupAccent(groupId: string): GroupAccent {
-  return { ...PRIMARY, icon: ICONS[groupId] ?? ChartLineIcon, hue: GROUP_HUES[groupId] ?? HUES.violet };
+  return { ...PRIMARY, icon: ICONS[groupId] ?? ChartLineIcon, hue: NEUTRAL };
 }

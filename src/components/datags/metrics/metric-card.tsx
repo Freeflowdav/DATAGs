@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRightIcon, CaretDownIcon, InfoIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { hasMetricPage, kpiPath, metricAnchor, metricPath, type Kpi } from "@/config/kpis";
 import type { GroupAccent } from "@/config/group-accents";
 import type { MetricDTO } from "@/data/mock/kpi-api";
@@ -88,7 +89,7 @@ export function MetricCard({
   const trend = graphic ? (
     <span className="flex flex-col items-end gap-1" title={metric.isSample ? `${span} · sample data` : span}>
       {graphic}
-      <span className="tabular whitespace-nowrap text-[10px] leading-none text-ink-3">
+      <span className="tabular whitespace-nowrap text-[11px] leading-none text-ink-3">
         {span}
         {metric.isSample ? " · sample" : ""}
       </span>
@@ -111,19 +112,19 @@ export function MetricCard({
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 id={titleId} className="text-[16px] font-medium tracking-[-0.015em] text-ink">
+            <h3 id={titleId} className="text-[16px] font-medium text-ink">
               <Highlight text={metric.name} query={query} />
             </h3>
             {observed && scored ? null : <HealthBadge tone={scored ? metric.status.tone : "not_scored"} label={scored ? metric.status.label : "Not scored"} />}
           </div>
-          <p className="mt-1 max-w-[64ch] text-[13px] leading-[1.5] text-ink-2">
+          <p className="mt-1 max-w-[64ch] text-sm leading-[1.6] text-ink-2">
             <Highlight text={metric.definition} query={query} />
           </p>
         </div>
 
         <div className="max-sm:hidden">{trend}</div>
 
-        <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-white/70 px-3 py-2 ring-1 ring-ink/[0.05] sm:col-span-1 sm:rounded-none sm:bg-transparent sm:p-0 sm:ring-0 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:justify-center sm:gap-1">
+        <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-surface/70 px-3 py-2 ring-1 ring-ink/[0.05] sm:col-span-1 sm:rounded-none sm:bg-transparent sm:p-0 sm:ring-0 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:justify-center sm:gap-1">
           <span className="flex items-baseline gap-3 sm:flex-col sm:items-end sm:gap-1">
           <span className="tabular whitespace-nowrap text-[22px] font-medium leading-none tracking-[-0.03em] text-ink">{metric.value.display}</span>
           {metric.change ? <ChangeIndicator change={metric.change} showComparison={false} /> : null}
@@ -136,7 +137,7 @@ export function MetricCard({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={onToggle}
-          className="col-start-3 row-start-1 grid size-9 shrink-0 place-items-center self-start rounded-full border border-line-2 bg-white text-ink-2 transition hover:border-ink/25 hover:text-ink sm:col-start-auto sm:row-start-auto sm:self-center"
+          className="col-start-3 row-start-1 grid size-9 shrink-0 place-items-center self-start rounded-full border border-line-2 bg-surface text-ink-2 transition hover:border-ink/25 hover:text-ink sm:col-start-auto sm:row-start-auto sm:self-center"
         >
           <span className="sr-only">{open ? `Minimise ${metric.name}` : `Show ${metric.name} chart`}</span>
           <CaretDownIcon aria-hidden weight="bold" className={cn("size-4 transition-transform duration-300", !open && "-rotate-90")} />
@@ -191,7 +192,7 @@ export function MetricCard({
               {metric.notes?.length ? <MetricNotes notes={metric.notes} /> : null}
 
               {metric.unavailableReason ? (
-                <p className="flex items-start gap-2 rounded-xl bg-plot px-3.5 py-2.5 text-[13px] leading-[1.5] text-ink-2">
+                <p className="flex items-start gap-2 rounded-xl bg-plot px-3.5 py-2.5 text-sm leading-[1.6] text-ink-2">
                   <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
                   {metric.unavailableReason}
                 </p>
@@ -200,7 +201,7 @@ export function MetricCard({
               {kpi.enabled ? (
                 <Link
                   to={hasMetricPage(kpi, metric) ? metricPath(kpi, metric) : `${kpiPath(kpi)}#${metricAnchor(metric)}`}
-                  className="inline-flex w-fit items-center gap-1 text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
+                  className={cn(skiperUnderline, "w-fit gap-1 text-[13px] font-medium text-ink")}
                 >
                   View details
                   <ArrowUpRightIcon aria-hidden className="size-3.5" />

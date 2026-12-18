@@ -289,7 +289,7 @@ export function CompanyStep({ initial, onDone, onCopy }: { initial: MockCompany 
         <motion.div initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }} className="flex flex-col gap-6">
           <div className="border-t border-line pt-4">
             <p className="text-[12.5px] text-ink-3">We found this company on MCA</p>
-            <p className="mt-1.5 text-[17px] font-semibold leading-[1.25] tracking-[-0.005em] text-ink">{found.name}</p>
+            <p className="mt-1.5 text-[17px] font-semibold leading-[1.25] text-ink">{found.name}</p>
             <dl className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-3 text-[13.5px]">
               <div>
                 <dt className="text-[12px] text-ink-3">Incorporated</dt>

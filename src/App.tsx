@@ -25,7 +25,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-canvas lg:flex lg:gap-3 lg:p-3">
       <LayoutGroup>
         <Sidebar />
-        <div className="relative min-h-dvh min-w-0 flex-1 bg-white/45 lg:min-h-[calc(100dvh-24px)] lg:rounded-[32px] lg:border lg:border-white/80 lg:shadow-[inset_0_1px_0_#fff]">
+        <div className="relative min-h-dvh min-w-0 flex-1 bg-surface/45 lg:min-h-[calc(100dvh-24px)] lg:rounded-[12px] lg:border lg:border-raise/80 lg:shadow-[inset_0_1px_0_var(--color-raise)]">
           <PageHeader onOpenMenu={() => setDrawerOpen(true)} />
           {children}
         </div>

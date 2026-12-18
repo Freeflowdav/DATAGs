@@ -38,6 +38,14 @@ function spherePoints(n: number): Pt[] {
   return pts;
 }
 
+/** The theme's violet (--color-data) as "r,g,b" for canvas colours; the light violet if it can't be read. */
+function violetRgb(el: Element) {
+  const m = /^#([0-9a-f]{6})$/i.exec(getComputedStyle(el).getPropertyValue("--color-data").trim());
+  if (!m) return "85,70,224";
+  const n = parseInt(m[1], 16);
+  return `${n >> 16},${(n >> 8) & 255},${n & 255}`;
+}
+
 function FilingsSphere({ stage, size = 240 }: { stage: 0 | 1 | 2; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef(stage);
@@ -62,6 +70,8 @@ function FilingsSphere({ stage, size = 240 }: { stage: 0 | 1 | 2; size?: number 
     let raf = 0;
 
     const draw = (now: number) => {
+      // Read each frame, so the cloud follows a theme switch (the dark theme's violet is lighter).
+      const violet = violetRgb(canvas);
       const s = stageRef.current;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -86,8 +96,8 @@ function FilingsSphere({ stage, size = 240 }: { stage: 0 | 1 | 2; size?: number 
       ctx.clearRect(0, 0, size, size);
       // Soft violet light behind the cloud.
       const glow = ctx.createRadialGradient(mid, mid, 0, mid, mid, size * 0.5);
-      glow.addColorStop(0, "rgba(85,70,224,0.12)");
-      glow.addColorStop(1, "rgba(85,70,224,0)");
+      glow.addColorStop(0, `rgba(${violet},0.12)`);
+      glow.addColorStop(1, `rgba(${violet},0)`);
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, size, size);
 
@@ -100,7 +110,7 @@ function FilingsSphere({ stage, size = 240 }: { stage: 0 | 1 | 2; size?: number 
           const depth = (proj[i].z + proj[j].z + 2) / 4;
           const alpha = (1 - d / 0.42) * (0.18 + 0.6 * depth) * links * 0.85;
           if (alpha < 0.02) continue;
-          ctx.strokeStyle = `rgba(85,70,224,${alpha.toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${violet},${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(proj[i].X, proj[i].Y);
           ctx.lineTo(proj[j].X, proj[j].Y);
@@ -110,7 +120,7 @@ function FilingsSphere({ stage, size = 240 }: { stage: 0 | 1 | 2; size?: number 
       proj.sort((m, n) => m.z - n.z);
       for (const q of proj) {
         const depth = (q.z + 1) / 2;
-        ctx.fillStyle = `rgba(85,70,224,${(0.22 + 0.7 * depth).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${violet},${(0.22 + 0.7 * depth).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(q.X, q.Y, q.p.r + depth * 1.6, 0, Math.PI * 2);
         ctx.fill();
@@ -154,7 +164,7 @@ export function FirstAssessmentView({ record, stage, onOpen }: { record: FirstAs
                 <span
                   className={cn(
                     "grid size-5 shrink-0 place-items-center rounded-full transition-colors duration-300",
-                    done ? "bg-data text-white" : now ? "bg-white shadow-[inset_0_0_0_1.5px_var(--color-data),0_0_0_3px_var(--color-data-100)]" : "bg-white shadow-[inset_0_0_0_1px_var(--color-line-2)]",
+                    done ? "bg-data text-on-data" : now ? "bg-surface shadow-[inset_0_0_0_1.5px_var(--color-data),0_0_0_3px_var(--color-data-100)]" : "bg-surface shadow-[inset_0_0_0_1px_var(--color-line-2)]",
                   )}
                 >
                   {done ? <CheckIcon weight="bold" className="size-3" aria-hidden /> : now ? <span className="size-2 rounded-full bg-data motion-safe:animate-pulse" aria-hidden /> : null}
@@ -174,12 +184,12 @@ export function FirstAssessmentView({ record, stage, onOpen }: { record: FirstAs
             type="button"
             onClick={onOpen}
             autoFocus
-            className="mt-7 inline-flex h-12 items-center justify-center rounded-full bg-[#161616] px-7 text-[15px] font-medium text-white shadow-ink transition-[transform,background-color] duration-150 hover:bg-black active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-data"
+            className="btn-ink mt-7 inline-flex h-12 items-center justify-center rounded-full px-7 text-[15px] font-medium"
           >
             See where you stand
           </button>
         ) : (
-          <p className="mx-auto mt-7 flex w-fit max-w-full items-start gap-2.5 rounded-[14px] bg-data-50 px-4 py-3 text-left text-[13.5px] leading-snug text-ink-2">
+          <p className="mx-auto mt-7 flex w-fit max-w-full items-start gap-2.5 rounded-[14px] bg-data-50 px-4 py-3 text-left text-sm leading-[1.6] text-ink-2">
             <EnvelopeSimpleIcon className="mt-px size-[18px] shrink-0 text-data" aria-hidden />
             <span>
               You can leave this page. We’ll email <span className="font-medium text-ink">{record.email}</span> when it’s ready.

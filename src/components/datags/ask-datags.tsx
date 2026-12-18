@@ -3,9 +3,10 @@
   then a chat box (Kokonut AI Prompt, restyled to DATAGS tokens) inviting a question.
   Each card offers a question that drops into the box, so the cards lead into the chat.
 */
+import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, ChartBarIcon, FileMagnifyingGlassIcon, SparkleIcon, TargetIcon, UsersIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, ChartBarIcon, FileMagnifyingGlassIcon, TargetIcon, UsersIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import AI_Prompt, { type PromptCommand, type PromptModel } from "@/components/kokonutui/ai-prompt";
@@ -36,8 +37,6 @@ const SUGGESTIONS = [
    Kept to four things: metric name, value, change, and a question to ask about it. */
 
 export function SummaryCard({
-  tint,
-  tone,
   name,
   value,
   unit,
@@ -51,8 +50,9 @@ export function SummaryCard({
   /** loading: skeleton · empty: not scored yet, asks how to get scored · error: inline error with Retry. */
   state?: DataState;
   onRetry?: () => void;
-  tint: string;
-  tone: string;
+  /** Kept for callers; cards share one neutral surface. */
+  tint?: string;
+  tone?: string;
   name: string;
   value: string;
   unit?: string;
@@ -64,8 +64,7 @@ export function SummaryCard({
   return (
     <li
       className={cn(
-        "group/card flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] ring-1 ring-ink/[0.07] shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(40_30_90/0.05),0_8px_20px_-14px_rgb(60_40_140/0.22)] transition-shadow hover:shadow-[inset_0_1px_0_#fff,0_1px_2px_rgb(40_30_90/0.06),0_12px_28px_-14px_rgb(60_40_140/0.3)] sm:w-auto",
-        tint,
+        "group/card flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] bg-surface ring-1 ring-ink/[0.08] shadow-[0_1px_2px_rgb(18_17_24/0.04)] transition-[box-shadow] hover:ring-ink/[0.14] sm:w-auto",
       )}
     >
       <div className="flex flex-1 flex-col px-5 pb-4 pt-4" aria-busy={state === "loading" || undefined}>
@@ -94,16 +93,15 @@ export function SummaryCard({
         )}
       </div>
       {state === "loading" || state === "error" ? (
-        <div className="flex min-h-11 items-center border-t border-ink/[0.06] bg-white/50 px-5">
+        <div className="flex min-h-11 items-center border-t border-ink/[0.06] px-5">
           {state === "loading" ? <Skeleton className="h-3 w-32" /> : <span className="text-xs text-ink-3">Ask unavailable</span>}
         </div>
       ) : (
       <button
         type="button"
         onClick={() => onAsk(question)}
-        className="flex min-h-11 items-center gap-2 border-t border-ink/[0.06] bg-white/60 px-5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data"
+        className="flex min-h-11 items-center gap-2 border-t border-ink/[0.06] px-5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data"
       >
-        <SparkleIcon aria-hidden weight="fill" className={cn("size-3.5 shrink-0", tone)} />
         <span className="min-w-0 flex-1 truncate">
           {askLabel}
           <span className="sr-only">: {question}</span>
@@ -126,8 +124,6 @@ function SummaryCards({ onAsk }: { onAsk: (q: string) => void }) {
   return (
     <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
       <SummaryCard
-        tint="bg-tint-violet"
-        tone="text-tone-violet"
         name={d.name}
         value={h.value.display}
         unit={h.value.unit}
@@ -137,8 +133,6 @@ function SummaryCards({ onAsk }: { onAsk: (q: string) => void }) {
         onAsk={onAsk}
       />
       <SummaryCard
-        tint="bg-tint-sky"
-        tone="text-tone-sky"
         name={best.name}
         value={best.value.display}
         change={best.change}
@@ -147,8 +141,6 @@ function SummaryCards({ onAsk }: { onAsk: (q: string) => void }) {
         onAsk={onAsk}
       />
       <SummaryCard
-        tint="bg-tint-rose"
-        tone="text-tone-rose"
         name={worst.name}
         value={worst.value.display}
         change={worst.change}
@@ -186,13 +178,13 @@ export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (tur
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
             className="flex scroll-mb-2 flex-col gap-2.5"
           >
-            <p className="ml-auto max-w-[85%] rounded-[20px] rounded-br-md bg-ink px-4 py-2.5 text-[14px] text-white">{t.question}</p>
-            <div className="max-w-[92%] rounded-[20px] rounded-bl-md border border-line bg-white px-4 py-3 text-[14px] leading-relaxed text-ink">
+            <p className="ml-auto max-w-[85%] rounded-[20px] rounded-br-md bg-ink px-4 py-2.5 text-[14px] text-on-ink">{t.question}</p>
+            <div className="max-w-[92%] rounded-[20px] rounded-bl-md border border-line bg-surface px-4 py-3 text-[14px] leading-relaxed text-ink">
               {t.answer ? (
                 <>
                   <p>{t.answer.text}</p>
                   {t.answer.link ? (
-                    <Link to={t.answer.link.to} className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-data hover:underline">
+                    <Link to={t.answer.link.to} className={cn(skiperUnderline, "mt-2 gap-1 text-[13px] font-medium text-data")}>
                       {t.answer.link.label}
                       <ArrowRightIcon aria-hidden className="size-3.5" />
                     </Link>
@@ -275,7 +267,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => ask(s)}
-                className="min-h-10 whitespace-nowrap rounded-full border border-line-2 bg-white px-4 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(40_30_90/0.04)] transition hover:border-data/40 hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+                className="min-h-10 whitespace-nowrap rounded-full border border-line-2 bg-surface px-4 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(18_17_24/0.02)] transition hover:border-data/40 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
               >
                 {s}
               </button>

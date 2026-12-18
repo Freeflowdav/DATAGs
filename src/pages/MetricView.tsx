@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { findKpi, hasMetricPage, kpiLabel, kpiPath, metricPath } from "@/config/kpis";
@@ -32,7 +34,7 @@ export default function MetricView() {
           eyebrow={
             <div className="flex flex-wrap items-center gap-3">
               <Pill tone="accent">{kpiLabel(kpi)}</Pill>
-              <Link to={kpiPath(kpi)} className="text-[13px] text-ink-2 underline decoration-line-2 underline-offset-4 hover:decoration-ink">
+              <Link to={kpiPath(kpi)} className={cn(skiperUnderline, "text-[13px] text-ink-2")}>
                 {kpi.name}
               </Link>
               <span aria-hidden className="text-ink-3">/</span>

@@ -99,7 +99,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
           <motion.p
             {...enter(0.08)}
             id={titleId}
-            className="isolate mt-6 max-w-[19ch] text-balance text-[32px] font-medium leading-[1.08] tracking-[-0.04em] text-ink sm:text-[44px]"
+            className="isolate mt-6 max-w-[19ch] text-balance text-[32px] font-medium leading-[1.08] tracking-[-0.03em] text-ink sm:text-[44px]"
           >
             <Headline text={gap.verdict.headline} emphasis={gap.verdict.emphasis} />
           </motion.p>
@@ -119,7 +119,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
             <dt className={cn("flex items-center gap-2.5 text-[13px]", f.emphasis ? "font-medium text-data" : "text-ink-2")}>
               <span
                 aria-hidden
-                className={cn("grid size-8 shrink-0 place-items-center rounded-[10px]", f.emphasis ? "bg-data text-white" : "bg-ink/[0.05] text-ink-2")}
+                className={cn("grid size-8 shrink-0 place-items-center rounded-[10px]", f.emphasis ? "bg-data text-on-data" : "bg-ink/[0.05] text-ink-2")}
               >
                 <f.icon className="size-4" weight={f.emphasis ? "fill" : "regular"} />
               </span>

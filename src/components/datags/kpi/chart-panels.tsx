@@ -6,11 +6,11 @@
 import { cn } from "@/lib/utils";
 
 /** An outlined box inside a metric card, for the list charts that carry their own headings. */
-export const PANEL = "rounded-[16px] border border-line bg-white";
+export const PANEL = "rounded-[16px] border border-line bg-surface";
 
 /** A small outlined tag beside a name: "Core", "Critical", "TAM". */
 export function Tag({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full px-1.5 py-px text-[10px] leading-tight text-ink-3 ring-1 ring-line-2">{children}</span>;
+  return <span className="rounded-full px-1.5 py-px text-[11px] leading-tight text-ink-3 ring-1 ring-line-2">{children}</span>;
 }
 
 /**
@@ -22,7 +22,7 @@ export function ListPanel({ title, count, note, open, children }: { title: strin
     <section className={cn(PANEL, "px-2 pb-1 pt-4 sm:px-3", open && "border-dashed border-ink/20")}>
       <div className="border-b border-line-2 px-2 pb-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h4 className="text-[15px] font-medium tracking-[-0.015em] text-ink">{title}</h4>
+          <h4 className="text-[15px] font-medium text-ink">{title}</h4>
           <span className="tabular text-xs text-ink-3">{count}</span>
         </div>
         {note ? <p className="mt-0.5 text-[11px] text-ink-3">{note}</p> : null}

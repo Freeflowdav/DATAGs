@@ -1,7 +1,7 @@
 /*
   Company page, top: a profile card in the shape of a people profile.
 
-    Cover          aurora wash in the theme's aura colours, light beams, a dot grid and two glossy orbs. Decorative.
+    Cover          one violet wash, light beams and a dot grid. Decorative.
     Identity       monogram tile overlapping the cover with an MCA-verified seal, name, one-line summary, CIN chip,
                    and actions: ⋯ (copy CIN, copy address, open MCA), Add documents (jumps to the section below),
                    Download record (CSV).
@@ -82,12 +82,10 @@ function downloadRecord() {
 function Cover() {
   return (
     <div aria-hidden className="relative h-36 overflow-hidden sm:h-[208px]">
-      <div className="absolute inset-0 bg-[radial-gradient(55%_95%_at_10%_15%,var(--color-aura-violet),transparent_70%),radial-gradient(45%_80%_at_46%_115%,var(--color-aura-sky),transparent_70%),radial-gradient(40%_85%_at_84%_-5%,var(--color-aura-rose),transparent_70%),radial-gradient(35%_70%_at_100%_100%,var(--color-aura-peach),transparent_72%),linear-gradient(180deg,#f3f1ff,#fbfaff)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(60%_100%_at_10%_10%,var(--color-aura-violet),transparent_72%),linear-gradient(180deg,#f5f4fb,#fbfbfd)] dark:bg-[radial-gradient(60%_100%_at_10%_10%,var(--color-aura-violet),transparent_72%),linear-gradient(180deg,var(--color-panel),var(--color-surface))]" />
       <div className="beams absolute inset-0 opacity-80" />
       <div className="absolute inset-0 opacity-70 [background-image:radial-gradient(var(--color-plot-dot)_1px,transparent_1.3px)] [background-size:14px_14px] [mask-image:linear-gradient(90deg,transparent_30%,black_78%)]" />
-      <span className="orb absolute -right-20 -top-28 size-[280px] sm:-right-10 sm:-top-32 sm:size-[380px]" />
-      <span className="orb absolute right-[34%] top-[46%] size-12 opacity-90 sm:right-[38%] sm:size-[72px]" />
-      <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white/60 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface/60 to-transparent" />
     </div>
   );
 }
@@ -95,7 +93,7 @@ function Cover() {
 function Logo() {
   return (
     <div className="relative z-10 -mt-12 w-fit shrink-0 sm:-mt-16">
-      <div className="grid size-24 place-items-center rounded-[28px] bg-white p-1.5 shadow-card ring-1 ring-line sm:size-[124px] sm:rounded-[34px]">
+      <div className="grid size-24 place-items-center rounded-[28px] bg-surface p-1.5 shadow-card ring-1 ring-line sm:size-[124px] sm:rounded-[34px]">
         <div className="relative grid size-full place-items-center overflow-hidden rounded-[22px] bg-[#161616] sm:rounded-[28px]">
           <span aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_70%_at_30%_110%,color-mix(in_oklab,var(--color-data)_65%,transparent),transparent_70%),radial-gradient(60%_50%_at_90%_0%,color-mix(in_oklab,var(--color-aura-rose)_35%,transparent),transparent_70%)]" />
           <span aria-hidden className="relative text-[42px] font-medium leading-none tracking-[-0.05em] text-white sm:text-[54px]">
@@ -105,7 +103,7 @@ function Logo() {
       </div>
       <span
         title="Verified with MCA"
-        className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full bg-white shadow-float sm:size-10"
+        className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full bg-raise shadow-float sm:size-10"
       >
         <SealCheckIcon weight="fill" aria-hidden className="size-7 text-data sm:size-8" />
         <span className="sr-only">Verified with MCA</span>
@@ -125,7 +123,7 @@ function CinChip() {
         setTimeout(() => setCopied(false), 1600);
       }}
       aria-label={`Copy CIN ${R.cin}`}
-      className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-white px-3 text-xs transition hover:border-ink/25 active:scale-[0.98]"
+      className="inline-flex h-8 items-center gap-2 rounded-full border border-line bg-surface px-3 text-xs transition hover:border-ink/25 active:scale-[0.98]"
     >
       <span className="text-ink-3">CIN</span>
       <span className="tabular font-medium text-ink">{R.cin}</span>
@@ -183,7 +181,7 @@ function MoreMenu() {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="grid size-10 place-items-center rounded-full border border-line-2 bg-white text-ink transition-[transform,border-color] duration-150 hover:border-ink/30 active:scale-95"
+        className="grid size-10 place-items-center rounded-full border border-line-2 bg-surface text-ink transition-[transform,border-color] duration-150 hover:border-ink/30 active:scale-95"
       >
         <DotsThreeIcon weight="bold" className="size-5" aria-hidden />
       </button>
@@ -196,7 +194,7 @@ function MoreMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: EASE }}
-            className="absolute right-0 top-[calc(100%+8px)] z-40 w-[248px] origin-top-right rounded-2xl border border-line bg-white p-1.5 shadow-float max-sm:left-0 max-sm:right-auto max-sm:origin-top-left"
+            className="absolute right-0 top-[calc(100%+8px)] z-40 w-[248px] origin-top-right rounded-2xl border border-line bg-raise p-1.5 shadow-float max-sm:left-0 max-sm:right-auto max-sm:origin-top-left"
           >
             <button role="menuitem" type="button" className={item} onClick={() => copy("cin", R.cin)}>
               {done === "cin" ? <CheckIcon className="size-4 text-pos" aria-hidden /> : <CopySimpleIcon className="size-4 text-ink-3" aria-hidden />}
@@ -247,7 +245,7 @@ function Identity() {
             e.preventDefault();
             el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
           }}
-          className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-2 bg-white px-4 text-[13px] font-medium text-ink transition-[transform,border-color] duration-150 hover:border-ink/30 active:scale-[0.98] max-sm:flex-1"
+          className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-2 bg-surface px-4 text-[13px] font-medium text-ink transition-[transform,border-color] duration-150 hover:border-ink/30 active:scale-[0.98] max-sm:flex-1"
         >
           <UploadSimpleIcon className="size-4" aria-hidden />
           Add documents
@@ -289,7 +287,7 @@ function About() {
           <h4 className="text-[13px] text-ink-3">What it sells</h4>
           <ul className="mt-2 flex flex-wrap gap-2">
             {COMPANY_ABOUT.offerings.map((o) => (
-              <li key={o} className="rounded-full bg-white px-3 py-1 text-[13px] font-medium text-ink ring-1 ring-line">
+              <li key={o} className="rounded-full bg-surface px-3 py-1 text-[13px] font-medium text-ink ring-1 ring-line">
                 {o}
               </li>
             ))}
@@ -385,7 +383,7 @@ function CinDecoded() {
       </div>
       <ol className="mt-3 grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 lg:grid-cols-6">
         {CIN_PARTS.map((p) => (
-          <li key={p.code} className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-line">
+          <li key={p.code} className="rounded-xl bg-surface px-3 py-2.5 ring-1 ring-line">
             <span className="tabular block text-[15px] font-medium tracking-[0.04em] text-ink">{p.code}</span>
             <span className="mt-0.5 block text-[11px] leading-tight text-ink-3">{p.label}</span>
           </li>
@@ -403,10 +401,10 @@ export function CompanyProfileCard() {
       <section aria-labelledby="company-record-title" className="border-t border-line px-5 py-7 sm:px-8 sm:py-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="company-record-title" className="text-[19px] font-medium tracking-[-0.02em] text-ink">
+            <h2 id="company-record-title" className="text-[19px] font-medium text-ink">
               Company record
             </h2>
-            <p className="mt-1 text-[13px] text-ink-3">What MCA has on file. Read-only; contact support if anything is wrong.</p>
+            <p className="mt-1 text-[13px] text-ink-3">From MCA. Read-only.</p>
           </div>
           <Pill tone="accent">Verified with MCA</Pill>
         </div>

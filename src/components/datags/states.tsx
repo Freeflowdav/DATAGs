@@ -40,7 +40,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center justify-center text-center", compact ? "gap-1.5 px-4 py-4" : "gap-2 px-6 py-8", className)}>
       {icon ? (
-        <span aria-hidden className={cn("grid place-items-center rounded-xl bg-white/80 text-ink-3 shadow-[inset_0_1px_0_#fff] ring-1 ring-line", compact ? "size-8 [&_svg]:size-4" : "size-10 [&_svg]:size-5")}>
+        <span aria-hidden className={cn("grid place-items-center rounded-xl bg-surface/80 text-ink-3 shadow-[inset_0_1px_0_var(--color-raise)] ring-1 ring-line", compact ? "size-8 [&_svg]:size-4" : "size-10 [&_svg]:size-5")}>
           {icon}
         </span>
       ) : null}
@@ -68,7 +68,7 @@ export function ErrorState({
 }) {
   return (
     <div role="alert" className={cn("flex flex-col items-center justify-center text-center", compact ? "gap-1.5 px-4 py-4" : "gap-2 px-6 py-8", className)}>
-      <span aria-hidden className={cn("grid place-items-center rounded-xl bg-[#fdeeec] text-neg ring-1 ring-neg/15", compact ? "size-8 [&_svg]:size-4" : "size-10 [&_svg]:size-5")}>
+      <span aria-hidden className={cn("grid place-items-center rounded-xl bg-neg-soft text-neg ring-1 ring-neg/15", compact ? "size-8 [&_svg]:size-4" : "size-10 [&_svg]:size-5")}>
         <WarningCircleIcon />
       </span>
       <p className={cn("font-medium text-ink", compact ? "text-[13px]" : "text-sm")}>{title}</p>
@@ -78,7 +78,7 @@ export function ErrorState({
           type="button"
           onClick={onRetry}
           disabled={retrying}
-          className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-full border border-line-2 bg-white px-3.5 text-xs font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data disabled:cursor-progress disabled:text-ink-3"
+          className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-full border border-line-2 bg-surface px-3.5 text-xs font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data disabled:cursor-progress disabled:text-ink-3"
         >
           <ArrowClockwiseIcon aria-hidden className={cn("size-3.5", retrying && "animate-spin")} />
           {retrying ? "Retrying…" : "Retry"}

@@ -1,7 +1,7 @@
 /*
   "Market claims and market size": the report's second section, read top to bottom like the Financial gap:
-    verdict (with the claim that misses, drawn) → every claim on one scale → claim by claim, with quotes and
-    sources → TAM, SAM and SOM in the market → who the deck sells to → what to fix → sources
+    verdict (with the claim that misses, drawn) → every claim on one scale, with the section's sources under it →
+    claim by claim, with quotes and sources → TAM, SAM and SOM in the market → who the deck sells to → what to fix
 
   Market claims is a report section, not a KPI: this is the one place a founder reads them. Same report furniture as
   the Financial gap: display title with the coral asterisk, numbered block titles, charts on the pale chart ground,
@@ -188,7 +188,7 @@ function ClaimsVerdict({ claims, titleId }: { claims: MarketClaims; titleId: str
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <p className="flex items-center gap-2">
                 {miss.claim.tier !== "unlabelled" ? <Tag>{miss.claim.tier.toUpperCase()}</Tag> : null}
-                <span className="text-[15px] font-medium tracking-[-0.015em] text-ink">{miss.claim.label}</span>
+                <span className="text-[15px] font-medium text-ink">{miss.claim.label}</span>
               </p>
               <span className="text-xs text-ink-3">Page {miss.claim.page}</span>
             </div>
@@ -201,7 +201,7 @@ function ClaimsVerdict({ claims, titleId }: { claims: MarketClaims; titleId: str
         {figures.map((f) => (
           <div key={f.label} className={cn("flex flex-col gap-1 py-6 sm:px-7 sm:first:pl-0", f.emphasis && "bg-data-50 max-sm:-mx-6 max-sm:px-6")}>
             <dt className={cn("flex items-center gap-2.5 text-[13px]", f.emphasis ? "font-medium text-data" : "text-ink-2")}>
-              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-[10px]", f.emphasis ? "bg-data text-white" : "bg-ink/[0.05] text-ink-2")}>
+              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-[10px]", f.emphasis ? "bg-data text-on-data" : "bg-ink/[0.05] text-ink-2")}>
                 <f.icon className="size-4" weight={f.emphasis ? "fill" : "regular"} />
               </span>
               {f.label}
@@ -238,12 +238,12 @@ function Fixes({ claims }: { claims: MarketClaims }) {
   return (
     <ol className="grid gap-3 lg:grid-cols-3">
       {claims.moves.map((m) => (
-        <li key={m.id} className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5">
+        <li key={m.id} className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
           <div className="flex items-center gap-3">
             <RankBadge n={m.rank} />
             <span className="rounded-full bg-data-50 px-2.5 py-1 text-xs font-medium text-data">{m.kind}</span>
           </div>
-          <h4 className="text-[17px] font-medium leading-snug tracking-[-0.015em] text-ink">{m.title}</h4>
+          <h4 className="text-[17px] font-medium leading-snug text-ink">{m.title}</h4>
           <p className="text-[13px] leading-[1.55] text-ink-2">{m.why}</p>
         </li>
       ))}
@@ -264,6 +264,9 @@ export function MarketClaimsSection({ report }: { report: KpiReport }) {
         <ChartFrame>
           <ClaimsOverview analysis={claims.analysis} bare />
         </ChartFrame>
+        <p className="mt-4 max-w-[68ch] text-xs leading-[1.5] text-ink-3">
+          Sources: {claims.sources} · {claims.engine} · Last rescored {report.generatedOn}
+        </p>
       </Block>
       {divider}
       <Block kpiId={kpiId} block="detail" index={2} title="Claim by claim" sub="Your deck's figure over ours, problems first. Each claim opens to its quote, its page and our sources.">
@@ -287,11 +290,6 @@ export function MarketClaimsSection({ report }: { report: KpiReport }) {
       <Block kpiId={kpiId} block="fixes" index={5} title="What to fix in the deck" sub="Most important first.">
         <Fixes claims={claims} />
       </Block>
-      <footer className="border-t border-line pt-6 text-xs leading-[1.5] text-ink-3">
-        <p className="max-w-[68ch]">
-          Sources: {claims.sources} · {claims.engine} · Last rescored {report.generatedOn}
-        </p>
-      </footer>
     </div>
   );
 }

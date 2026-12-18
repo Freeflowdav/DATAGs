@@ -10,7 +10,7 @@ import { ComingSoonKpis, KpiSection, PageTitle } from "@/components/datags/kpi-s
 import { Reveal } from "@/components/datags/overview-sections";
 import { PageContainer } from "@/components/datags/page-container";
 
-function PageShell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+function PageShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   useHashScroll();
   return (
     <PageContainer className="flex flex-col gap-10 pb-32 pt-4 sm:pt-6 lg:pb-16">
@@ -30,7 +30,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 export function AssessmentsPage() {
   return (
-    <PageShell title="Assessments" sub="Every assessment we have run, grouped by KPI.">
+    <PageShell title="Assessments">
       {ENABLED_KPIS.map((kpi, i) => {
         const rows = HISTORY[kpi.id] ?? [];
         return (

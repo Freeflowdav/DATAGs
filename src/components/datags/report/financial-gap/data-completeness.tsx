@@ -14,7 +14,7 @@ import type { DataSourceRow, FinancialGap } from "@/data/report";
 import { BlockTitle } from "./shared";
 
 const linkButton =
-  "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-line-2 bg-white px-4 text-[13px] font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data";
+  "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-line-2 bg-surface px-4 text-[13px] font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data";
 
 function Disclosure({ label, children }: { label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +48,7 @@ const COLS = "sm:grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_176px]";
 function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
   const hasAction = !investor && !row.complete;
   return (
-    <li className={cn("grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-[14px] bg-white p-4 ring-1 ring-ink/[0.05] sm:gap-x-5 sm:p-5", COLS)}>
+    <li className={cn("grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-[14px] bg-surface p-4 ring-1 ring-ink/[0.05] sm:gap-x-5 sm:p-5", COLS)}>
       <span
         aria-hidden
         className={cn(
@@ -64,7 +64,7 @@ function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
           <span className={cn("font-medium", row.complete ? "text-data" : "text-data-2-ink")}>{row.complete ? "Complete" : "Missing"}</span>
           {row.dataAge ? <span className="text-ink-3">· {row.dataAge}</span> : null}
         </p>
-        <p className="mt-1 text-[15px] font-medium leading-snug text-ink">{investor ? `Ask for: ${row.missing.toLowerCase()}` : row.missing}</p>
+        <p className="mt-1 text-[15px] font-medium leading-[1.5] text-ink">{investor ? `Ask for: ${row.missing.toLowerCase()}` : row.missing}</p>
         {row.details ? (
           <div className="mt-2.5">
             <Disclosure label="What to include">
@@ -83,7 +83,7 @@ function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
           <LockOpenIcon aria-hidden className="size-3.5" />
           Unlocks
         </p>
-        <p className="mt-1 max-w-[52ch] text-[13px] leading-[1.5] text-ink-2">{row.unlocks}</p>
+        <p className="mt-1 max-w-[52ch] text-sm leading-[1.6] text-ink-2">{row.unlocks}</p>
       </div>
 
       {hasAction ? (
@@ -141,13 +141,13 @@ export function DataCompleteness({ gap, variant = "founder", index, anchorId }: 
         ))}
       </ul>
       {gap.notAPriority.length && !investor ? (
-        <div className="rounded-[20px] bg-white p-4 ring-1 ring-inset ring-line sm:px-5">
+        <div className="rounded-[20px] bg-surface p-4 ring-1 ring-inset ring-line sm:px-5">
           <Disclosure label="Not a priority right now">
             <ul className="flex flex-col gap-3">
               {gap.notAPriority.map((n) => (
                 <li key={n.title}>
                   <p className="text-[13px] font-medium text-ink">{n.title}</p>
-                  <p className="tabular mt-1 max-w-[68ch] text-[13px] leading-[1.5] text-ink-2">{n.body}</p>
+                  <p className="tabular mt-1 max-w-[68ch] text-sm leading-[1.6] text-ink-2">{n.body}</p>
                 </li>
               ))}
             </ul>

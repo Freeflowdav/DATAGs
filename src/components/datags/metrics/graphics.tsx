@@ -9,6 +9,7 @@
     MiniBars     a breakdown metric (no series): one bar per slice, value ÷ max; the last slice (the one the
                  full chart puts in the centre) in full violet.
     ScoreBar     a 0–100 score as a thin bar.
+    ScoreDonut   a 0–100 score as a ring with the number in the middle; dashed and empty when not scored.
     ScoreGauge   the KPI score on a half-ring, with a tick at the target.
     HueTile      an icon on a tile tinted in the group's hue (metric icons: metric-icons.ts).
 
@@ -36,7 +37,7 @@ export function HueTile({ hue, icon: Icon, size = "md" }: { hue: Hue; icon: Phos
         hue.ring,
         size === "sm" && "size-8 rounded-[10px]",
         size === "md" && "size-10 rounded-[13px]",
-        size === "lg" && "size-11 rounded-[14px] shadow-[inset_0_1px_0_#fff]",
+        size === "lg" && "size-11 rounded-[14px] shadow-[inset_0_1px_0_var(--color-raise)]",
       )}
     >
       <Icon weight="duotone" className={size === "sm" ? "size-4" : "size-5"} />
@@ -82,7 +83,7 @@ export function Sparkline({ series, dashed = false, className }: { series: Serie
         transition={{ duration: 0.9, ease: EASE }}
       />
       <circle cx={lx} cy={ly} r={5.5} fill={P} opacity={0.14} />
-      <circle cx={lx} cy={ly} r={2.75} fill="#fff" stroke={P} strokeWidth={1.75} />
+      <circle cx={lx} cy={ly} r={2.75} className="fill-surface" stroke={P} strokeWidth={1.75} />
     </svg>
   );
 }
@@ -90,7 +91,7 @@ export function Sparkline({ series, dashed = false, className }: { series: Serie
 /** One thin bar per slice, each its own share of its max. Not stacked: slices can overlap (Top 3 includes the largest). */
 export function MiniBars({ slices, className }: { slices: BreakdownSlice[]; className?: string }) {
   return (
-    <span aria-hidden className={cn("flex w-[112px] flex-col gap-[5px]", className)}>
+    <span aria-hidden className={cn("flex w-[112px] flex-col gap-1.5", className)}>
       {slices.slice(0, 4).map((s, i, all) => (
         <span key={s.label} className="relative block h-[5px] overflow-hidden rounded-full bg-ink/[0.07]">
           <span
@@ -113,6 +114,37 @@ export function ScoreBar({ score, className }: { score: number; className?: stri
         viewport={{ once: true }}
         transition={{ duration: 0.8, ease: EASE }}
       />
+    </span>
+  );
+}
+
+/** A 0–100 score as a ring, number in the middle. null draws a dashed empty ring with a dash. */
+export function ScoreDonut({ score, size = 56, className }: { score: number | null; size?: number; className?: string }) {
+  const reduce = useReducedMotion();
+  const S = 56;
+  const R = 23;
+  const W = 5;
+  return (
+    <span className={cn("relative grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
+      <svg aria-hidden viewBox={`0 0 ${S} ${S}`} className="absolute inset-0 size-full -rotate-90">
+        <circle cx={S / 2} cy={S / 2} r={R} fill="none" className="stroke-ink/[0.07]" strokeWidth={W} strokeDasharray={score === null ? "2 4" : undefined} />
+        {score !== null ? (
+          <motion.circle
+            cx={S / 2}
+            cy={S / 2}
+            r={R}
+            fill="none"
+            stroke={P}
+            strokeWidth={W}
+            strokeLinecap="round"
+            initial={reduce ? false : { pathLength: 0 }}
+            whileInView={{ pathLength: score / 100 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, ease: EASE }}
+          />
+        ) : null}
+      </svg>
+      <span className={cn("tabular relative text-[15px] font-medium leading-none", score === null ? "text-ink-3" : "text-ink")}>{score ?? "–"}</span>
     </span>
   );
 }

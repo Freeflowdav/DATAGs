@@ -2,13 +2,15 @@ import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "re
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { signOut } from "@/lib/session";
+import { useThemeChoice, type ThemeChoice } from "@/lib/theme";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { AngleIcon, BuildingsIcon, CaretDownIcon, ClockClockwiseIcon, FileTextIcon, QuestionIcon, SidebarSimpleIcon, SignOutIcon, SparkleIcon, StackIcon, XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { AngleIcon, BuildingsIcon, CaretDownIcon, CircleHalfIcon, ClockClockwiseIcon, DesktopIcon, FileTextIcon, MoonIcon, QuestionIcon, SidebarSimpleIcon, SignOutIcon, SparkleIcon, StackIcon, SunIcon, XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { company } from "@/data/overview";
 import { KPIS, kpiPath, type Kpi } from "@/config/kpis";
 
 import datagsLogo from "@/assets/datags-logo.png";
+import datagsLogoDark from "@/assets/datags-logo-dark.png";
 
 /* ---------- Structure ---------- */
 
@@ -48,10 +50,11 @@ const DISCLOSE = { duration: 0.22, ease: [0.16, 1, 0.3, 1] } as const;
    default — ink-2 icon and label, no surface
    hover   — a light frost behind the row, ink text
    active  — a solid white surface with a hairline edge and soft shadow, a violet bar at the left,
-             the icon filled in violet and the label in ink, medium weight
+             the icon in violet (outlined, like every other state) and the label in ink, medium weight
    parent of the active page (KPIs while its list is open) — label in ink, icon in violet, no surface */
-const ACTIVE_BG = "bg-white shadow-[inset_0_0_0_1px_rgb(18_17_24/0.06),0_1px_2px_rgb(40_30_90/0.08),0_4px_12px_-6px_rgb(40_30_90/0.12)]";
-const HOVER_BG = "hover:bg-white/55";
+const ACTIVE_BG =
+  "bg-raise shadow-[inset_0_0_0_1px_rgb(18_17_24/0.06),0_1px_2px_rgb(18_17_24/0.05),0_4px_12px_-6px_rgb(18_17_24/0.07)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07),0_1px_2px_rgb(0_0_0/0.3)]";
+const HOVER_BG = "hover:bg-raise/55";
 
 const isActiveLink = (entry: LinkEntry, pathname: string) =>
   pathname === entry.to || pathname.startsWith(`${entry.to}/`);
@@ -59,7 +62,7 @@ const isActiveLink = (entry: LinkEntry, pathname: string) =>
 /* ---------- Icons and logo ---------- */
 
 function NavIcon({ icon: Icon, active = false }: { icon: PhosphorIcon; active?: boolean }) {
-  return <Icon className={cn("size-5 shrink-0", active && "text-data")} weight={active ? "fill" : "regular"} aria-hidden />;
+  return <Icon className={cn("size-5 shrink-0", active && "text-data")} weight="regular" aria-hidden />;
 }
 
 /* The supplied DATAGs logo (1234×338, transparent). The mark occupies x 0–336, the wordmark x 380 onward. */
@@ -69,6 +72,8 @@ const MARK_RATIO = 336 / 338;
 /**
  * The logo exactly as supplied, on no background. `full={false}` shows only the mark by
  * clipping the same image (never redrawn or recoloured); the width animates between the two.
+ * The dark theme swaps in datags-logo-dark.png: the same pixels with the ink turned to the dark ink (#f1f0f6) and the
+ * brackets to the dark violet (#8e83ff), since the black ink would vanish on the dark rail.
  */
 export function Logo({ height = 34, full = true, className }: { height?: number; full?: boolean; className?: string }) {
   return (
@@ -83,7 +88,14 @@ export function Logo({ height = 34, full = true, className }: { height?: number;
         src={datagsLogo}
         alt="DATAGs"
         draggable={false}
-        className="block max-w-none select-none"
+        className="block max-w-none select-none dark:hidden"
+        style={{ height, width: height * LOGO_RATIO }}
+      />
+      <img
+        src={datagsLogoDark}
+        alt="DATAGs"
+        draggable={false}
+        className="hidden max-w-none select-none dark:block"
         style={{ height, width: height * LOGO_RATIO }}
       />
     </motion.span>
@@ -138,10 +150,10 @@ function Tooltip({ label, show }: { label: string; show: boolean }) {
               exit={{ opacity: 0, x: -4 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
               style={{ left: at.x, top: at.y }}
-              className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#161616] px-3 py-1.5 font-sans text-xs font-medium text-white shadow-float"
+              className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#161616] px-3 py-1.5 font-sans text-xs font-medium text-white shadow-float dark:bg-raise dark:text-ink dark:ring-1 dark:ring-line-2"
             >
               {label}
-              <span aria-hidden className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rotate-45 rounded-[1px] bg-[#161616]" />
+              <span aria-hidden className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rotate-45 rounded-[1px] bg-[#161616] dark:bg-raise" />
             </motion.span>
           ) : null}
         </AnimatePresence>,
@@ -171,7 +183,7 @@ function AccentBar() {
 
 export function SoonPill() {
   return (
-    <span className="ml-auto shrink-0 rounded-full border border-dashed border-line-2 px-2 py-px text-[10px] font-medium tracking-[0.02em] text-ink-3">
+    <span className="ml-auto shrink-0 rounded-full border border-dashed border-line-2 px-2 py-px text-[11px] font-medium tracking-[0.02em] text-ink-3">
       Soon<span className="sr-only">, coming soon</span>
     </span>
   );
@@ -352,6 +364,83 @@ function KpiGroup({
   );
 }
 
+const THEMES: { value: ThemeChoice; label: string; icon: PhosphorIcon }[] = [
+  { value: "light", label: "Light", icon: SunIcon },
+  { value: "dark", label: "Dark", icon: MoonIcon },
+  { value: "system", label: "Match system", icon: DesktopIcon },
+];
+
+/**
+ * The colour theme, in the nav footer. Expanded, the row holds a three-way switch (Light, Dark, Match system) built
+ * from native radios, so arrow keys move the choice. Collapsed, the row is one 44px icon that opens the rail, the
+ * same way the KPIs row does, rather than a menu that would hang off a 72px rail.
+ */
+function ThemeItem({ expanded, idPrefix, onExpandRequest }: { expanded: boolean; idPrefix: string; onExpandRequest?: () => void }) {
+  const [choice, setChoice] = useThemeChoice();
+  const labelId = `${idPrefix}-theme-label`;
+  if (!expanded) {
+    return (
+      <button type="button" onClick={onExpandRequest} aria-label="Theme" className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}>
+        <span className="relative flex min-w-0 flex-1 items-center gap-3">
+          <CircleHalfIcon className="size-5 shrink-0" aria-hidden />
+        </span>
+        <Tooltip label="Theme" show />
+      </button>
+    );
+  }
+  return (
+    <div className={cn(ROW, "text-ink-2")}>
+      <span className="relative flex min-w-0 flex-1 items-center gap-3">
+        <CircleHalfIcon className="size-5 shrink-0" aria-hidden />
+        <Label show>
+          <span id={labelId}>Theme</span>
+        </Label>
+      </span>
+      <motion.div
+        role="radiogroup"
+        aria-labelledby={labelId}
+        initial={{ opacity: 0, x: -6 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.22, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+        className="flex shrink-0 items-center gap-0.5 rounded-full bg-ink/[0.05] p-0.5"
+      >
+        {THEMES.map(({ value, label, icon: Icon }) => {
+          const checked = choice === value;
+          return (
+            <label
+              key={value}
+              title={label}
+              className={cn(
+                "relative grid size-7 cursor-pointer place-items-center rounded-full transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-data",
+                checked ? "text-ink" : "text-ink-3 hover:text-ink",
+              )}
+            >
+              <input
+                type="radio"
+                name={`${idPrefix}-theme`}
+                value={value}
+                checked={checked}
+                onChange={() => setChoice(value)}
+                aria-label={label}
+                className="sr-only"
+              />
+              {checked ? (
+                <motion.span
+                  layoutId={`${idPrefix}-theme-thumb`}
+                  transition={SPRING}
+                  aria-hidden
+                  className="absolute inset-0 rounded-full bg-raise shadow-[0_1px_2px_rgb(18_17_24/0.08)] dark:bg-ink/[0.14] dark:shadow-none"
+                />
+              ) : null}
+              <Icon className="relative size-4" aria-hidden />
+            </label>
+          );
+        })}
+      </motion.div>
+    </div>
+  );
+}
+
 /** Everything inside the sidebar; shared by the desktop rail and the mobile drawer. */
 function NavContent({
   expanded,
@@ -381,7 +470,7 @@ function NavContent({
   return (
     <>
       {/* pt-1 leaves room above the Ask me pill for its selected halo, which this scrolling box would otherwise clip. */}
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-[13px] pt-1 [scrollbar-width:thin]">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 pt-1 [scrollbar-width:thin]">
         <ul className="flex flex-col gap-1">
           {NAV.map((entry) => (
             <li key={entry.kind === "kpis" ? "kpis" : entry.key} className={entry.kind === "ask" ? "mb-1" : undefined}>
@@ -409,7 +498,7 @@ function NavContent({
           ))}
         </ul>
       </div>
-      <div className="flex shrink-0 flex-col gap-1 px-[13px]">
+      <div className="flex shrink-0 flex-col gap-1 px-3">
         <div aria-hidden className="mx-1 mb-1 h-px bg-ink/[0.07]" />
         <TopItem
           expanded={expanded}
@@ -418,6 +507,7 @@ function NavContent({
           layoutScope={idPrefix}
           onNavigate={onNavigate}
         />
+        <ThemeItem expanded={expanded} idPrefix={idPrefix} onExpandRequest={onExpandRequest} />
         <button
           type="button"
           onClick={() => {
@@ -538,9 +628,9 @@ export function Sidebar() {
           animate={{ width: expanded ? EXPANDED : COLLAPSED }}
           transition={SPRING}
           className={cn(
-            "glass sticky top-3 flex h-[calc(100dvh-24px)] flex-col gap-2 rounded-[28px] pb-3 transition-shadow duration-200",
+            "glass sticky top-3 flex h-[calc(100dvh-24px)] flex-col gap-2 rounded-[12px] pb-3 transition-shadow duration-200",
             // Important, or the glass utility's own resting shadow wins and the hover-opened rail never lifts.
-            floating && "shadow-[0_28px_56px_-18px_rgb(60_40_150/0.4),0_2px_6px_rgb(40_30_90/0.08)]!",
+            floating && "shadow-[0_16px_40px_-20px_rgb(18_17_24/0.24),0_2px_6px_rgb(18_17_24/0.05)]!",
           )}
         >
           <Brand expanded={expanded} />

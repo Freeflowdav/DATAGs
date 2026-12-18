@@ -133,7 +133,7 @@ function Slot({
         aria-labelledby={titleId}
         role="group"
         className={cn(
-          "flex flex-col gap-4 rounded-[20px] bg-white p-5 ring-1 transition-[box-shadow,background-color]",
+          "flex flex-col gap-4 rounded-[20px] bg-surface p-5 ring-1 transition-[box-shadow,background-color]",
           over ? "bg-data/[0.03] ring-2 ring-data" : "ring-line",
         )}
       >
@@ -185,7 +185,7 @@ function Slot({
       role="group"
       className={cn(
         "flex flex-col gap-4 rounded-[20px] border-[1.5px] border-dashed p-5 transition-colors",
-        over ? "border-data bg-data/[0.04]" : "border-line-2 bg-white/60",
+        over ? "border-data bg-data/[0.04]" : "border-line-2 bg-surface/60",
       )}
     >
       <div className="flex items-start gap-3">
@@ -196,7 +196,7 @@ function Slot({
           <p id={titleId} className="text-[15px] font-medium text-ink">
             {k.name}
           </p>
-          <p className="mt-0.5 text-[13px] leading-snug text-ink-2">{k.what}</p>
+          <p className="mt-0.5 text-sm leading-[1.6] text-ink-2">{k.what}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

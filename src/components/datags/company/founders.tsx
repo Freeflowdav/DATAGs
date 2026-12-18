@@ -26,23 +26,23 @@ function FounderCard({ founder }: { founder: Founder }) {
   const total = founder.career.reduce((n, r) => n + r.months, 0);
   const roles = [...founder.career].reverse();
   return (
-    <li className="flex flex-col rounded-[20px] bg-white p-5 ring-1 ring-line sm:p-6">
+    <li className="flex flex-col rounded-[20px] bg-surface p-5 ring-1 ring-line sm:p-6">
       <div className="flex items-center gap-4">
         <span
           aria-hidden
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-[#161616] text-[15px] font-medium tracking-[-0.02em] text-white"
+          className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-[15px] font-medium text-on-ink"
         >
           {initials(founder.name)}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink">{founder.name}</h3>
+          <h3 className="text-[17px] font-medium leading-snug text-ink">{founder.name}</h3>
           <p className="text-[13px] text-ink-3">
             {founder.role}
             <span className="tabular sm:hidden"> · {formatMonths(total)} of experience</span>
           </p>
         </div>
         <p className="shrink-0 text-right max-sm:hidden">
-          <span className="tabular block text-[17px] font-medium tracking-[-0.02em] text-ink">{formatMonths(total)}</span>
+          <span className="tabular block text-[17px] font-medium text-ink">{formatMonths(total)}</span>
           <span className="block text-[11px] text-ink-3">of experience</span>
         </p>
       </div>
@@ -56,7 +56,7 @@ function FounderCard({ founder }: { founder: Founder }) {
               {i < roles.length - 1 ? <span className="absolute bottom-[-7px] top-[18px] w-px bg-line-2" /> : null}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-medium leading-snug text-ink">
+              <p className="text-[14px] font-medium leading-[1.5] text-ink">
                 {r.title}
                 {r.founded ? <span className="ml-2 text-xs font-normal text-ink-3">Founded it</span> : null}
               </p>
@@ -77,7 +77,6 @@ export function FoundersCard() {
       <CardTitle
         id="founders-title"
         title="Founders"
-        sub="Who started the company and what they did before it."
         action={
           <p className="shrink-0 text-right">
             <span className="tabular block text-[22px] font-medium leading-none tracking-[-0.03em] text-ink">{TEAM_NOW}</span>

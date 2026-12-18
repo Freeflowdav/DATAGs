@@ -60,7 +60,7 @@ export function NotificationsMenu() {
       >
         <BellIcon className="block size-4" aria-hidden />
         {unread ? (
-          <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-warn px-1 text-[10px] font-medium leading-none text-white ring-2 ring-white">
+          <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-warn px-1 text-[10px] font-medium leading-none text-on-data ring-2 ring-raise">
             {unread}
           </span>
         ) : null}
@@ -77,7 +77,7 @@ export function NotificationsMenu() {
             exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
             transition={{ duration: 0.22, ease: EASE_OUT }}
             style={{ transformOrigin: "top right" }}
-            className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(340px,calc(100vw-32px))] rounded-2xl border border-line bg-white p-1.5 shadow-float"
+            className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(340px,calc(100vw-32px))] rounded-2xl border border-line bg-raise p-1.5 shadow-float"
           >
             <NotificationsList items={items} onDismiss={(id) => setItems((list) => list.filter((x) => x.id !== id))} />
           </motion.div>
@@ -133,7 +133,7 @@ export function NotificationsList({
                 <p className="mt-0.5 text-xs leading-snug text-ink-3">Left out of your score until a clearer copy is uploaded.</p>
                 <button
                   type="button"
-                  className="mt-2 inline-flex h-7 items-center gap-1.5 rounded-full bg-ink px-3 text-xs font-medium text-white transition hover:bg-ink/85"
+                  className="mt-2 btn-ink inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium"
                 >
                   <UploadSimpleIcon aria-hidden className="size-3" />
                   {a.action}
@@ -144,7 +144,7 @@ export function NotificationsList({
                   type="button"
                   aria-label={`Dismiss: ${a.title}`}
                   onClick={() => onDismiss(a.id)}
-                  className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-ink-3 opacity-60 transition hover:bg-white hover:text-ink hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-ink-3 opacity-60 transition hover:bg-surface hover:text-ink hover:opacity-100 focus-visible:opacity-100"
                 >
                   <XIcon aria-hidden className="size-3.5" />
                 </button>

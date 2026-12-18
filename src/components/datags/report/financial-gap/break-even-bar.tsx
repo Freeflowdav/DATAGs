@@ -12,7 +12,7 @@
 import { useId, useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { AnimatePresence, motion } from "motion/react";
-import { CaretDownIcon, CheckCircleIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatPct, lakhToRupees } from "@/lib/format-inr";
@@ -56,7 +56,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
 
   return (
     <section id={anchorId} tabIndex={-1} aria-labelledby={titleId} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px] flex flex-col gap-6 sm:gap-8">
-      <BlockTitle id={titleId} index={index} sub="Revenue against the point where FY25 would have made neither a profit nor a loss">
+      <BlockTitle id={titleId} index={index} sub="Revenue against the no-profit, no-loss line">
         How close FY25 came to break-even
       </BlockTitle>
 
@@ -83,7 +83,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
             Break-even {formatINR(lakhToRupees(beLakh))}
           </motion.span>
         </div>
-        <div className="relative h-12 rounded-[12px] bg-white ring-1 ring-inset ring-line">
+        <div className="relative h-12 rounded-[12px] bg-surface ring-1 ring-inset ring-line">
           {/* Revenue up to break-even: a ghost bar */}
           <motion.div
             className="bar-ghost absolute inset-0 rounded-[10px]"
@@ -153,7 +153,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
 
       </ChartFrame>
       {readOnly ? null : (
-        <div className="flex flex-col gap-3 rounded-[16px] border border-line bg-white p-4 sm:p-5">
+        <div className="flex flex-col gap-3 rounded-[16px] border border-line bg-surface p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor={sliderId} className="text-sm font-medium text-ink">If revenue fell by</label>
             <output htmlFor={sliderId} className="tabular text-sm font-medium text-ink">{formatINR(loss)}</output>
@@ -203,7 +203,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
               />
             </div>
             <p className={cn("col-span-2 inline-flex items-center gap-1.5 self-end text-sm font-medium sm:col-span-1 sm:justify-self-end", s.below ? "text-data-2-ink" : "text-data")}>
-              {s.below ? <WarningCircleIcon aria-hidden weight="fill" className="size-4" /> : <CheckCircleIcon aria-hidden weight="fill" className="size-4" />}
+              {s.below ? <WarningCircleIcon aria-hidden weight="fill" className="size-4" /> : <span aria-hidden className="size-1.5 rounded-full bg-current" />}
               {s.below ? "Below break-even" : "Still above break-even"}
             </p>
           </div>

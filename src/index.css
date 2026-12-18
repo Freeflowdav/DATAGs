@@ -26,6 +26,15 @@
   --color-ink-2: #45434f;
   --color-ink-3: #67647a;
 
+  /* The white of raised and glassy layers (the main panel, the active nav row, frost on hover). It is white here and
+     a lifted grey in the dark theme, so `bg-raise/55` keeps meaning "a frosted step up" in both. */
+  --color-raise: #ffffff;
+  /* Text on an ink fill and on a violet fill. White here; near-black in the dark theme, where both fills turn light. */
+  --color-on-ink: #ffffff;
+  --color-on-data: #ffffff;
+  /* The main panel as it renders (surface at 45% over the canvas), for sticky bars that must match it. */
+  --color-page: #f9f9fa;
+
   /* Primary (violet). Every tint and shade below is derived from it. */
   --color-data: #5546e0;
   --color-data-soft: #ecebfd;
@@ -38,6 +47,9 @@
   --color-data-600: color-mix(in oklab, var(--color-data) 80%, black);
   --color-data-700: color-mix(in oklab, var(--color-data) 62%, black);
   --color-data-800: color-mix(in oklab, var(--color-data) 45%, black);
+  /* The two ends of a glowing bar (deep base, bright tip), for SVG gradients that can't use the bar-glow utility. */
+  --color-glow-base: var(--color-data-700);
+  --color-glow-tip: var(--color-data-300);
 
   /* Secondary (warm coral), the complement of the violet. Charts only, used sparingly:
      targets, goal lines, the forecast path and below-zero values. Text uses the -ink shade (4.5:1 on white). */
@@ -68,6 +80,11 @@
   --color-neg: #b3261e;
   --color-warn: #9a5800;
   --color-na: #67647a;
+  /* Pale red behind error states. */
+  --color-neg-soft: #fdeeec;
+  /* Score-band text for "Critical" and "Developing" pills, each 4.5:1 on white and on its own 9% tint. */
+  --color-critical: #a8321c;
+  --color-developing: #7a6400;
 
   /* Page frame (max-w-page): every page sits in the same frame as the KPI page.
      Content width = min(1320px, main panel width − 2 × gutter), gutter 16px / 24px / 40px (phone / sm / lg).
@@ -75,16 +92,26 @@
   --container-page: 1400px;
 
   --radius-card: 24px;
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(40 30 90 / 0.04), 0 12px 32px -20px rgb(60 40 140 / 0.18);
-  --shadow-float: 0 1px 2px rgb(40 30 90 / 0.06), 0 10px 24px -10px rgb(60 40 140 / 0.25);
-  --shadow-ink: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 1px rgb(0 0 0 / 0.3), 0 6px 14px -6px rgb(0 0 0 / 0.45);
+  --shadow-card: 0 1px 2px rgb(18 17 24 / 0.04);
+  --shadow-float: 0 1px 2px rgb(18 17 24 / 0.05), 0 8px 24px -12px rgb(18 17 24 / 0.12);
+  --shadow-ink: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.18);
 }
 
 /* Frosted glass for controls that sit on the glass page header. */
 @utility glass-control {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.5));
   border: 1px solid rgb(255 255 255 / 0.85);
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(40 30 90 / 0.06), 0 4px 12px -6px rgb(60 40 140 / 0.18);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(18 17 24 / 0.05);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+}
+
+/* Frosted glass for small round markers, such as the rank numbers on suggested moves. A hairline edge keeps it
+   visible on plain white cards, where the frost alone would disappear. */
+@utility glass-index {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.5));
+  border: 1px solid rgb(18 17 24 / 0.08);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(18 17 24 / 0.06);
   backdrop-filter: blur(12px) saturate(160%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
 }
@@ -142,8 +169,7 @@
 @utility seat-glow {
   background-image: linear-gradient(to top, var(--color-data-700), var(--color-data) 55%, var(--color-data-300));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.45),
-    0 2px 6px -2px color-mix(in oklab, var(--color-data) 60%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
 }
 @utility bar-glow-x {
   background-image:
@@ -155,17 +181,17 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 @utility glow-shadow {
-  filter: drop-shadow(0 6px 14px color-mix(in oklab, var(--color-data) 40%, transparent));
+  filter: drop-shadow(0 2px 4px color-mix(in oklab, var(--color-data) 16%, transparent));
 }
 /* KPI charts (SVG) in the same style: any mark painted with a "-glow" gradient gets the glow-shadow above. */
 .chart-glow-marks [fill*="-glow"] {
-  filter: drop-shadow(0 6px 14px color-mix(in oklab, var(--color-data) 40%, transparent));
+  filter: drop-shadow(0 2px 4px color-mix(in oklab, var(--color-data) 16%, transparent));
 }
 /* The white knob where a reference line meets the bar that matters. */
 @utility chart-knob {
   border-radius: 9999px;
   background: #fff;
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-data) 24%, transparent), 0 2px 6px rgb(30 20 90 / 0.28);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-data) 18%, transparent), 0 1px 2px rgb(18 17 24 / 0.16);
 }
 
 /* Vertical light beams, faded out downwards — the hero texture from the references. */
@@ -179,7 +205,7 @@
 @utility glass {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.62) 55%, color-mix(in oklab, var(--color-aura-violet) 45%, rgb(255 255 255 / 0.5)));
   border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(40 30 90 / 0.05), 0 18px 40px -22px rgb(70 50 170 / 0.35);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(18 17 24 / 0.04);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
@@ -194,7 +220,7 @@
   box-shadow:
     inset 0 -10px 22px rgb(70 45 190 / 0.35),
     inset 0 8px 14px rgb(255 255 255 / 0.65),
-    0 22px 44px -16px rgb(110 80 230 / 0.55);
+    0 8px 20px -12px rgb(18 17 24 / 0.2);
 }
 
 /* "Ask me" in the sidebar: the "ask ai" reference's gradient, built only from the primitives above. The primary
@@ -214,7 +240,7 @@
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, var(--color-surface) 50%, transparent),
     inset 0 0 0 1px color-mix(in oklab, var(--color-surface) 14%, transparent),
-    0 10px 20px -10px color-mix(in oklab, var(--color-data) 75%, transparent);
+    0 2px 6px -3px color-mix(in oklab, var(--color-data) 50%, transparent);
 }
 
 /* The key phrase of a report verdict headline: violet text over a soft violet bar. The bar is a background, cloned
@@ -282,7 +308,7 @@
   }
 }
 
-::selection { background: var(--color-data); color: #fff; }
+::selection { background: var(--color-data); color: var(--color-on-data); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -456,68 +482,142 @@
 /*
   ---break---
 */
+/*
+  Dark theme. The `dark` class on <html> swaps these values in (set before first paint by the script in index.html,
+  then by src/lib/theme.ts); components keep the same token names. It is not an inversion: a near-black ground with
+  the ink's violet cast, surfaces that get lighter as they rise (canvas < panel < surface < raise), borders doing the
+  work shadows do in light, and the violet, coral, status and accent tones lifted so text stays above 4.5:1 on the
+  surface. The light values above are untouched.
+*/
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
+  color-scheme: dark;
+
+  --color-canvas: #0e0d12;
+  --color-panel: #131218;
+  --color-surface: #17161d;
+  --color-raise: #24222c;
+  --color-line: #2a2833;
+  --color-line-2: #3a3744;
+  --color-sunk: #121118;
+
+  --color-ink: #f1f0f6;
+  --color-ink-2: #c4c2d0;
+  --color-ink-3: #918ea3;
+  --color-on-ink: #121118;
+  --color-page: #121117;
+
+  /* Violet: 5.9:1 on the surface as text. Fills get dark text (on-data), as white on it is only 3:1. */
+  --color-data: #8e83ff;
+  --color-on-data: #0e0d12;
+  --color-data-soft: #221f3f;
+  /* Tints mix into the surface instead of white. The deep steps mean "more contrast with the page", so here they
+     get lighter, which keeps text-data-700 and the data-700/800 borders readable. */
+  --color-data-50: color-mix(in oklab, var(--color-data) 9%, var(--color-surface));
+  --color-data-100: color-mix(in oklab, var(--color-data) 16%, var(--color-surface));
+  --color-data-200: color-mix(in oklab, var(--color-data) 28%, var(--color-surface));
+  --color-data-300: color-mix(in oklab, var(--color-data) 46%, var(--color-surface));
+  --color-data-400: color-mix(in oklab, var(--color-data) 70%, var(--color-surface));
+  --color-data-600: color-mix(in oklab, var(--color-data) 82%, white);
+  --color-data-700: color-mix(in oklab, var(--color-data) 66%, white);
+  --color-data-800: color-mix(in oklab, var(--color-data) 50%, white);
+  --color-glow-base: color-mix(in oklab, var(--color-data) 52%, #0e0d12);
+  --color-glow-tip: color-mix(in oklab, var(--color-data) 62%, white);
+
+  /* Coral keeps its one job (targets, goals, losses, overshoot); only its values lift. */
+  --color-data-2: #ec6c44;
+  --color-data-2-soft: #2e1a14;
+  --color-data-2-ink: #f4936f;
+  --color-plot: #131218;
+  --color-plot-dot: #2c2a35;
+
+  --color-aura-violet: #3b3172;
+  --color-aura-rose: #4a2341;
+  --color-aura-peach: #4a2f20;
+  --color-aura-sky: #213760;
+
+  --color-tint-violet: #221e3d;
+  --color-tone-violet: #b4abff;
+  --color-tint-rose: #3a1b2b;
+  --color-tone-rose: #ff8fc1;
+  --color-tint-peach: #3a2418;
+  --color-tone-peach: #ffae80;
+  --color-tint-sky: #182640;
+  --color-tone-sky: #94b9ff;
+
+  --color-pos: #4cc47e;
+  --color-neg: #ff7d74;
+  --color-warn: #e2a540;
+  --color-na: #918ea3;
+  --color-neg-soft: #3a1c1b;
+  --color-critical: #ff8a70;
+  --color-developing: #d8c060;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-ink: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
+
+  /* shadcn/ui and chart tokens, pointed at the DATAGs ones so those components follow the theme. */
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-raise);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-ink);
+  --primary-foreground: var(--color-on-ink);
+  --secondary: var(--color-raise);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-raise);
+  --muted-foreground: var(--color-ink-3);
+  --accent: var(--color-raise);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-neg);
+  --border: var(--color-line);
+  --input: var(--color-line-2);
+  --ring: var(--color-data);
+  --chart-1: var(--color-data);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --chart-positive: oklch(0.765 0.177 163.223);
-  --chart-negative: oklch(0.704 0.191 22.216);
-  --chart-background: oklch(0.145 0 0);
-  --chart-foreground: oklch(0.45 0 0);
-  --chart-foreground-muted: oklch(0.65 0.01 260);
-  --chart-crosshair: oklch(0.45 0 0);
-  --chart-grid: oklch(0.25 0 0);
+  --sidebar: var(--color-panel);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-data);
+  --sidebar-primary-foreground: var(--color-on-data);
+  --sidebar-accent: var(--color-raise);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: var(--color-line);
+  --sidebar-ring: var(--color-data);
+  --chart-positive: var(--color-pos);
+  --chart-negative: var(--color-neg);
+  --chart-background: var(--color-surface);
+  --chart-foreground: var(--color-ink-2);
+  --chart-foreground-muted: var(--color-ink-3);
+  --chart-crosshair: var(--color-ink-3);
+  --chart-grid: var(--color-line);
   --chart-brush-border: var(--chart-grid);
-  --chart-marker-background: oklch(0.25 0.01 260);
-  --chart-marker-border: oklch(0.4 0.01 260);
-  --chart-marker-foreground: oklch(0.9 0 0);
-  --chart-label: oklch(0.75 0.01 260);
-  --chart-scale-mix: oklch(0.25 0 0);
-  --chart-scale-01: oklch(0.3 0 0);
+  --chart-marker-background: var(--color-raise);
+  --chart-marker-border: var(--color-line-2);
+  --chart-marker-foreground: var(--color-ink);
+  --chart-label: var(--color-ink-3);
+  --chart-scale-mix: var(--color-surface);
+  --chart-scale-01: var(--color-raise);
   --chart-scale-02: color-mix(in oklab, var(--chart-1) 35%, var(--chart-scale-mix));
   --chart-scale-03: color-mix(in oklab, var(--chart-1) 55%, var(--chart-scale-mix));
   --chart-scale-04: color-mix(in oklab, var(--chart-1) 78%, var(--chart-scale-mix));
   --chart-scale-05: var(--chart-1);
-  --chart-scale-pattern-color: oklch(0.145 0 0);
-  --chart-indicator-color: oklch(1 0 0);
-  --chart-indicator-secondary-color: oklch(0.145 0 0);
-  --chart-marker-badge-background: oklch(1 0 0);
-  --chart-marker-badge-foreground: oklch(0.15 0 0);
+  --chart-scale-pattern-color: var(--color-surface);
+  --chart-indicator-color: var(--color-ink);
+  --chart-indicator-secondary-color: var(--color-surface);
+  --chart-marker-badge-background: var(--color-ink);
+  --chart-marker-badge-foreground: var(--color-on-ink);
   --chart-segment-background: oklch(0.41 0.0127 248.14 / 0.25);
   --chart-segment-line: oklch(1 0 0 / 0.25);
-  --legend: oklch(0.21 0.006 285.885);
-  --legend-foreground: oklch(0.985 0 0);
-  --legend-muted: oklch(0.274 0.006 286.033);
-  --legend-muted-foreground: oklch(0.705 0.015 286.067);
-  --legend-track: oklch(0.274 0.006 286.033);
+  --legend: var(--color-surface);
+  --legend-foreground: var(--color-ink);
+  --legend-muted: var(--color-raise);
+  --legend-muted-foreground: var(--color-ink-3);
+  --legend-track: var(--color-raise);
 }
 /*
   ---break---
@@ -529,7 +629,156 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Readability base (dyslexia and ADHD friendly): kerning on, ligatures off for clear letter shapes,
+     open line height, a hair of tracking on running text, balanced headings, no orphans in paragraphs.
+     Tracking utilities on headings and numbers still override this. */
   html {
     @apply font-sans;
+    font-kerning: normal;
+    font-variant-ligatures: no-common-ligatures;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.55;
+    letter-spacing: 0.006em;
+    -webkit-text-size-adjust: 100%;
   }
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p, li, dd, blockquote {
+    text-wrap: pretty;
+  }
+  /* One clear keyboard focus ring everywhere; components can still set their own. */
+  :focus-visible {
+    outline: 2px solid var(--color-data);
+    outline-offset: 2px;
+  }
+}
+/* ---------- Ink button (Figma 14118:6872) ----------
+   Dark top-to-bottom fill, light 1px rim and a soft drop. States:
+   hover lifts the fill a step, press inverts it and settles the shadow,
+   disabled drops to a flat neutral, selected (toggles, chips) keeps the fill with a small shadow. */
+@layer components {
+  .btn-ink {
+    color: #f7f7f7;
+    background-image: linear-gradient(180deg, #313133 0%, #131313 100%);
+    border: 1px solid #f1f1f1;
+    box-shadow: 2px 4px 8.4px -1px rgb(0 0 0 / 0.25);
+    transition-property: transform, box-shadow, background-image, color, border-color;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #3c3c3f 0%, #19191a 100%);
+    box-shadow: 2px 6px 12px -2px rgb(0 0 0 / 0.28);
+  }
+  .btn-ink:active:not(:disabled) {
+    background-image: linear-gradient(180deg, #131313 0%, #262628 100%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.22), inset 0 1px 2px rgb(0 0 0 / 0.35);
+    transform: translateY(1px) scale(0.985);
+  }
+  .btn-ink:focus-visible {
+    outline: 2px solid var(--color-data);
+    outline-offset: 3px;
+  }
+  .btn-ink:disabled:not([aria-busy="true"]) {
+    color: var(--color-ink-3);
+    background-image: none;
+    background-color: rgb(18 17 24 / 0.06);
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+  .btn-ink[aria-busy="true"] {
+    cursor: wait;
+  }
+  /* Selected toggle or chip: same fill, rim matches the fill, lighter shadow. */
+  .btn-ink-selected {
+    color: #f7f7f7;
+    background-image: linear-gradient(180deg, #313133 0%, #131313 100%);
+    border-color: #131313;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  }
+}
+
+/* ---------- Dark theme: the drawn utilities ----------
+   Tokens carry most of the dark theme (the .dark block above). These are the utilities that paint white light,
+   glass or fixed greys, given their dark counterparts. Same layer as the utilities, one class more specific. */
+@layer utilities {
+  .dark .glass {
+    background: linear-gradient(180deg, rgb(30 29 37 / 0.84), rgb(23 22 29 / 0.7) 55%, color-mix(in oklab, var(--color-aura-violet) 30%, rgb(23 22 29 / 0.66)));
+    border-color: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+  .dark .glass-control {
+    background: linear-gradient(180deg, rgb(44 42 53 / 0.8), rgb(34 32 42 / 0.62));
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+  .dark .glass-index {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.3);
+  }
+  .dark .beams {
+    background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, rgb(255 255 255 / 0) 1px 6.25%);
+  }
+  .dark .chart-ground {
+    background:
+      radial-gradient(120% 70% at 50% 115%, color-mix(in oklab, var(--color-data) 10%, transparent), transparent 70%),
+      linear-gradient(180deg, #18171e 0%, #141319 100%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+  .dark .bar-ghost {
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-data) 34%, var(--color-surface)), color-mix(in oklab, var(--color-data) 20%, var(--color-surface)));
+  }
+  .dark .bar-ghost-coral {
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-data-2) 32%, var(--color-surface)), color-mix(in oklab, var(--color-data-2) 18%, var(--color-surface)));
+  }
+  /* The glowing bars run from a deep base to a bright tip. The dark scale flips which steps are deep, so the two
+     ends are set here on the bar itself. */
+  .dark :is(.bar-glow, .bar-glow-x, .seat-glow) {
+    --color-data-700: var(--color-glow-base);
+    --color-data-300: var(--color-glow-tip);
+  }
+  /* "Ask me" keeps its light-theme colours: a saturated pill with white text reads well on the dark rail. */
+  .dark .ask-pill {
+    --color-data: #5546e0;
+    --color-data-600: color-mix(in oklab, #5546e0 80%, black);
+    --color-surface: #ffffff;
+    --color-tone-rose: #a8245f;
+    --color-aura-rose: #ffc8e4;
+  }
+}
+
+/* The main action pill turns light on dark: still the one high-contrast pill on the screen. */
+@layer components {
+  .dark :is(.btn-ink, .btn-ink-selected) {
+    color: #121118;
+    background-image: linear-gradient(180deg, #ffffff 0%, #e4e3ea 100%);
+    border-color: rgb(255 255 255 / 0.9);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+  }
+  .dark .btn-ink:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #ffffff 0%, #f0eff5 100%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 20px -8px rgb(0 0 0 / 0.7);
+  }
+  .dark .btn-ink:active:not(:disabled) {
+    background-image: linear-gradient(180deg, #dcdbe3 0%, #ecebf1 100%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+  .dark .btn-ink:disabled:not([aria-busy="true"]) {
+    color: var(--color-ink-3);
+    background-image: none;
+    background-color: rgb(255 255 255 / 0.06);
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* While the theme switches, nothing animates its colours: every transition-colors would otherwise fade at once. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
 }

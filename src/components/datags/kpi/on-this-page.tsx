@@ -69,7 +69,7 @@ export function OnThisPageSelect({ groups, activeId, onSelect, className }: Prop
   const group = groups.find((g) => `group-${g.id}` === activeId);
   const value = group?.metrics[0] ? metricAnchor(group.metrics[0]) : (activeId ?? SUMMARY_ID);
   return (
-    <div className={cn("flex items-center gap-3 rounded-full border border-line bg-white/90 py-1 pl-4 pr-1 shadow-card backdrop-blur", className)}>
+    <div className={cn("flex items-center gap-3 rounded-full border border-line bg-raise/90 py-1 pl-4 pr-1 shadow-card backdrop-blur", className)}>
       <label htmlFor="on-this-page-select" className="shrink-0 text-xs text-ink-3">
         On this page
       </label>

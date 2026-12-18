@@ -43,13 +43,13 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={listId}
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-line-2 bg-white pl-4 pr-3 text-[13px] font-medium text-ink transition hover:border-ink/30"
+        className="inline-flex h-10 items-center gap-2 rounded-full border border-line-2 bg-surface pl-4 pr-3 text-[13px] font-medium text-ink transition hover:border-ink/30"
       >
         Switch KPI
         <CaretDownIcon className={cn("size-4 text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open ? (
-        <div id={listId} className="absolute left-0 top-[calc(100%+8px)] z-40 w-[288px] rounded-2xl border border-line bg-white p-1.5 shadow-float">
+        <div id={listId} className="absolute left-0 top-[calc(100%+8px)] z-40 w-[288px] rounded-2xl border border-line bg-raise p-1.5 shadow-float">
           <p className="px-3 pb-1 pt-2 text-xs text-ink-3">KPIs</p>
           <ul className="flex flex-col gap-0.5">
             {KPIS.filter((k) => !k.sample).map((k) =>
@@ -91,7 +91,7 @@ export function DateRangeSelector({ period }: { period: KpiDetailDTO["period"] }
       type="button"
       disabled
       title="Custom date ranges are coming soon"
-      className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-line bg-white pl-4 pr-2 text-[13px] text-ink-2"
+      className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-2 text-[13px] text-ink-2"
     >
       <CalendarBlankIcon className="size-4 text-ink-3" aria-hidden />
       <span className="font-medium text-ink">{period.label}</span>
@@ -128,7 +128,7 @@ export function KpiHeader({
     <Card className="relative overflow-hidden p-6 sm:p-8">
       {/* Aurora wash + light beams behind the title — decorative only */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_90%_at_0%_0%,color-mix(in_oklab,var(--color-aura-violet)_75%,transparent),transparent_70%),radial-gradient(45%_80%_at_100%_0%,color-mix(in_oklab,var(--color-aura-rose)_60%,transparent),transparent_70%),radial-gradient(40%_70%_at_75%_100%,color-mix(in_oklab,var(--color-aura-peach)_45%,transparent),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_90%_at_0%_0%,color-mix(in_oklab,var(--color-aura-violet)_75%,transparent),transparent_70%)]" />
         <div className="beams absolute inset-x-0 top-0 h-[70%] opacity-70" />
       </div>
       <div className="relative flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -144,7 +144,7 @@ export function KpiHeader({
       </div>
 
       {state === "loading" ? (
-        <div aria-busy className="relative mt-7 grid gap-6 rounded-2xl border border-white/90 bg-white/75 p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div aria-busy className="relative mt-7 grid gap-6 rounded-2xl border border-raise/90 bg-raise/75 p-5 sm:grid-cols-2 lg:grid-cols-4">
           <LoadingLabel>Loading {kpi.name} score</LoadingLabel>
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex flex-col gap-2">
@@ -155,21 +155,21 @@ export function KpiHeader({
           ))}
         </div>
       ) : state === "error" ? (
-        <div className="relative mt-7 rounded-2xl border border-neg/20 bg-white/80">
+        <div className="relative mt-7 rounded-2xl border border-neg/20 bg-raise/80">
           <ErrorState compact title="Couldn’t load this KPI’s score" body="The scoring service didn’t respond. Your filings are safe." onRetry={onRetry} />
         </div>
       ) : !h ? (
-        <div className="relative mt-7 rounded-2xl border border-dashed border-line-2 bg-white/70 p-5">
+        <div className="relative mt-7 rounded-2xl border border-dashed border-line-2 bg-raise/70 p-5">
           <div>
             <p className="text-sm font-medium text-ink">Not scored yet</p>
             <p className="text-[13px] text-ink-3">Upload at least one year of MCA filings and we’ll score this KPI.</p>
           </div>
         </div>
       ) : (
-        <dl className="relative mt-7 grid gap-6 rounded-2xl border border-white/90 bg-white/75 p-5 shadow-[inset_0_1px_0_#fff] backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
+        <dl className="relative mt-7 grid gap-6 rounded-2xl border border-raise/90 bg-raise/75 p-5 shadow-[inset_0_1px_0_var(--color-raise)] backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
           <HeadStat label="Score">
             <span className="inline-flex items-baseline gap-1">
-              <span className="tabular text-[44px] leading-none tracking-[-0.04em] text-ink">{h.value.display}</span>
+              <span className="tabular text-[44px] leading-none tracking-[-0.03em] text-ink">{h.value.display}</span>
               <span className="text-sm text-ink-3">{h.value.unit}</span>
             </span>
             <span className="mt-1.5 block text-xs text-ink-3">

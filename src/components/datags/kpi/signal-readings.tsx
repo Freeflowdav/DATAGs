@@ -12,11 +12,11 @@ export function SignalReadings({ readings, metrics }: { readings: ReadingDTO[]; 
   if (!readings.length) return null;
   return (
     <Card className="p-6 sm:p-8" aria-labelledby="readings-title">
-      <CardTitle id="readings-title" title="Reading the signals together" sub="What your metrics say side by side. The charts below show each one on its own." />
+      <CardTitle id="readings-title" title="Reading the signals together" sub="What your metrics say side by side." />
       <ol className="mt-6 grid gap-x-10 gap-y-6 border-t border-line pt-6 lg:grid-cols-2">
         {readings.map((r) => (
           <li key={r.id} className="flex flex-col gap-2">
-            <h3 className="text-base font-medium tracking-[-0.01em] text-ink">{r.title}</h3>
+            <h3 className="text-base font-medium text-ink">{r.title}</h3>
             <p className="max-w-[68ch] text-[13px] leading-[1.6] text-ink-2">{r.body}</p>
             <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
               {r.metricIds.map((id) => {

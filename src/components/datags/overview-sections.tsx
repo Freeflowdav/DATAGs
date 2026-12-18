@@ -1,3 +1,4 @@
+import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowClockwiseIcon, ArrowDownIcon, ArrowUpRightIcon, CheckIcon, CopySimpleIcon, InfoIcon, ListIcon } from "@phosphor-icons/react";
@@ -95,7 +96,7 @@ function CinChip() {
       type="button"
       onClick={copy}
       aria-label={`Copy CIN ${company.cin}`}
-      className="glass-control inline-flex h-8 items-center gap-2 rounded-full px-3 text-xs transition hover:border-white"
+      className="glass-control inline-flex h-8 items-center gap-2 rounded-full px-3 text-xs transition hover:border-raise"
     >
       <span className="text-ink-3">CIN</span>
       <span className="tabular font-medium text-ink">{company.cin}</span>
@@ -112,7 +113,7 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
     setTimeout(() => setChecking(false), 1400);
   };
   return (
-    <header className="sticky top-0 z-30 border-b border-white/60 bg-[linear-gradient(180deg,rgb(255_255_255/0.62),rgb(255_255_255/0.32))] shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_0_rgb(18_17_24/0.04),0_8px_24px_-16px_rgb(60_40_140/0.25)] backdrop-blur-2xl backdrop-saturate-150 lg:rounded-t-[31px]">
+    <header className="sticky top-0 z-30 border-b border-raise/60 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--color-raise)_62%,transparent),color-mix(in_oklab,var(--color-raise)_32%,transparent))] shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-raise)_90%,transparent),0_1px_0_rgb(18_17_24/0.04),0_8px_24px_-16px_rgb(18_17_24/0.15)] backdrop-blur-2xl backdrop-saturate-150 lg:rounded-t-[11px]">
       <div className={cn(PAGE_FRAME, "flex h-[72px] items-center justify-between gap-4")}>
         <div className="flex min-w-0 items-center gap-3">
           {onOpenMenu ? (
@@ -234,14 +235,14 @@ export function InvestorReadinessPanel({ linkToReport = false }: { linkToReport?
   return (
     <section aria-labelledby="inv-title" className="flex h-full flex-col gap-3">
       <div>
-        <h3 id="inv-title" className="text-[15px] font-medium tracking-[-0.01em] text-ink">Investor readiness</h3>
+        <h3 id="inv-title" className="text-[15px] font-medium text-ink">Investor readiness</h3>
         <p className="mt-0.5 text-xs text-ink-3">{investor.source}</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <ScoreNumber value={investor.score} size="lg" />
         <Pill tone="warn" className="mb-1.5">{investor.label}</Pill>
       </div>
-      <p className="text-[13px] leading-[1.5] text-ink-2">
+      <p className="text-sm leading-[1.6] text-ink-2">
         How your story reads to investors. It rates your deck, not your filings, so it can differ from your health score.
       </p>
       {linkToReport ? <TextLink href="/report" className="mt-auto self-start">Read the report</TextLink> : null}
@@ -264,7 +265,7 @@ function ExtremeRow({ label, m }: { label: string; m: SummaryMeasure }) {
       <dd className="mt-1 flex items-center justify-between gap-3">
         <Link
           to={m.href}
-          className="min-w-0 truncate text-[15px] font-medium tracking-[-0.01em] text-ink underline decoration-transparent underline-offset-4 hover:decoration-line-2"
+          className="min-w-0 truncate text-[15px] font-medium text-ink underline decoration-transparent underline-offset-4 hover:decoration-line-2"
         >
           {m.name}
         </Link>
@@ -287,7 +288,7 @@ export function SubmetricExtremes({ summary = rfhSummary() }: { summary?: ScoreS
   return (
     <section aria-labelledby="extremes-title" className="flex h-full flex-col gap-4">
       <div>
-        <h3 id="extremes-title" className="text-[15px] font-medium tracking-[-0.01em] text-ink">{scored.length === 1 ? "The scored measure" : "Strongest and weakest measure"}</h3>
+        <h3 id="extremes-title" className="text-[15px] font-medium text-ink">{scored.length === 1 ? "The scored measure" : "Strongest and weakest measure"}</h3>
         <p className="mt-0.5 text-xs text-ink-3">Out of {scored.length} scored {scored.length === 1 ? "measure" : "measures"} in {kpiLabel(summary.kpi)}</p>
       </div>
       <dl className="divide-y divide-line">
@@ -335,7 +336,7 @@ export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary 
 
 /* One shared wash for every move, in the primary (violet), so the three read as one set. */
 const MOVE_TINT =
-  "bg-[radial-gradient(120%_100%_at_0%_0%,#ffffff_0%,var(--color-data-50)_55%,var(--color-data-100)_100%)]";
+  "bg-[radial-gradient(120%_100%_at_0%_0%,var(--color-surface)_0%,var(--color-data-50)_55%,var(--color-data-100)_100%)]";
 
 /** One suggested move as the card shows it. */
 export interface MoveItem {
@@ -359,7 +360,7 @@ export interface MovesSummary {
 function rfhMoves(): MovesSummary {
   const report = getKpiReport(RFH.id);
   return {
-    sub: "From the Financial gap and opportunity section of your report, ranked by how much each protects or grows operating income",
+    sub: "Biggest effect on operating income first",
     planHref: `/report#${reportAnchors.financialGap(RFH.id)}`,
     moves: (report?.financialGap.actions ?? []).map((m) => ({
       id: m.id,
@@ -384,7 +385,7 @@ export function NextMoves({ summary = rfhMoves() }: { summary?: MovesSummary }) 
           planHref ? (
             <Link
               to={planHref}
-              className="hidden h-10 items-center rounded-full border border-line-2 bg-white px-5 text-[13px] font-medium text-ink transition hover:border-ink/30 sm:inline-flex"
+              className="hidden h-10 items-center rounded-full border border-line-2 bg-surface px-5 text-[13px] font-medium text-ink transition-colors hover:border-ink/30 sm:inline-flex"
             >
               See full plan
             </Link>
@@ -399,7 +400,7 @@ export function NextMoves({ summary = rfhMoves() }: { summary?: MovesSummary }) 
             <li
               key={m.id}
               className={cn(
-                "group flex flex-col gap-3 rounded-[20px] border border-white p-5 shadow-[inset_0_1px_0_#fff] transition-transform duration-200 hover:-translate-y-0.5",
+                "group flex flex-col gap-3 rounded-[16px] border border-raise p-5 shadow-[inset_0_1px_0_var(--color-raise)] transition-[border-color] duration-150 hover:border-data-200",
                 MOVE_TINT,
               )}
             >
@@ -407,11 +408,11 @@ export function NextMoves({ summary = rfhMoves() }: { summary?: MovesSummary }) 
                 <RankBadge n={m.rank} />
                 <span className="text-[13px] font-medium text-ink-2">{m.kind}</span>
               </div>
-              <h3 className="text-base font-medium tracking-[-0.01em] text-ink">{m.title}</h3>
-              <p className="line-clamp-3 text-[13px] leading-[1.5] text-ink-2">{m.why}</p>
+              <h3 className="text-base font-medium text-ink">{m.title}</h3>
+              <p className="line-clamp-3 text-sm leading-[1.6] text-ink-2">{m.why}</p>
               <Link
                 to={m.href}
-                className="mt-auto inline-flex items-center gap-1 self-start text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink"
+                className={cn(skiperUnderline, "mt-auto gap-1 self-start text-[13px] font-medium text-ink")}
               >
                 {m.cta ?? "Start"}
                 {m.href.startsWith("#") ? (
@@ -425,7 +426,7 @@ export function NextMoves({ summary = rfhMoves() }: { summary?: MovesSummary }) 
         </ol>
       )}
       {planHref ? (
-        <Link to={planHref} className="mt-2 inline-flex text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] sm:hidden">
+        <Link to={planHref} className={cn(skiperUnderline, "mt-2 text-[13px] font-medium text-ink sm:hidden")}>
           See full plan
         </Link>
       ) : null}
@@ -451,9 +452,9 @@ export function MeasureDetail({ m }: { m: ScoredMeasure }) {
             const last = i === m.trend.length - 1;
             return (
               <li key={t.fy} className="flex flex-1 flex-col items-start gap-1.5">
-                <span className={cn("tabular text-[17px] tracking-[-0.02em]", last ? "font-medium text-ink" : "text-ink-2")}>{t.score}</span>
+                <span className={cn("tabular text-[17px]", last ? "font-medium text-ink" : "text-ink-2")}>{t.score}</span>
                 <motion.span
-                  className={cn("hatch w-full rounded-[4px]", last ? "bg-data-soft text-data" : "bg-sunk text-[#bdbdb6]")}
+                  className={cn("hatch w-full rounded-[4px]", last ? "bg-data-soft text-data" : "bg-sunk text-[#bdbdb6] dark:text-ink/20")}
                   initial={{ height: 0 }}
                   animate={{ height: Math.max(8, (t.score / max) * 64) }}
                   transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.08 + i * 0.06 }}
@@ -469,7 +470,7 @@ export function MeasureDetail({ m }: { m: ScoredMeasure }) {
         <h4 className="text-xs font-medium text-ink-3">How to improve</h4>
         <ul className="mt-2 flex flex-col gap-2.5">
           {m.tips.map((tip) => (
-            <li key={tip} className="flex gap-2.5 text-[13px] leading-[1.45] text-ink">
+            <li key={tip} className="flex gap-2.5 text-[13px] leading-[1.55] text-ink">
               <CheckIcon className="mt-0.5 size-3.5 shrink-0 text-pos" weight="bold" aria-hidden />
               {tip}
             </li>
