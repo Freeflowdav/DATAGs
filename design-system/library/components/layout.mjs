@@ -73,7 +73,7 @@ export default {
     height: calc(var(--dg-shell-height, 100dvh) - 24px);
     padding-bottom: var(--space-3);
     border: 1px solid var(--glass-stroke);
-    border-radius: var(--radius-3xl);
+    border-radius: var(--radius-shell);
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -85,10 +85,10 @@ export default {
     flex: 1;
     min-height: calc(var(--dg-shell-height, 100dvh) - 24px);
     border: 1px solid rgb(255 255 255 / 0.8);
-    border-radius: var(--radius-4xl);
+    border-radius: var(--radius-shell);
     box-shadow: inset 0 1px 0 #ffffff;
   }
-  .dg-shell__header { border-radius: 31px 31px 0 0; }
+  .dg-shell__header { border-radius: 11px 11px 0 0; }
   .dg-shell__frame { padding: 0 var(--space-10); }
   .dg-shell__page { padding-bottom: 64px; }
 }

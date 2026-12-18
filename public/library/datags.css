@@ -26,7 +26,7 @@
   /* The black pill: the one main action on a screen */
   --color-action: #161616;
   --color-action-hover: #000000;
-  --color-on-action: #ffffff;
+  --color-on-action: #f7f7f7;
 
   /* ---------- Text ---------- */
   --color-text: #121118;
@@ -82,7 +82,18 @@
   /* ---------- Elevation ---------- */
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(40 30 90 / 0.04), 0 12px 32px -20px rgb(60 40 140 / 0.18);
   --shadow-float: 0 1px 2px rgb(40 30 90 / 0.06), 0 10px 24px -10px rgb(60 40 140 / 0.25);
-  --shadow-action: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 1px rgb(0 0 0 / 0.3), 0 6px 14px -6px rgb(0 0 0 / 0.45);
+  --shadow-action: 2px 4px 8.4px -1px rgb(0 0 0 / 0.25);            /* the ink button, from Figma 14118:6872 */
+  --shadow-action-hover: 2px 6px 12px -2px rgb(0 0 0 / 0.28);
+  --shadow-action-pressed: 0 1px 2px rgb(0 0 0 / 0.22), inset 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-action-selected: 0 1px 2px rgb(0 0 0 / 0.18);                /* a selected chip or toggle */
+  --gradient-action: linear-gradient(180deg, #313133 0%, #131313 100%);
+  --gradient-action-hover: linear-gradient(180deg, #3c3c3f 0%, #19191a 100%);
+  --gradient-action-pressed: linear-gradient(180deg, #131313 0%, #262628 100%);
+  --color-action-rim: #f1f1f1;                                          /* light rim on the ink button */
+  --gradient-glass-index: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.5));  /* rank badge */
+  --color-glass-index-rim: rgb(18 17 24 / 0.08);
+  --shadow-glass-index: inset 0 1px 0 #ffffff, 0 1px 2px rgb(18 17 24 / 0.06);
+  --blur-glass-index: blur(12px) saturate(160%);
   --shadow-tile: inset 0 1px 0 #ffffff, 0 1px 2px rgb(40 30 90 / 0.05), 0 8px 20px -14px rgb(60 40 140 / 0.22);
   --shadow-tile-hover: inset 0 1px 0 #ffffff, 0 1px 2px rgb(40 30 90 / 0.06), 0 12px 28px -14px rgb(60 40 140 / 0.3);
   --shadow-menu: 0 8px 24px -8px rgb(0 0 0 / 0.18);
@@ -129,7 +140,8 @@
   --radius-xl: 20px;    /* tiles, chat bubbles, action cards */
   --radius-2xl: 24px;   /* cards */
   --radius-3xl: 28px;   /* the side rail, composer */
-  --radius-4xl: 32px;   /* the page panel */
+  --radius-4xl: 32px;   /* large framed marks */
+  --radius-shell: 12px; /* the side rail and the page panel */
   --radius-full: 999px; /* buttons, pills, chips */
 
   /* ---------- Size ---------- */
@@ -192,10 +204,23 @@
 .dg-btn:focus-visible, .dg-btn.is-focus { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .dg-btn:active, .dg-btn.is-active { transform: scale(0.985); }
 
-/* Primary: the black pill */
-.dg-btn--primary { background: var(--color-action); color: var(--color-on-action); box-shadow: var(--shadow-action); }
-.dg-btn--primary:hover, .dg-btn--primary.is-hover { background: var(--color-action-hover); }
+/* Primary: the ink pill, a dark gradient with a light rim (Figma 14118:6872) */
+.dg-btn--primary {
+  background-color: var(--color-action);
+  background-image: var(--gradient-action);
+  border-color: var(--color-action-rim);
+  color: var(--color-on-action);
+  box-shadow: var(--shadow-action);
+}
+.dg-btn--primary:hover:not(:disabled), .dg-btn--primary.is-hover { background-image: var(--gradient-action-hover); box-shadow: var(--shadow-action-hover); }
+.dg-btn--primary:active:not(:disabled), .dg-btn--primary.is-active {
+  background-image: var(--gradient-action-pressed);
+  box-shadow: var(--shadow-action-pressed);
+  transform: translateY(1px) scale(0.985);
+}
 .dg-btn--primary:disabled {
+  background-image: none;
+  border-color: transparent;
   background: var(--color-bg-disabled);
   color: var(--color-text-tertiary);
   box-shadow: none;
@@ -222,7 +247,7 @@
 
 /* Busy: the label changes and breathes; the width stays */
 .dg-btn[aria-busy="true"] { cursor: wait; }
-.dg-btn[aria-busy="true"]:disabled { background: var(--color-action); color: var(--color-on-action); box-shadow: var(--shadow-action); }
+.dg-btn[aria-busy="true"]:disabled { background-color: var(--color-action); background-image: var(--gradient-action); border-color: var(--color-action-rim); color: var(--color-on-action); box-shadow: var(--shadow-action); }
 .dg-btn[aria-busy="true"] .dg-btn__label { animation: dg-btn-pulse 1.4s ease-in-out infinite; }
 @keyframes dg-btn-pulse { 50% { opacity: 0.5; } }
 
@@ -297,27 +322,51 @@
    Actions · Link
    ========================================================================================== */
 .dg-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   font-weight: 500;
   white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-  transition: text-decoration-color var(--dur-fast) ease;
+  text-decoration: none;
 }
-.dg-link:hover, .dg-link.is-hover { text-decoration-color: var(--color-text); }
+/* The underline: a quiet line that an ink line draws over on hover and focus (skiper40) */
+.dg-link::after, .dg-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+.dg-link::after { background: var(--color-border-strong); }
+.dg-link::before {
+  z-index: 1;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dg-link:hover::before, .dg-link.is-hover::before,
+.dg-link:focus-visible::before, .dg-link.is-focus::before { transform: scaleX(1); transform-origin: left; }
+.dg-link .dg-icon { width: 14px; height: 14px; }
 .dg-link:focus-visible, .dg-link.is-focus { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 4px; }
 
 .dg-link--inline {
+  display: inline;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   color: var(--color-primary);
   font-size: inherit;
   white-space: normal;
   text-decoration-color: var(--color-primary-muted);
   text-underline-offset: 4px;
 }
+.dg-link--inline::after, .dg-link--inline::before { content: none; }
 .dg-link--inline:hover, .dg-link--inline.is-hover { text-decoration-color: var(--color-primary); }
 
 /* ==========================================================================================
@@ -1477,7 +1526,7 @@ fieldset.dg-field { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
   height: calc(100dvh - 24px);
   padding-bottom: var(--space-3);
   border: 1px solid var(--glass-stroke);
-  border-radius: var(--radius-3xl);
+  border-radius: var(--radius-shell);
   background: var(--glass-bg);
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -1836,7 +1885,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   .dg-page-header__checked { display: block; }
 }
 @media (min-width: 1024px) {
-  .dg-page-header { border-radius: 31px 31px 0 0; }   /* the page panel's 32px corner, inside its 1px edge */
+  .dg-page-header { border-radius: 11px 11px 0 0; }   /* the page panel's 12px corner, inside its 1px edge */
   .dg-page-header__inner { padding: 0 var(--space-10); }
   .dg-page-header__menu, .dg-page-header__logo { display: none; }
 }
@@ -2302,7 +2351,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
     height: calc(var(--dg-shell-height, 100dvh) - 24px);
     padding-bottom: var(--space-3);
     border: 1px solid var(--glass-stroke);
-    border-radius: var(--radius-3xl);
+    border-radius: var(--radius-shell);
     background: var(--glass-bg);
     box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -2314,10 +2363,10 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
     flex: 1;
     min-height: calc(var(--dg-shell-height, 100dvh) - 24px);
     border: 1px solid rgb(255 255 255 / 0.8);
-    border-radius: var(--radius-4xl);
+    border-radius: var(--radius-shell);
     box-shadow: inset 0 1px 0 #ffffff;
   }
-  .dg-shell__header { border-radius: 31px 31px 0 0; }
+  .dg-shell__header { border-radius: 11px 11px 0 0; }
   .dg-shell__frame { padding: 0 var(--space-10); }
   .dg-shell__page { padding-bottom: 64px; }
 }
@@ -3487,17 +3536,21 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
 
 .dg-score--sm .dg-score__value { font-size: 22px; }
 
-/* Rank badge: the black circle */
+/* Rank badge: a frosted glass disc */
 .dg-rank {
   display: inline-grid;
   place-items: center;
   flex: none;
   width: var(--control-sm);
   height: var(--control-sm);
+  border: 1px solid var(--color-glass-index-rim);
   border-radius: var(--radius-full);
-  background: var(--color-action);
-  box-shadow: var(--shadow-action);
-  color: var(--color-on-action);
+  background: var(--gradient-glass-index);
+  box-shadow: var(--shadow-glass-index);
+  -webkit-backdrop-filter: var(--blur-glass-index);
+  backdrop-filter: var(--blur-glass-index);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-sans);
   font-size: var(--text-md);
   font-weight: 500;
@@ -4088,6 +4141,43 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   animation: dg-chart-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 .dg-ring-chart__lines { display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* ==========================================================================================
+   Charts · Score donut
+   ========================================================================================== */
+.dg-donut {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.dg-donut svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.dg-donut__track { fill: none; stroke: var(--color-border); stroke-width: 3.2; }  /* 5px at 56px */
+.dg-donut__fill {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
+}
+.dg-donut__value {
+  position: relative;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.dg-donut--empty .dg-donut__track { stroke-dasharray: 3 3; }
+.dg-donut--empty .dg-donut__value { color: var(--color-text-tertiary); }
+
+.dg-donut-tile { display: flex; align-items: center; gap: var(--space-3); }
+.dg-donut-tile__name { color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); font-weight: 500; }
+.dg-donut-tile__note { color: var(--color-text-tertiary); font-family: var(--font-sans); font-size: var(--text-sm); }
 
 /* ==========================================================================================
    Charts · Gauge

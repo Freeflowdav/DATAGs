@@ -489,7 +489,7 @@ ${indent(askButton("How do I get scored?", "How do I get my company scored?"), 2
     {
       id: "score",
       name: "Score",
-      summary: "A score out of 100 in four sizes, and the black rank badge that numbers ranked moves.",
+      summary: "A score out of 100 in four sizes, and the frosted glass rank badge that numbers ranked moves.",
       source: "src/components/datags/primitives.tsx (ScoreNumber, RankBadge)",
       guidelines: [
         "Scores are out of 100 and always show /100, so 77 never reads as a percentage.",
@@ -522,17 +522,21 @@ ${indent(askButton("How do I get scored?", "How do I get my company scored?"), 2
 
 .dg-score--sm .dg-score__value { font-size: 22px; }
 
-/* Rank badge: the black circle */
+/* Rank badge: a frosted glass disc */
 .dg-rank {
   display: inline-grid;
   place-items: center;
   flex: none;
   width: var(--control-sm);
   height: var(--control-sm);
+  border: 1px solid var(--color-glass-index-rim);
   border-radius: var(--radius-full);
-  background: var(--color-action);
-  box-shadow: var(--shadow-action);
-  color: var(--color-on-action);
+  background: var(--gradient-glass-index);
+  box-shadow: var(--shadow-glass-index);
+  -webkit-backdrop-filter: var(--blur-glass-index);
+  backdrop-filter: var(--blur-glass-index);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-sans);
   font-size: var(--text-md);
   font-weight: 500;

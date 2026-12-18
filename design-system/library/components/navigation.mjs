@@ -239,7 +239,7 @@ export default {
   height: calc(100dvh - 24px);
   padding-bottom: var(--space-3);
   border: 1px solid var(--glass-stroke);
-  border-radius: var(--radius-3xl);
+  border-radius: var(--radius-shell);
   background: var(--glass-bg);
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -797,7 +797,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   .dg-page-header__checked { display: block; }
 }
 @media (min-width: 1024px) {
-  .dg-page-header { border-radius: 31px 31px 0 0; }   /* the page panel's 32px corner, inside its 1px edge */
+  .dg-page-header { border-radius: 11px 11px 0 0; }   /* the page panel's 12px corner, inside its 1px edge */
   .dg-page-header__inner { padding: 0 var(--space-10); }
   .dg-page-header__menu, .dg-page-header__logo { display: none; }
 }

@@ -92,6 +92,19 @@ const RING_LABEL = "Customer concentration, sample data: the largest customer br
 /* Gauge: 44 notches over 270 degrees, drawn as a dashed arc (3.24 degree notch, 2.945 degree gap). */
 const GAUGE_TRACK = String.raw`<path class="dg-gauge__track" d="M83.5 179.9 A93.4 93.4 0 1 1 216.5 179.9" pathLength="269.19"/>`;
 
+/* Score donut markup: r=15.9155 makes the circumference 100, so the dash offset is 100 minus the score. */
+function donutHtml(score, name) {
+  const empty = score == null;
+  const label = empty ? `${name}, not scored` : `${name}, ${score} out of 100`;
+  return `<div class="dg-donut-tile">
+  <span class="dg-donut${empty ? " dg-donut--empty" : ""}" role="img" aria-label="${label}">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="dg-donut__track" cx="18" cy="18" r="15.9155"/>${empty ? "" : `<circle class="dg-donut__fill" cx="18" cy="18" r="15.9155" style="stroke-dashoffset:${100 - score}"/>`}</svg>
+    <span class="dg-donut__value">${empty ? "–" : score}</span>
+  </span>
+  <span><span class="dg-donut-tile__name">${name}</span>${empty ? `<br><span class="dg-donut-tile__note">Not scored</span>` : ""}</span>
+</div>`;
+}
+
 export default {
   id: "charts",
   name: "Charts",
@@ -1260,6 +1273,71 @@ root.querySelectorAll(".dg-line-chart[data-points]").forEach((plot) => {
     </div>
   </div>
 </figure>`,
+        },
+      ],
+    },
+
+    /* -------------------------------------------------------------------------------------------- Score donut */
+    {
+      id: "score-donut",
+      name: "Score donut",
+      summary: "A ring that fills to a score out of 100, with the number in the middle, for each group on a KPI summary.",
+      source: "src/components/datags/metrics/graphics.tsx (ScoreDonut)",
+      guidelines: [
+        "One donut per group (Revenue, Profitability, Cash, Liquidity, Customers), with the group name beside it.",
+        "The number is the label: no Score or KPI score title next to it.",
+        "A group with no score yet draws a dashed ring and a dash, and says Not scored beside it.",
+      ],
+      a11y: [
+        "The svg is aria-hidden; the wrapper carries role=\"img\" and an aria-label such as Revenue, 92 out of 100.",
+      ],
+      stage: "surface",
+      css: String.raw`.dg-donut {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.dg-donut svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.dg-donut__track { fill: none; stroke: var(--color-border); stroke-width: 3.2; }  /* 5px at 56px */
+.dg-donut__fill {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
+}
+.dg-donut__value {
+  position: relative;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.dg-donut--empty .dg-donut__track { stroke-dasharray: 3 3; }
+.dg-donut--empty .dg-donut__value { color: var(--color-text-tertiary); }
+
+.dg-donut-tile { display: flex; align-items: center; gap: var(--space-3); }
+.dg-donut-tile__name { color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); font-weight: 500; }
+.dg-donut-tile__note { color: var(--color-text-tertiary); font-family: var(--font-sans); font-size: var(--text-sm); }`,
+      examples: [
+        { name: "Scored", html: donutHtml(92, "Revenue") },
+        { name: "Low score", html: donutHtml(38, "Liquidity") },
+        { name: "Not scored", html: donutHtml(null, "Customers") },
+        {
+          name: "Group row on the KPI summary",
+          width: 640,
+          html: `<div style="display:flex;flex-wrap:wrap;gap:24px">
+  ${donutHtml(92, "Revenue")}
+  ${donutHtml(91, "Profitability")}
+  ${donutHtml(74, "Cash")}
+  ${donutHtml(null, "Customers")}
+</div>`,
         },
       ],
     },

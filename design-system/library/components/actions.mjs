@@ -7,7 +7,7 @@ export default {
     {
       id: "button",
       name: "Button",
-      summary: "The black pill is the one main action on a screen; the white outline pill is for second choices.",
+      summary: "The ink pill is the one main action on a screen; the white outline pill is for second choices.",
       source: "src/components/register/fields.tsx · src/components/datags/primitives.tsx",
       guidelines: [
         "One primary button per screen or step. Everything else is secondary or a text button.",
@@ -48,10 +48,23 @@ export default {
 .dg-btn:focus-visible, .dg-btn.is-focus { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .dg-btn:active, .dg-btn.is-active { transform: scale(0.985); }
 
-/* Primary: the black pill */
-.dg-btn--primary { background: var(--color-action); color: var(--color-on-action); box-shadow: var(--shadow-action); }
-.dg-btn--primary:hover, .dg-btn--primary.is-hover { background: var(--color-action-hover); }
+/* Primary: the ink pill, a dark gradient with a light rim (Figma 14118:6872) */
+.dg-btn--primary {
+  background-color: var(--color-action);
+  background-image: var(--gradient-action);
+  border-color: var(--color-action-rim);
+  color: var(--color-on-action);
+  box-shadow: var(--shadow-action);
+}
+.dg-btn--primary:hover:not(:disabled), .dg-btn--primary.is-hover { background-image: var(--gradient-action-hover); box-shadow: var(--shadow-action-hover); }
+.dg-btn--primary:active:not(:disabled), .dg-btn--primary.is-active {
+  background-image: var(--gradient-action-pressed);
+  box-shadow: var(--shadow-action-pressed);
+  transform: translateY(1px) scale(0.985);
+}
 .dg-btn--primary:disabled {
+  background-image: none;
+  border-color: transparent;
   background: var(--color-bg-disabled);
   color: var(--color-text-tertiary);
   box-shadow: none;
@@ -78,7 +91,7 @@ export default {
 
 /* Busy: the label changes and breathes; the width stays */
 .dg-btn[aria-busy="true"] { cursor: wait; }
-.dg-btn[aria-busy="true"]:disabled { background: var(--color-action); color: var(--color-on-action); box-shadow: var(--shadow-action); }
+.dg-btn[aria-busy="true"]:disabled { background-color: var(--color-action); background-image: var(--gradient-action); border-color: var(--color-action-rim); color: var(--color-on-action); box-shadow: var(--shadow-action); }
 .dg-btn[aria-busy="true"] .dg-btn__label { animation: dg-btn-pulse 1.4s ease-in-out infinite; }
 @keyframes dg-btn-pulse { 50% { opacity: 0.5; } }`,
       examples: [
@@ -213,27 +226,51 @@ export default {
       a11y: ["The words alone say where it goes; avoid Click here.", "Keep the underline: colour is not the only cue."],
       stage: "surface",
       css: String.raw`.dg-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   font-weight: 500;
   white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-  transition: text-decoration-color var(--dur-fast) ease;
+  text-decoration: none;
 }
-.dg-link:hover, .dg-link.is-hover { text-decoration-color: var(--color-text); }
+/* The underline: a quiet line that an ink line draws over on hover and focus (skiper40) */
+.dg-link::after, .dg-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+.dg-link::after { background: var(--color-border-strong); }
+.dg-link::before {
+  z-index: 1;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dg-link:hover::before, .dg-link.is-hover::before,
+.dg-link:focus-visible::before, .dg-link.is-focus::before { transform: scaleX(1); transform-origin: left; }
+.dg-link .dg-icon { width: 14px; height: 14px; }
 .dg-link:focus-visible, .dg-link.is-focus { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 4px; }
 
 .dg-link--inline {
+  display: inline;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   color: var(--color-primary);
   font-size: inherit;
   white-space: normal;
   text-decoration-color: var(--color-primary-muted);
   text-underline-offset: 4px;
 }
+.dg-link--inline::after, .dg-link--inline::before { content: none; }
 .dg-link--inline:hover, .dg-link--inline.is-hover { text-decoration-color: var(--color-primary); }`,
       examples: [
         { name: "Text link", html: String.raw`<a class="dg-link" href="#">See all metrics</a>` },
