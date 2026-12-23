@@ -609,8 +609,8 @@ export default {
   border-radius: var(--radius-xl);
   background:
     radial-gradient(120% 70% at 50% 115%, color-mix(in oklab, var(--color-primary) 5%, transparent), transparent 70%),
-    linear-gradient(180deg, #fcfcfd 0%, #f6f6f8 100%); /* chart ground: no tokens for these two greys */
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), inset 0 0 0 2px rgb(20 16 60 / 0.03); /* the app's chart-ground rim; no token */
+    var(--gradient-chart-ground);
+  box-shadow: var(--shadow-chart-ground);
   font-family: var(--font-sans);
 }
 @media (max-width: 639px) {
@@ -670,9 +670,9 @@ export default {
 /* Gradient stop colours, as classes: a stop-color attribute can't read a variable */
 .dg-stop--primary { stop-color: var(--color-primary); }
 .dg-stop--strong { stop-color: var(--color-primary-strong); }
-.dg-stop--deep { stop-color: var(--color-primary-deep); }
-.dg-stop--muted { stop-color: var(--color-primary-muted); }
-.dg-stop--light { stop-color: color-mix(in oklab, var(--color-primary) 28%, white); } /* the app's data-200 */
+.dg-stop--deep { stop-color: var(--color-glow-base); }
+.dg-stop--muted { stop-color: var(--color-glow-tip); }
+.dg-stop--light { stop-color: color-mix(in oklab, var(--color-primary) 28%, var(--color-tint-base)); } /* the app's data-200 */
 .dg-stop--secondary { stop-color: var(--color-secondary); }
 .dg-stop--zone { stop-color: var(--color-secondary-subtle); }
 .dg-stop--grid { stop-color: var(--color-border); }
@@ -1562,10 +1562,10 @@ root.querySelectorAll(".dg-line-chart[data-points]").forEach((plot) => {
 .dg-chart-datepill--glass {
   background: rgb(255 255 255 / 0.15);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.35),
-    inset 1.5px 2px 0 -1px rgb(255 255 255 / 0.9),
-    inset -1.5px -2px 0 -1px rgb(255 255 255 / 0.5),
-    inset 0 -8px 12px -8px rgb(255 255 255 / 0.4),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-rim) 35%, transparent),
+    inset 1.5px 2px 0 -1px color-mix(in srgb, var(--color-rim) 90%, transparent),
+    inset -1.5px -2px 0 -1px color-mix(in srgb, var(--color-rim) 50%, transparent),
+    inset 0 -8px 12px -8px color-mix(in srgb, var(--color-rim) 40%, transparent),
     0 6px 20px rgb(0 0 0 / 0.12),
     0 1px 3px rgb(0 0 0 / 0.1);
   color: var(--color-text);
@@ -1585,7 +1585,7 @@ root.querySelectorAll(".dg-line-chart[data-points]").forEach((plot) => {
 /* No backdrop-filter: make the glass near-opaque so text stays readable */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .dg-chart-tooltip--glass { background: var(--color-bg-surface); }
-  .dg-chart-datepill--glass { background: rgb(255 255 255 / 0.85); } /* near-opaque glass; no token */
+  .dg-chart-datepill--glass { background: color-mix(in srgb, var(--color-bg-raise) 85%, transparent); } /* near-opaque glass */
 }`,
       examples: [
         {
@@ -1709,7 +1709,7 @@ root.querySelectorAll(".dg-line-chart[data-points]").forEach((plot) => {
   width: 10px;
   height: 10px;
   border-radius: var(--radius-full);
-  background: linear-gradient(to top, var(--color-primary-deep), var(--color-primary) 55%, var(--color-primary-muted));
+  background: linear-gradient(to top, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip));
 }
 /* The target tick on a ring, at a dot's width */
 .dg-chart-legend__mark--tick { width: 3px; height: 10px; margin: 0 3.5px; border-radius: var(--radius-full); background: var(--color-secondary); }

@@ -855,8 +855,8 @@ export default {
   box-sizing: border-box; padding: var(--space-4); border-radius: var(--radius-xl);
   background:
     radial-gradient(120% 70% at 50% 115%, color-mix(in oklab, var(--color-primary) 5%, transparent), transparent 70%),
-    linear-gradient(180deg, #fcfcfd 0%, #f6f6f8 100%); /* the ground's two greys: no token */
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), inset 0 0 0 2px rgb(20 16 60 / 0.03);
+    var(--gradient-chart-ground);
+  box-shadow: var(--shadow-chart-ground);
   font-family: var(--font-sans);
 }
 @media (min-width: 640px) { .dg-report-block__frame { padding: var(--space-6); } }
@@ -865,7 +865,7 @@ export default {
 .dg-report-block__stat {
   display: inline-flex; align-items: center; gap: var(--space-2-5); height: 36px; padding: 0 var(--space-4);
   border-radius: var(--radius-full); background: var(--color-bg-surface);
-  box-shadow: 0 0 0 1px rgb(18 17 24 / 0.04), 0 1px 2px rgb(20 16 60 / 0.05), 0 4px 12px -4px rgb(20 16 60 / 0.08); /* the pill's own lift: no token */
+  box-shadow: 0 0 0 1px rgb(var(--rgb-ink) / 0.04), 0 1px 2px rgb(20 16 60 / 0.05), 0 4px 12px -4px rgb(20 16 60 / 0.08); /* the pill's own lift: no token */
   color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); white-space: nowrap;
 }
 .dg-report-block__stat-rule { width: 1px; height: 14px; background: var(--color-border-strong); }
@@ -898,11 +898,11 @@ export default {
 /* Marks */
 .dg-fill { background-repeat: no-repeat; }
 .dg-fill--ghost {
-  background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 32%, white), color-mix(in oklab, var(--color-primary) 20%, white));
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 32%, var(--color-tint-base)), color-mix(in oklab, var(--color-primary) 20%, var(--color-tint-base)));
   box-shadow: inset 0 0 0 1px var(--color-primary-border);
 }
 .dg-fill--ghost-coral {
-  background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-secondary) 30%, white), color-mix(in oklab, var(--color-secondary) 18%, white));
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-secondary) 30%, var(--color-tint-base)), color-mix(in oklab, var(--color-secondary) 18%, var(--color-tint-base)));
 }
 .dg-fill--glow {
   background-image:
@@ -910,7 +910,7 @@ export default {
     radial-gradient(circle at 68% 30%, rgb(255 255 255 / 0.75) 0 1px, transparent 1.6px),
     radial-gradient(circle at 40% 48%, rgb(255 255 255 / 0.6) 0 0.8px, transparent 1.4px),
     radial-gradient(circle at 72% 66%, rgb(255 255 255 / 0.5) 0 0.8px, transparent 1.4px),
-    linear-gradient(to top, var(--color-primary-deep), var(--color-primary) 55%, var(--color-primary-muted));
+    linear-gradient(to top, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 .dg-fill--glow-x {
@@ -919,7 +919,7 @@ export default {
     radial-gradient(circle at 66% 70%, rgb(255 255 255 / 0.7) 0 1px, transparent 1.6px),
     radial-gradient(circle at 48% 36%, rgb(255 255 255 / 0.55) 0 0.8px, transparent 1.4px),
     radial-gradient(circle at 92% 64%, rgb(255 255 255 / 0.6) 0 0.8px, transparent 1.4px),
-    linear-gradient(to right, var(--color-primary-deep), var(--color-primary) 55%, var(--color-primary-muted));
+    linear-gradient(to right, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 .dg-fill--shortfall { color: var(--color-secondary); background-image: repeating-linear-gradient(-45deg, currentColor 0 1.5px, transparent 1.5px 5px); }
@@ -931,7 +931,7 @@ export default {
 .dg-glow { filter: drop-shadow(0 6px 14px color-mix(in oklab, var(--color-primary) 40%, transparent)); }
 /* The white knob where a reference line meets the bar that matters */
 .dg-knob {
-  border-radius: var(--radius-full); background: #ffffff;
+  border-radius: var(--radius-full); background: var(--color-bg-surface);
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 24%, transparent), 0 2px 6px rgb(30 20 90 / 0.28);
 }`,
       examples: [
@@ -1498,8 +1498,8 @@ export default {
       css: String.raw`.dg-pictogram {
   display: flex; flex-direction: column; gap: var(--space-4); width: max-content; margin: 0;
   padding: var(--space-5); border-radius: 16px; /* no 16px radius token */
-  background: rgb(255 255 255 / 0.85);
-  box-shadow: 0 0 0 1px #ffffff, 0 1px 2px rgb(20 16 60 / 0.05), 0 8px 24px -10px rgb(20 16 60 / 0.12);
+  background: color-mix(in srgb, var(--color-bg-surface) 85%, transparent);
+  box-shadow: 0 0 0 1px var(--color-rim), 0 1px 2px rgb(20 16 60 / 0.05), 0 8px 24px -10px rgb(20 16 60 / 0.12);
   font-family: var(--font-sans);
 }
 .dg-pictogram__title { color: var(--color-text); font-size: var(--text-md); font-weight: 500; }
@@ -1507,15 +1507,15 @@ export default {
 .dg-pictogram__dot { display: block; flex: none; box-sizing: border-box; width: 13px; height: 13px; border-radius: var(--radius-full); }
 .dg-pictogram__dot--key { width: 10px; height: 10px; }
 .dg-pictogram__dot--solid-cost { background: var(--color-secondary); }
-.dg-pictogram__dot--ring-cost { border: 1.5px solid var(--color-secondary-text); background: #ffffff; }
+.dg-pictogram__dot--ring-cost { border: 1.5px solid var(--color-secondary-text); background: var(--color-bg-surface); }
 .dg-pictogram__dot--solid-income {
   background-image:
     radial-gradient(circle at 30% 14%, rgb(255 255 255 / 0.9) 0 1px, transparent 1.6px),
     radial-gradient(circle at 68% 30%, rgb(255 255 255 / 0.75) 0 1px, transparent 1.6px),
-    linear-gradient(to top, var(--color-primary-deep), var(--color-primary) 55%, var(--color-primary-muted));
+    linear-gradient(to top, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip));
   box-shadow: 0 2px 8px -1px color-mix(in oklab, var(--color-primary) 55%, transparent);
 }
-.dg-pictogram__dot--ring-income { border: 1.5px solid var(--color-primary); background: #ffffff; }
+.dg-pictogram__dot--ring-income { border: 1.5px solid var(--color-primary); background: var(--color-bg-surface); }
 .dg-pictogram__key { display: flex; flex-direction: column; gap: var(--space-1-5); margin: 0; padding: 0; list-style: none; color: var(--color-text-secondary); font-size: var(--text-sm); }
 .dg-pictogram__part { display: flex; align-items: center; gap: var(--space-2); }
 .dg-pictogram__label { flex: 1; }
@@ -1681,7 +1681,7 @@ export default {
 .dg-emph { color: var(--color-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
 
 /* Your deck over our data */
-.dg-compare, .dg-claims { --dg-range: color-mix(in oklab, color-mix(in oklab, var(--color-primary) 45%, black) 70%, transparent); }
+.dg-compare, .dg-claims { --dg-range: color-mix(in oklab, color-mix(in oklab, var(--color-primary) 45%, var(--color-tint-edge)) 70%, transparent); }
 .dg-compare { container-type: inline-size; font-family: var(--font-sans); }
 .dg-compare__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); }
 .dg-compare__row + .dg-compare__row { margin-top: 10px; }
@@ -2051,7 +2051,7 @@ root.querySelectorAll(".dg-deck-claims__trigger").forEach((btn) => {
 .dg-rings__svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dg-rings__high { fill: none; stroke: var(--color-primary-muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .dg-rings__base { fill: var(--color-primary-subtle); stroke: var(--color-primary-border); stroke-width: 1; }
-.dg-rings__ring { fill: #ffffff; stroke: var(--color-primary); stroke-width: 1.5; }
+.dg-rings__ring { fill: var(--color-bg-surface); stroke: var(--color-primary); stroke-width: 1.5; }
 .dg-rings__tier { fill: var(--color-primary); font: 600 10px var(--font-sans); letter-spacing: 0.04em; text-anchor: middle; }
 .dg-rings__list { margin: var(--space-4) 0 0; border-top: 1px solid var(--color-border-strong); }
 .dg-rings__list dt, .dg-rings__list dd { margin: 0; }
@@ -2062,7 +2062,7 @@ root.querySelectorAll(".dg-deck-claims__trigger").forEach((btn) => {
 .dg-rings__detail { display: block; margin-top: 2px; padding-left: 18px; color: var(--color-text-tertiary); font-size: var(--text-xs); }
 .dg-rings__swatch { flex: none; box-sizing: border-box; width: 10px; height: 10px; border-radius: var(--radius-full); }
 .dg-rings__swatch--base { border: 1px solid var(--color-primary-border); background: var(--color-primary-subtle); }
-.dg-rings__swatch--ring { border: 1.5px solid var(--color-primary); background: #ffffff; }
+.dg-rings__swatch--ring { border: 1.5px solid var(--color-primary); background: var(--color-bg-surface); }
 .dg-rings__share { color: var(--color-text-tertiary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .dg-rings__value { display: flex; flex: none; align-items: center; gap: var(--space-2-5); color: var(--color-text); font-size: var(--text-lg); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
@@ -2255,7 +2255,7 @@ root.querySelectorAll(".dg-deck-claims__trigger").forEach((btn) => {
 /* A founder in the seat */
 .dg-list-panel__seat {
   display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-full);
-  background-image: linear-gradient(to top, var(--color-primary-deep), var(--color-primary) 55%, var(--color-primary-muted));
+  background-image: linear-gradient(to top, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 2px 6px -2px color-mix(in oklab, var(--color-primary) 60%, transparent);
   color: var(--color-on-primary);
 }

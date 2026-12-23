@@ -21,7 +21,7 @@ const OUT_PORTAL = join(HERE, "..", "components.html");
 const OUT_CSS = join(HERE, "dist", "datags.css");
 
 /** Category files, in portal order. Add a new one here. */
-const CATEGORIES = ["actions", "forms", "feedback", "navigation", "layout", "data", "charts", "insights", "report"];
+const CATEGORIES = ["actions", "forms", "feedback", "navigation", "layout", "data", "charts", "insights", "report", "guide"];
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
@@ -56,12 +56,13 @@ function iconSvg(name, weight) {
 }
 const usedIcons = new Set();
 const usedAssets = new Set();
+const assetPath = (file) => [join(APP, "src", "assets", file), join(HERE, file)].find(existsSync);
 function inlineIcons(where, text) {
   // {{logo}}: the supplied DATAGs logo. Copied HTML points at datags-logo.png; the portal shows the real image.
-  text = text.replace(/\{\{logo\}\}/g, "datags-logo.png");
-  // {{asset:file}}: an image from src/assets. Copied HTML points at the file name; the portal shows the real image.
+  text = text.replace(/\{\{logo\}\}/g, "datags-logo.png").replace(/\{\{logo-dark\}\}/g, "datags-logo-dark.png");
+  // {{asset:file}}: an image from src/assets, or from this folder when only the library uses it (Dot's still picture). Copied HTML points at the file name; the portal shows the real image.
   text = text.replace(/\{\{asset:([\w.-]+)\}\}/g, (m, file) => {
-    if (!existsSync(join(APP, "src", "assets", file))) { fail(where, `no src/assets/${file}`); return file; }
+    if (!assetPath(file)) { fail(where, `no src/assets/${file}`); return file; }
     usedAssets.add(file);
     return file;
   });
@@ -193,10 +194,12 @@ mkdirSync(dirname(OUT_CSS), { recursive: true });
 writeFileSync(OUT_CSS, bundle);
 
 const icons = [...usedIcons].sort().map((n) => ({ name: n, regular: iconSvg(n, "regular"), fill: iconSvg(n, "fill") }));
-const logo = `data:image/png;base64,${readFileSync(join(APP, "src", "assets", "datags-logo.png")).toString("base64")}`;
+const png = (file) => `data:image/png;base64,${readFileSync(join(APP, "src", "assets", file)).toString("base64")}`;
+const logo = png("datags-logo.png");
+const logoDark = png("datags-logo-dark.png");
 const MIME = { png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", gif: "image/gif" };
-const assets = Object.fromEntries([...usedAssets].map((f) => [f, `data:${MIME[f.split(".").pop()] || "application/octet-stream"};base64,${readFileSync(join(APP, "src", "assets", f)).toString("base64")}`]));
-const data = { built: new Date().toISOString().slice(0, 10), tokens, categories, icons, count, exampleCount, logo, assets };
+const assets = Object.fromEntries([...usedAssets].map((f) => [f, `data:${MIME[f.split(".").pop()] || "application/octet-stream"};base64,${readFileSync(assetPath(f)).toString("base64")}`]));
+const data = { built: new Date().toISOString().slice(0, 10), tokens, categories, icons, count, exampleCount, logo, logoDark, assets };
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const template = readFileSync(join(HERE, "portal.template.html"), "utf8");
 const componentCss = categories.flatMap((c) => c.components.map((x) => x.css)).join("\n\n");

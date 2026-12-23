@@ -193,7 +193,7 @@ export default {
   -webkit-backdrop-filter: var(--glass-control-blur);
   backdrop-filter: var(--glass-control-blur);
 }
-.dg-icon-btn--glass:hover, .dg-icon-btn--glass.is-hover { border-color: rgb(18 17 24 / 0.2); }
+.dg-icon-btn--glass:hover, .dg-icon-btn--glass.is-hover { border-color: rgb(var(--rgb-ink) / 0.2); }
 
 /* Quiet: 32px, no outline, inside rows and panels */
 .dg-icon-btn--quiet { width: var(--control-sm); height: var(--control-sm); border-color: transparent; background: transparent; color: var(--color-text-tertiary); }
@@ -312,7 +312,7 @@ export default {
   cursor: pointer;
   transition: border-color var(--dur-fast) ease;
 }
-.dg-copy-chip:hover, .dg-copy-chip.is-hover { border-color: #ffffff; }
+.dg-copy-chip:hover, .dg-copy-chip.is-hover { border-color: var(--color-rim); }
 .dg-copy-chip:focus-visible, .dg-copy-chip.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .dg-copy-chip__label { color: var(--color-text-tertiary); }
 .dg-copy-chip__value { font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -392,7 +392,7 @@ export default {
   cursor: pointer;
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.dg-suggestion:hover, .dg-suggestion.is-hover { border-color: rgb(85 70 224 / 0.4); color: var(--color-text); }
+.dg-suggestion:hover, .dg-suggestion.is-hover { border-color: color-mix(in srgb, var(--color-primary) 40%, transparent); color: var(--color-text); }
 .dg-suggestion:focus-visible, .dg-suggestion.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 639px) {
   .dg-suggestions { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }

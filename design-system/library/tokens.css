@@ -1,6 +1,7 @@
 /* ==========================================================================================
    DATAGs semantic tokens. Every component in the library reads only these variables.
-   Values come from the app (src/index.css). Light theme only, as in the app.
+   Values come from the app (src/index.css). Light is the default; put class="dark" or data-theme="dark"
+   on <html> (or on any block) for the dark theme. Same names, so no component changes.
    Font: Figtree 400/500/600 from Google Fonts. Icons: Phosphor (regular, fill when active).
    ========================================================================================== */
 :root {
@@ -14,6 +15,12 @@
   --color-primary-wash: #f1f3fe;       /* faint selected and info backgrounds */
   --color-primary-soft: #ecebfd;       /* ground under hatched meters */
   --color-on-primary: #ffffff;
+  --color-glow-base: #282075;          /* bottom of glowing data bars */
+  --color-glow-tip: #a8aff7;           /* top of glowing data bars */
+  --color-ask-from: #3d32a6;           /* the Ask me pill: the same in both themes */
+  --color-ask-via: #5546e0;
+  --color-ask-to: #c0527e;
+  --color-on-ask: #ffffff;
 
   --color-secondary: #e8633a;          /* charts only: targets, goals, losses, overshoot */
   --color-secondary-subtle: #fdece5;
@@ -35,6 +42,14 @@
   --color-bg-surface: #ffffff;         /* cards, inputs, menus */
   --color-bg-sunken: #f1effa;          /* wells, tracks, hover on quiet icon buttons */
   --color-bg-chart: #f7f7f8;           /* chart grounds, impact boxes */
+  --color-bg-raise: #ffffff;           /* tooltips, tour card, hover on glass: one step above surface */
+  --color-bg-open: #f1f1ed;            /* an open accordion row */
+  --color-rim: #ffffff;                /* the light edge along the top of a card */
+  --color-tint-base: white;            /* what pale bars and tints are mixed into */
+  --color-tint-edge: black;            /* what thin marks on pale bars are mixed into */
+  --color-beam: rgb(255 255 255 / 0.7);  /* fine vertical lines on KPI headers */
+  --rgb-ink: 18 17 24;                 /* ink as channels, for tints: rgb(var(--rgb-ink) / 0.06) */
+  --rgb-shade: 0 0 0;                  /* black in light, white in dark: the composer's own tints */
   --color-bg-disabled: rgb(18 17 24 / 0.07);
 
   /* ---------- Borders ---------- */
@@ -92,6 +107,10 @@
   --blur-glass-index: blur(12px) saturate(160%);
   --shadow-tile: inset 0 1px 0 #ffffff, 0 1px 2px rgb(40 30 90 / 0.05), 0 8px 20px -14px rgb(60 40 140 / 0.22);
   --shadow-tile-hover: inset 0 1px 0 #ffffff, 0 1px 2px rgb(40 30 90 / 0.06), 0 12px 28px -14px rgb(60 40 140 / 0.3);
+  --gradient-chart-ground: linear-gradient(180deg, #fcfcfd 0%, #f6f6f8 100%);
+  --shadow-chart-ground: inset 0 0 0 1px rgb(255 255 255 / 0.9), inset 0 0 0 2px rgb(20 16 60 / 0.03);
+  --gradient-header: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.32));
+  --shadow-header: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(18 17 24 / 0.04), 0 8px 24px -16px rgb(60 40 140 / 0.25);
   --shadow-menu: 0 8px 24px -8px rgb(0 0 0 / 0.18);
   --shadow-chip: 0 1px 2px rgb(40 30 90 / 0.04);
 
@@ -152,6 +171,105 @@
   --dur-base: 220ms;
   --dur-slow: 360ms;
 }
+
+/* ---------- Dark: the same names, the app's dark values ---------- */
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #8e83ff;
+  --color-primary-strong: color-mix(in oklab, #8e83ff 82%, white);
+  --color-primary-deep: color-mix(in oklab, #8e83ff 50%, white);
+  --color-primary-border: color-mix(in oklab, #8e83ff 70%, #17161d);
+  --color-primary-muted: color-mix(in oklab, #8e83ff 46%, #17161d);
+  --color-primary-subtle: color-mix(in oklab, #8e83ff 16%, #17161d);
+  --color-primary-wash: color-mix(in oklab, #8e83ff 9%, #17161d);
+  --color-primary-soft: #221f3f;
+  --color-on-primary: #0e0d12;
+  --color-glow-base: color-mix(in oklab, #8e83ff 52%, #0e0d12);
+  --color-glow-tip: color-mix(in oklab, #8e83ff 62%, white);
+  --color-secondary: #ec6c44;
+  --color-secondary-subtle: #2e1a14;
+  --color-secondary-text: #f4936f;
+  --color-action: #f1f0f6;
+  --color-action-hover: #ffffff;
+  --color-on-action: #121118;
+  --color-text: #f1f0f6;
+  --color-text-secondary: #c4c2d0;
+  --color-text-tertiary: #918ea3;
+  --color-bg-canvas: #0e0d12;
+  --color-bg-panel: #131218;
+  --color-bg-surface: #17161d;
+  --color-bg-sunken: #121118;
+  --color-bg-chart: #131218;
+  --color-bg-raise: #24222c;
+  --color-bg-open: #1e1d25;
+  --color-rim: rgb(255 255 255 / 0.06);
+  --color-tint-base: #17161d;
+  --color-tint-edge: white;
+  --color-beam: rgb(255 255 255 / 0.05);
+  --rgb-ink: 241 240 246;
+  --rgb-shade: 255 255 255;
+  --color-bg-disabled: rgb(241 240 246 / 0.08);
+  --color-border: #2a2833;
+  --color-border-strong: #3a3744;
+  --color-border-hover: rgb(241 240 246 / 0.3);
+  --color-border-input-hover: rgb(241 240 246 / 0.25);
+  --color-hairline: rgb(241 240 246 / 0.08);
+  --color-positive: #4cc47e;
+  --color-negative: #ff7d74;
+  --color-warning: #e2a540;
+  --color-neutral: #918ea3;
+  --color-critical: #ff8a70;
+  --color-developing: #d8c060;
+  --color-negative-surface: color-mix(in oklab, #3a1c1b 60%, #17161d);
+  --color-negative-icon-bg: #3a1c1b;
+  --color-negative-border: rgb(255 125 116 / 0.3);
+  --color-negative-halo: rgb(255 125 116 / 0.16);
+  --color-positive-border: rgb(76 196 126 / 0.7);
+  --color-positive-halo: rgb(76 196 126 / 0.16);
+  --color-category-1-bg: #221e3d;  --color-category-1-text: #b4abff;
+  --color-category-2-bg: #3a1b2b;  --color-category-2-text: #ff8fc1;
+  --color-category-3-bg: #3a2418;  --color-category-3-text: #ffae80;
+  --color-category-4-bg: #182640;  --color-category-4-text: #94b9ff;
+  --color-wash-1: #3b3172;
+  --color-wash-2: #4a2341;
+  --color-wash-3: #4a2f20;
+  --color-wash-4: #213760;
+  --color-focus: #8e83ff;
+  --focus-halo: 0 0 0 3px var(--color-primary-subtle);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-action: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+  --shadow-action-hover: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 20px -8px rgb(0 0 0 / 0.7);
+  --shadow-action-pressed: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-action-selected: 0 1px 2px rgb(0 0 0 / 0.5);
+  --gradient-action: linear-gradient(180deg, #ffffff 0%, #e4e3ea 100%);
+  --gradient-action-hover: linear-gradient(180deg, #ffffff 0%, #f0eff5 100%);
+  --gradient-action-pressed: linear-gradient(180deg, #dcdbe3 0%, #ecebf1 100%);
+  --color-action-rim: rgb(255 255 255 / 0.9);
+  --gradient-glass-index: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
+  --color-glass-index-rim: rgb(255 255 255 / 0.1);
+  --shadow-glass-index: none;
+  --shadow-tile: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-tile-hover: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --gradient-chart-ground: linear-gradient(180deg, #18171e 0%, #141319 100%);
+  --shadow-chart-ground: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  --gradient-header: linear-gradient(180deg, rgb(30 29 37 / 0.84), rgb(23 22 29 / 0.7));
+  --shadow-header: 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 24px -16px rgb(0 0 0 / 0.7);
+  --shadow-menu: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px -8px rgb(0 0 0 / 0.7);
+  --shadow-chip: 0 1px 2px rgb(0 0 0 / 0.4);
+  --glass-bg: linear-gradient(180deg, rgb(30 29 37 / 0.84), rgb(23 22 29 / 0.7) 55%, color-mix(in oklab, #3b3172 30%, rgb(23 22 29 / 0.66)));
+  --glass-stroke: rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 40px -22px rgb(0 0 0 / 0.8);
+  --glass-control-bg: linear-gradient(180deg, rgb(44 42 53 / 0.8), rgb(34 32 42 / 0.62));
+  --glass-control-stroke: rgb(255 255 255 / 0.08);
+  --glass-control-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* A picture for each theme, such as the logo: put both in the markup */
+.dg-on-dark { display: none !important; }
+:is(.dark, [data-theme="dark"]) .dg-on-light { display: none !important; }
+:is(.dark, [data-theme="dark"]) .dg-on-dark { display: block !important; }
 
 /* Shared helpers every component may use */
 .dg-sr-only {

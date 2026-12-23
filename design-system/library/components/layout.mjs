@@ -35,7 +35,7 @@ export default {
   font-family: var(--font-sans);
 }
 .dg-shell__rail { display: none; }
-.dg-shell__main { position: relative; min-width: 0; min-height: var(--dg-shell-height, 100dvh); background: rgb(255 255 255 / 0.45); }
+.dg-shell__main { position: relative; min-width: 0; min-height: var(--dg-shell-height, 100dvh); background: color-mix(in srgb, var(--color-bg-surface) 45%, transparent); }
 
 /* The glass bar on top of the panel; Navigation › Page header fills it */
 .dg-shell__header {
@@ -43,9 +43,9 @@ export default {
   top: 0;
   z-index: 30;
   height: 72px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.6);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.32));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(18 17 24 / 0.04), 0 8px 24px -16px rgb(60 40 140 / 0.25);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-rim) 60%, transparent);
+  background: var(--gradient-header);
+  box-shadow: var(--shadow-header);
   -webkit-backdrop-filter: blur(40px) saturate(150%);
   backdrop-filter: blur(40px) saturate(150%);
 }
@@ -84,9 +84,9 @@ export default {
   .dg-shell__main {
     flex: 1;
     min-height: calc(var(--dg-shell-height, 100dvh) - 24px);
-    border: 1px solid rgb(255 255 255 / 0.8);
+    border: 1px solid color-mix(in srgb, var(--color-rim) 80%, transparent);
     border-radius: var(--radius-shell);
-    box-shadow: inset 0 1px 0 #ffffff;
+    box-shadow: inset 0 1px 0 var(--color-rim);
   }
   .dg-shell__header { border-radius: 11px 11px 0 0; }
   .dg-shell__frame { padding: 0 var(--space-10); }
@@ -134,7 +134,7 @@ export default {
           width: 900,
           html: String.raw`<div class="dg-shell" style="--dg-shell-height:520px">
   <nav class="dg-shell__rail dg-shell__rail--pinned" aria-label="Main">
-    <img src="{{logo}}" alt="DATAGs" width="121" height="32" style="margin:18px 16px 8px">
+    <span style="display:block;margin:18px 16px 8px"><img class="dg-on-light" src="{{logo}}" alt="DATAGs" width="118" height="32"><img class="dg-on-dark" src="{{logo-dark}}" alt="DATAGs" width="118" height="32"></span>
     <span class="dg-skeleton" aria-hidden="true" style="height:44px;margin:0 13px;border-radius:12px"></span>
     <span class="dg-skeleton" aria-hidden="true" style="height:44px;margin:0 13px;border-radius:12px"></span>
     <span class="dg-skeleton" aria-hidden="true" style="height:44px;margin:0 13px;border-radius:12px"></span>
@@ -464,7 +464,7 @@ export default {
   inset: 0 0 auto;
   height: 70%;
   opacity: 0.7;
-  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.7) 0 1px, rgb(255 255 255 / 0) 1px 6.25%);
+  background-image: repeating-linear-gradient(90deg, var(--color-beam) 0 1px, transparent 1px 6.25%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
   mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
 }
@@ -481,10 +481,10 @@ export default {
   gap: var(--space-6);
   margin: 28px 0 0;
   padding: var(--space-5);
-  border: 1px solid rgb(255 255 255 / 0.9);
+  border: 1px solid color-mix(in srgb, var(--color-rim) 90%, transparent);
   border-radius: 16px; /* no 16px radius token */
-  background: rgb(255 255 255 / 0.75);
-  box-shadow: inset 0 1px 0 #ffffff;
+  background: color-mix(in srgb, var(--color-bg-surface) 75%, transparent);
+  box-shadow: inset 0 1px 0 var(--color-rim);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -503,8 +503,8 @@ export default {
 
 /* The row's other states */
 .dg-kpi-header__state { position: relative; margin-top: 28px; border-radius: 16px; }
-.dg-kpi-header__state--error { border: 1px solid var(--color-negative-border); background: rgb(255 255 255 / 0.8); }
-.dg-kpi-header__state--empty { padding: var(--space-5); border: 1px dashed var(--color-border-strong); background: rgb(255 255 255 / 0.7); }
+.dg-kpi-header__state--error { border: 1px solid var(--color-negative-border); background: color-mix(in srgb, var(--color-bg-surface) 80%, transparent); }
+.dg-kpi-header__state--empty { padding: var(--space-5); border: 1px dashed var(--color-border-strong); background: color-mix(in srgb, var(--color-bg-surface) 70%, transparent); }
 .dg-kpi-header__state-title { margin: 0; font-size: var(--text-base); font-weight: 500; }
 .dg-kpi-header__state-body { margin: 0; color: var(--color-text-tertiary); font-size: var(--text-md); }
 
@@ -832,7 +832,7 @@ export default {
   height: 144px;
   overflow: hidden;
   background:
-    linear-gradient(to top, rgb(255 255 255 / 0.6), transparent 56px),
+    linear-gradient(to top, color-mix(in srgb, var(--color-bg-surface) 60%, transparent), transparent 56px),
     radial-gradient(55% 95% at 10% 15%, var(--color-wash-1), transparent 70%),
     radial-gradient(45% 80% at 46% 115%, var(--color-wash-4), transparent 70%),
     radial-gradient(40% 85% at 84% -5%, var(--color-wash-2), transparent 70%),
@@ -844,7 +844,7 @@ export default {
   position: absolute;
   inset: 0;
   opacity: 0.8;
-  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.7) 0 1px, rgb(255 255 255 / 0) 1px 6.25%);
+  background-image: repeating-linear-gradient(90deg, var(--color-beam) 0 1px, transparent 1px 6.25%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
   mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
 }
@@ -976,7 +976,7 @@ export default {
 .dg-company__with-icon { display: inline-flex; align-items: center; gap: var(--space-2); }
 .dg-company__with-icon--top { display: flex; align-items: flex-start; }
 .dg-company__with-icon--top > .dg-icon { width: 16px; height: 16px; margin-top: 2px; color: var(--color-text-tertiary); }
-.dg-company__flag { flex: none; width: 18px; height: 12px; overflow: hidden; border-radius: var(--radius-2xs); box-shadow: 0 0 0 1px rgb(18 17 24 / 0.1); }
+.dg-company__flag { flex: none; width: 18px; height: 12px; overflow: hidden; border-radius: var(--radius-2xs); box-shadow: 0 0 0 1px rgb(var(--rgb-ink) / 0.1); }
 .dg-company__ext {
   display: inline-flex;
   align-items: center;
@@ -1537,7 +1537,7 @@ export default {
 .dg-metric-card__bar:last-child .dg-metric-card__bar-fill { background: var(--color-primary); }
 .dg-metric-card__value-row {
   grid-column: 1 / -1; grid-row: 2; align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0;
-  padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: rgb(255 255 255 / 0.7); box-shadow: 0 0 0 1px var(--color-hairline);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-bg-surface) 70%, transparent); box-shadow: 0 0 0 1px var(--color-hairline);
 }
 .dg-metric-card__readout { display: flex; align-items: baseline; gap: var(--space-3); }
 .dg-metric-card__value { font-size: 22px; font-weight: 500; line-height: 1; letter-spacing: var(--tracking-tighter); white-space: nowrap; font-variant-numeric: tabular-nums; } /* 22px: no token */
@@ -1766,7 +1766,7 @@ export default {
 
 /* Metric group heading */
 .dg-metric-group { display: flex; align-items: center; gap: var(--space-3-5); padding-top: var(--space-2); scroll-margin-top: 156px; font-family: var(--font-sans); }
-.dg-metric-group__icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid #ffffff; border-radius: 16px; background: var(--color-primary-wash); color: var(--color-primary); box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px -8px rgb(60 40 140 / 0.35); }
+.dg-metric-group__icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--color-rim); border-radius: 16px; background: var(--color-primary-wash); color: var(--color-primary); box-shadow: inset 0 1px 0 var(--color-rim), 0 6px 16px -8px rgb(60 40 140 / 0.35); }
 .dg-metric-group__icon .dg-icon { width: 20px; height: 20px; }
 .dg-metric-group__title { margin: 0; color: var(--color-text); font-size: 22px; font-weight: 500; letter-spacing: var(--tracking-tight); }
 .dg-metric-group__desc { margin: 2px 0 0; color: var(--color-text-tertiary); font-size: var(--text-md); }
@@ -2041,7 +2041,7 @@ export default {
   position: absolute; top: var(--space-1); right: var(--space-1); display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
   border: 0; border-radius: 6px; background: none; color: var(--color-text-tertiary); cursor: pointer; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.dg-report-index__sub-toggle:hover, .dg-report-index__sub-toggle.is-hover { background: rgb(18 17 24 / 0.05); color: var(--color-text); }
+.dg-report-index__sub-toggle:hover, .dg-report-index__sub-toggle.is-hover { background: rgb(var(--rgb-ink) / 0.05); color: var(--color-text); }
 .dg-report-index__sub-toggle:focus-visible, .dg-report-index__sub-toggle.is-focus { outline: 2px solid var(--color-focus-quiet); outline-offset: 1px; }
 .dg-report-index__coming { display: flex; align-items: flex-start; gap: var(--space-2-5); padding: var(--space-1-5) var(--space-2) var(--space-1-5) var(--space-3); color: var(--color-text-tertiary); font-size: var(--text-md); line-height: 1.375; }
 .dg-report-index__soon { display: flex; align-items: center; gap: var(--space-1); margin-top: 2px; font-size: var(--text-sm); }
@@ -2050,7 +2050,7 @@ export default {
 /* Narrow screens: a sticky select */
 .dg-report-select {
   display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-  border: 1px solid var(--color-border); border-radius: var(--radius-full); background: rgb(255 255 255 / 0.9); box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-bg-surface) 90%, transparent); box-shadow: var(--shadow-card);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-family: var(--font-sans);
 }
 .dg-report-select__label { flex: none; color: var(--color-text-tertiary); font-size: var(--text-sm); }
@@ -2195,13 +2195,13 @@ root.querySelectorAll(".dg-report-select__control").forEach((sel) => sel.addEven
   overflow: hidden; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent;
   transition: border-radius var(--dur-base) var(--ease-spring), margin var(--dur-base) var(--ease-spring), background-color var(--dur-base) var(--ease-spring);
 }
-.dg-accordion__card:has(> [aria-expanded="true"]) { margin: var(--space-2) 0; border-bottom-color: transparent; border-radius: 18px; background: rgb(241 241 237); } /* warm grey and 18px: no tokens */
+.dg-accordion__card:has(> [aria-expanded="true"]) { margin: var(--space-2) 0; border-bottom-color: transparent; border-radius: 18px; background: var(--color-bg-open); } /* 18px: no token */
 .dg-accordion__item:has(+ .dg-accordion__item > .dg-accordion__card > [aria-expanded="true"]) > .dg-accordion__card { border-bottom-color: transparent; }
 .dg-accordion__trigger {
   display: flex; align-items: center; gap: var(--space-4); width: 100%; padding: var(--space-4) var(--space-3);
   border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) ease;
 }
-.dg-accordion__trigger:hover, .dg-accordion__trigger.is-hover { background: rgb(241 241 237 / 0.6); }
+.dg-accordion__trigger:hover, .dg-accordion__trigger.is-hover { background: color-mix(in srgb, var(--color-bg-open) 60%, transparent); }
 .dg-accordion__trigger:focus-visible, .dg-accordion__trigger.is-focus { outline: 2px solid var(--color-focus); outline-offset: -3px; }
 .dg-accordion__header { flex: 1; min-width: 0; }
 .dg-accordion__kicker { display: block; color: var(--color-text-tertiary); font-size: var(--text-sm); }

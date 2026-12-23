@@ -922,7 +922,7 @@ ${uploadEmpty("mis")}
   border: 1px solid var(--glass-stroke);
   border-radius: 26px; /* no token: the app's composer frame (--radius-3xl is 28px) */
   background: color-mix(in srgb, var(--color-bg-surface) 55%, transparent);
-  box-shadow: inset 0 1px 0 #ffffff, 0 18px 40px -24px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  box-shadow: inset 0 1px 0 var(--color-rim), 0 18px 40px -24px color-mix(in srgb, var(--color-primary) 35%, transparent);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   font-family: var(--font-sans);
@@ -980,8 +980,8 @@ ${uploadEmpty("mis")}
   max-width: 208px;
   padding: var(--space-1) var(--space-1-5) var(--space-1) var(--space-1);
   border-radius: var(--radius-md);
-  background: rgb(0 0 0 / 0.03);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05);
+  background: rgb(var(--rgb-shade) / 0.03);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-shade) / 0.05);
 }
 .dg-composer__thumb {
   display: grid;
@@ -991,13 +991,13 @@ ${uploadEmpty("mis")}
   height: 36px;
   overflow: hidden;
   border-radius: 6px;
-  background: rgb(0 0 0 / 0.05);
-  color: rgb(0 0 0 / 0.5);
+  background: rgb(var(--rgb-shade) / 0.05);
+  color: rgb(var(--rgb-shade) / 0.5);
 }
 .dg-composer__thumb .dg-icon { width: 16px; height: 16px; }
 .dg-composer__file-text { flex: 1 1 0%; min-width: 0; line-height: 1.25; }
 .dg-composer__file-name { display: block; overflow: hidden; color: var(--color-text); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
-.dg-composer__file-size { display: block; color: rgb(0 0 0 / 0.5); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.dg-composer__file-size { display: block; color: rgb(var(--rgb-shade) / 0.5); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
 .dg-composer__command {
   box-sizing: border-box;
   display: flex;
@@ -1021,12 +1021,12 @@ ${uploadEmpty("mis")}
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
-  color: rgb(0 0 0 / 0.4);
+  color: rgb(var(--rgb-shade) / 0.4);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .dg-composer__remove .dg-icon { width: 14px; height: 14px; }
-.dg-composer__remove:hover, .dg-composer__remove.is-hover { background: rgb(0 0 0 / 0.05); color: #000; }
+.dg-composer__remove:hover, .dg-composer__remove.is-hover { background: rgb(var(--rgb-shade) / 0.05); color: rgb(var(--rgb-shade)); }
 .dg-composer__remove:focus-visible, .dg-composer__remove.is-focus { outline: none; box-shadow: 0 0 0 1px var(--color-primary); }
 .dg-composer__command .dg-composer__remove { color: inherit; }
 .dg-composer__command .dg-composer__remove:hover, .dg-composer__command .dg-composer__remove.is-hover { background: var(--color-primary-subtle); color: inherit; }
@@ -1041,15 +1041,15 @@ ${uploadEmpty("mis")}
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
-  color: rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 0 1px rgb(var(--rgb-shade) / 0.1);
+  color: rgb(var(--rgb-shade) / 0.6);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .dg-composer__attach .dg-icon { width: 16px; height: 16px; }
-.dg-composer__attach:hover, .dg-composer__attach.is-hover { background: rgb(0 0 0 / 0.05); color: #000; }
+.dg-composer__attach:hover, .dg-composer__attach.is-hover { background: rgb(var(--rgb-shade) / 0.05); color: rgb(var(--rgb-shade)); }
 .dg-composer__attach:has(:focus-visible), .dg-composer__attach.is-focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 50%, transparent); }
-.dg-composer__attach:has(:disabled) { background: transparent; color: rgb(0 0 0 / 0.3); cursor: not-allowed; }
+.dg-composer__attach:has(:disabled) { background: transparent; color: rgb(var(--rgb-shade) / 0.3); cursor: not-allowed; }
 
 .dg-composer__model {
   display: flex;
@@ -1060,7 +1060,7 @@ ${uploadEmpty("mis")}
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
-  color: rgb(0 0 0 / 0.7);
+  color: rgb(var(--rgb-shade) / 0.7);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   cursor: pointer;
@@ -1069,10 +1069,10 @@ ${uploadEmpty("mis")}
 .dg-composer__model > .dg-icon:first-child { width: 14px; height: 14px; opacity: 0.5; }
 .dg-composer__model > .dg-icon:last-child { width: 12px; height: 12px; opacity: 0.5; transition: transform var(--dur-base) var(--ease-out); }
 .dg-composer__model-name { font-weight: 500; white-space: nowrap; }
-.dg-composer__model:hover, .dg-composer__model.is-hover, .dg-composer__model[aria-expanded="true"] { background: rgb(0 0 0 / 0.05); color: #000; }
+.dg-composer__model:hover, .dg-composer__model.is-hover, .dg-composer__model[aria-expanded="true"] { background: rgb(var(--rgb-shade) / 0.05); color: rgb(var(--rgb-shade)); }
 .dg-composer__model[aria-expanded="true"] > .dg-icon:last-child { transform: rotate(180deg); }
 .dg-composer__model:focus-visible, .dg-composer__model.is-focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 50%, transparent); }
-.dg-composer__model:disabled { background: transparent; color: rgb(0 0 0 / 0.3); cursor: not-allowed; }
+.dg-composer__model:disabled { background: transparent; color: rgb(var(--rgb-shade) / 0.3); cursor: not-allowed; }
 
 /* Send: one button with two faces. Grey until there is something to send, then black; Stop keeps the fill. */
 .dg-composer__send {
@@ -1084,14 +1084,14 @@ ${uploadEmpty("mis")}
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: #000;
-  color: #fff;
+  background: rgb(var(--rgb-shade));
+  color: var(--color-bg-surface);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.dg-composer__send:hover, .dg-composer__send.is-hover { background: rgb(0 0 0 / 0.8); }
+.dg-composer__send:hover, .dg-composer__send.is-hover { background: rgb(var(--rgb-shade) / 0.8); }
 .dg-composer__send:focus-visible, .dg-composer__send.is-focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 50%, transparent); }
-.dg-composer__send:disabled { background: rgb(0 0 0 / 0.05); color: rgb(0 0 0 / 0.3); cursor: default; }
+.dg-composer__send:disabled { background: rgb(var(--rgb-shade) / 0.05); color: rgb(var(--rgb-shade) / 0.3); cursor: default; }
 .dg-composer__face {
   position: absolute;
   inset: 0;

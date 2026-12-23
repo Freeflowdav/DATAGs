@@ -405,11 +405,11 @@ ${indent(scoreEmpty, 4)}
   margin: 0;
   padding: 0 var(--space-5);
   border: 0;
-  border-top: 1px solid rgb(18 17 24 / 0.06); /* ink at 6%: no token */
+  border-top: 1px solid rgb(var(--rgb-ink) / 0.06);
   font-family: var(--font-sans);
 }
 .dg-kpi-tile__ask {
-  background: rgb(255 255 255 / 0.6); /* white at 60%: no token */
+  background: color-mix(in srgb, var(--color-bg-surface) 60%, transparent);
   color: var(--color-text);
   font-size: var(--text-md);
   font-weight: 500;
@@ -433,7 +433,7 @@ ${indent(scoreEmpty, 4)}
 .dg-kpi-tile--category-4 .dg-kpi-tile__spark { color: var(--color-category-4-text); }
 
 /* Loading and error: a quiet footer instead of the button */
-.dg-kpi-tile__foot { background: rgb(255 255 255 / 0.5); /* white at 50%: no token */ color: var(--color-text-tertiary); font-size: var(--text-sm); }`,
+.dg-kpi-tile__foot { background: color-mix(in srgb, var(--color-bg-surface) 50%, transparent); color: var(--color-text-tertiary); font-size: var(--text-sm); }`,
       examples: [
         { name: "Row of three", width: 760, html: kpiRow },
         { name: "On phones", width: 360, note: "Swipe sideways. Each tile is 78% wide so the next one peeks in.", html: kpiRow },
@@ -742,7 +742,7 @@ ${indent(askButton("How do I get scored?", "How do I get my company scored?"), 2
 .dg-band-legend__dot { flex: none; width: 8px; height: 8px; border-radius: var(--radius-full); }
 /* The dial's zones, lightest for the lowest band */
 .dg-band-legend__dot--critical { background: var(--color-primary-subtle); }
-.dg-band-legend__dot--weak { background: color-mix(in oklab, var(--color-primary) 28%, white); /* data-200: no token */ }
+.dg-band-legend__dot--weak { background: color-mix(in oklab, var(--color-primary) 28%, var(--color-tint-base)); /* data-200: no token */ }
 .dg-band-legend__dot--developing { background: var(--color-primary-muted); }
 .dg-band-legend__dot--healthy { background: var(--color-primary); }
 .dg-band-legend__dot--strong { background: var(--color-primary-deep); }
@@ -797,7 +797,7 @@ ${indent(askButton("How do I get scored?", "How do I get my company scored?"), 2
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
-  background: rgb(18 17 24 / 0.05); /* ink at 5%: no token */
+  background: rgb(var(--rgb-ink) / 0.05);
   color: var(--color-text-secondary);
 }
 .dg-stat-row__icon .dg-icon { width: 16px; height: 16px; }

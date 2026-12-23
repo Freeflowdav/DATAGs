@@ -1,6 +1,6 @@
 {
   "file": "TtC9uhXzx3T1jUMG2owdFO",
-  "session": "6b9bf2f1-04b5-454c-8b85-0bafc4c21ace",
+  "session": "73aa82d5-d459-4638-ad9e-3feeb51ee477",
   "section": "13825:11044",
   "page": "13753:703",
   "collections": {
@@ -38,7 +38,8 @@
     "variables (39 primitives incl. neutral/1100, 37 semantic incl. bg/inverse-hover)",
     "colour board",
     "4 component sets, 36 variants",
-    "2026-12-04: Design system page with 8 boards, 16 text styles, 3 effect styles, Dimensions collection, 66 icon components"
+    "2026-12-04: Design system page with 8 boards, 16 text styles, 3 effect styles, Dimensions collection, 66 icon components",
+    "2026-12-23: Dark mode on Color (61 variables), dark copies of the Design system boards at y=4400, board \"Ask me, Dot and switches\", App screens · Dec 2026 page with 36 screens, new logo"
   ],
   "boards": {
     "Foundations / Colour": "13828:1000",
@@ -66,7 +67,16 @@
     "Peer bar": "13855:446",
     "Rank badge": "13855:480",
     "Metric chart": "13855:487",
-    "State": "13855:955"
+    "State": "13855:955",
+    "Logo": "14315:2066",
+    "Tab icon": "14315:2077",
+    "Dot": "14315:2086",
+    "Floating switch": "14315:2101",
+    "Theme switch": "14315:2136",
+    "Ask me summary card": "14315:2184",
+    "Dot welcome": "14315:2198",
+    "Tour card": "14315:2214",
+    "First assessment card": "14315:2288"
   },
   "icons": {
     "WarningCircle": "13829:1008",
@@ -75,7 +85,6 @@
     "Sparkle": "13829:1017"
   },
   "pending": [
-    "Dark mode not built",
     "Hue tile shows regular-weight icons; code uses duotone",
     "Patterns KPI summary card layout differs from the live app (gauge position)",
     "Notification email templates not built"
@@ -90,8 +99,24 @@
       "Foundations / Icons": "13852:2",
       "Components / Core": "13854:2",
       "Components / Data and DATAGS": "13855:37",
-      "Patterns": "13857:55"
-    }
+      "Patterns": "13857:55",
+      "Components / Ask me, Dot and switches": "14315:2054"
+    },
+    "darkBoards": {
+      "Cover / Read me": "14298:515",
+      "Foundations / Colour": "14298:566",
+      "Foundations / Typography": "14314:2069",
+      "Components / Ask me, Dot and switches": "14315:2295",
+      "Foundations / Space, radius, elevation, motion": "14298:1059",
+      "Foundations / Icons": "14298:1207",
+      "Components / Core": "14298:1478",
+      "Components / Data and DATAGS": "14298:1759",
+      "Patterns": "14298:2660"
+    },
+    "removedPages": [
+      "founderScreens",
+      "investorScreens"
+    ]
   },
   "iconComponents": {
     "Angle": "13852:12",
@@ -145,60 +170,6 @@
     "WarningCircle": "13852:332",
     "X": "13852:337"
   },
-  "founderScreens": {
-    "page": "13860:2",
-    "sections": {
-      "desktop 1440": "13870:4026",
-      "phone 390": "13870:4027",
-      "states": "13870:4028",
-      "shell components": "13870:4029"
-    },
-    "shell": {
-      "Logo": "13860:4",
-      "Side rail": "13860:23",
-      "Top bar": "13860:73",
-      "Mobile top bar": "13860:90",
-      "Sample data label": "13860:122"
-    },
-    "frames": {
-      "Overview 1440": "13861:36",
-      "Overview 390": "13861:207",
-      "Financials 1440": "13862:204",
-      "Metrics 1440": "13863:730",
-      "Metric detail 1440": "13864:1327",
-      "Documents 1440": "13864:1577",
-      "Notifications open 1440": "13865:1524",
-      "Financials 390": "13865:2326",
-      "Navigation 390": "13865:2864",
-      "Overview loading": "13869:2633",
-      "Financials empty": "13869:2789",
-      "Financials error": "13869:3576",
-      "First upload": "13869:4366",
-      "Processing": "13869:4491"
-    }
-  },
-  "investorScreens": {
-    "page": "13872:2",
-    "sections": {
-      "desktop 1440": "13875:1356",
-      "states": "13875:1357",
-      "shell components": "13875:1358"
-    },
-    "shell": {
-      "Investor rail": "13872:4",
-      "Investor top bar": "13872:60",
-      "Freshness tag": "13872:81",
-      "Table header cell": "13872:92"
-    },
-    "frames": {
-      "Deals": "13873:13",
-      "Company evidence": "13874:153",
-      "Compare placeholder": "13875:1224",
-      "Deals empty": "13875:269",
-      "Deals loading": "13875:570",
-      "Deals notifications open": "13875:966"
-    }
-  },
   "flowPage": {
     "page": "13876:7",
     "readMe": "13892:6054",
@@ -239,5 +210,97 @@
       "I06": "13877:2691"
     },
     "notes": "Prototype uses setReactionsAsync (the Interactivity API is not in this runtime). Hotspot frames are named \"Hotspot ▸ DEST · kind · label[ · map]\"; map-flagged ones get arrows. Self-navigation is rejected. 244 interactions, 4 flows."
+  },
+  "colorModes": {
+    "Light": "13827:1",
+    "Dark": "14296:0"
+  },
+  "appScreens": {
+    "page": "14298:7911",
+    "sections": {
+      "Onboarding and Ask me": "14311:2",
+      "First assessment": "14311:13",
+      "KPIs": "14311:22",
+      "Metrics": "14311:28",
+      "Company, report, assessments, help": "14311:34",
+      "Register": "14311:44",
+      "Phone": "14311:48"
+    },
+    "screens": {
+      "ask": {
+        "light": "14308:11755",
+        "dark": "14308:11458"
+      },
+      "ask-phone": {
+        "light": "14308:12052",
+        "dark": "14308:2"
+      },
+      "assessments": {
+        "light": "14308:6931",
+        "dark": "14308:6489"
+      },
+      "bars": {
+        "light": "14308:12467",
+        "dark": "14308:12235"
+      },
+      "company": {
+        "light": "14308:7168",
+        "dark": "14308:5853"
+      },
+      "globe": {
+        "light": "14308:12929",
+        "dark": "14308:12699"
+      },
+      "help": {
+        "light": "14308:8099",
+        "dark": "14308:6726"
+      },
+      "kpi": {
+        "light": "14308:1948",
+        "dark": "14308:13711"
+      },
+      "kpi-phone": {
+        "light": "14308:8304",
+        "dark": "14308:9866"
+      },
+      "metric": {
+        "light": "14308:7804",
+        "dark": "14308:9571"
+      },
+      "metrics": {
+        "light": "14308:15158",
+        "dark": "14308:13159"
+      },
+      "ready": {
+        "light": "14308:15941",
+        "dark": "14308:15710"
+      },
+      "report": {
+        "light": "14313:2",
+        "dark": "14313:515"
+      },
+      "skeleton": {
+        "light": "14308:22586",
+        "dark": "14308:22342"
+      },
+      "talent": {
+        "light": "14308:24599",
+        "dark": "14308:22830"
+      },
+      "tour": {
+        "light": "14308:11133",
+        "dark": "14308:26368"
+      },
+      "welcome": {
+        "light": "14308:26693",
+        "dark": "14308:1632"
+      },
+      "register": {
+        "light": "14308:16172"
+      },
+      "register-phone": {
+        "light": "14308:19258"
+      }
+    }
   }
 }

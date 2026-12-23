@@ -268,7 +268,7 @@ export default {
   height: var(--control-md);
   border-radius: var(--radius-md);
   background: var(--color-negative-icon-bg);
-  box-shadow: 0 0 0 1px rgb(179 38 30 / 0.15); /* negative at 15%: between the -halo and -border tokens */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-negative) 15%, transparent); /* between the -halo and -border tokens */
   color: var(--color-negative);
 }
 .dg-error__icon .dg-icon { width: 20px; height: 20px; }
@@ -453,8 +453,8 @@ export default {
   width: var(--control-md);
   height: var(--control-md);
   border-radius: var(--radius-md);
-  background: rgb(255 255 255 / 0.8); /* white at 80%, so a tinted card shows through */
-  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px var(--color-border);
+  background: color-mix(in srgb, var(--color-bg-surface) 80%, transparent); /* a tinted card shows through */
+  box-shadow: inset 0 1px 0 var(--color-rim), 0 0 0 1px var(--color-border);
   color: var(--color-text-tertiary);
 }
 .dg-empty__icon .dg-icon { width: 20px; height: 20px; }
@@ -616,7 +616,7 @@ export default {
     <span class="dg-skeleton" aria-hidden="true" style="width:80px;height:20px;margin-top:8px"></span>
     <span class="dg-skeleton" aria-hidden="true" style="width:112px;height:12px;margin-top:8px"></span>
   </div>
-  <div style="display:flex;align-items:center;min-height:44px;padding:0 20px;border-top:1px solid var(--color-hairline);background:rgb(255 255 255 / 0.5)">
+  <div style="display:flex;align-items:center;min-height:44px;padding:0 20px;border-top:1px solid var(--color-hairline);background:color-mix(in srgb, var(--color-bg-surface) 50%, transparent)">
     <span class="dg-skeleton" aria-hidden="true" style="width:128px;height:12px"></span>
   </div>
 </div>`,
@@ -847,7 +847,7 @@ export default {
   justify-content: center;
   padding: 0 var(--space-1-5);
   border-radius: var(--radius-full);
-  background: rgb(18 17 24 / 0.05); /* ink at 5%: no token */
+  background: rgb(var(--rgb-ink) / 0.05);
   color: var(--color-text-tertiary);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
@@ -877,8 +877,8 @@ export default {
   height: 16px;
   padding: 0 var(--space-1);
   background: var(--color-warning);
-  box-shadow: 0 0 0 2px #ffffff;
-  color: #ffffff; /* white on warning: no on-warning token */
+  box-shadow: 0 0 0 2px var(--color-bg-surface);
+  color: var(--color-on-primary); /* also the colour that reads on warning, in both themes */
   font-size: var(--text-2xs);
   line-height: 1;
 }`,

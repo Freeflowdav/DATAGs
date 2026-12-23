@@ -470,8 +470,8 @@ export default {
   border-radius: var(--radius-xl);
   background:
     radial-gradient(120% 70% at 50% 115%, color-mix(in oklab, var(--color-primary) 5%, transparent), transparent 70%),
-    linear-gradient(180deg, #fcfcfd 0%, #f6f6f8 100%); /* the ground's top and bottom greys: no token */
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), inset 0 0 0 2px rgb(20 16 60 / 0.03);
+    var(--gradient-chart-ground);
+  box-shadow: var(--shadow-chart-ground);
 }
 
 .dg-bar-chart {
@@ -482,7 +482,7 @@ export default {
     radial-gradient(circle at 68% 30%, rgb(255 255 255 / 0.75) 0 1px, transparent 1.6px),
     radial-gradient(circle at 40% 48%, rgb(255 255 255 / 0.6) 0 0.8px, transparent 1.4px),
     radial-gradient(circle at 72% 66%, rgb(255 255 255 / 0.5) 0 0.8px, transparent 1.4px),
-    linear-gradient(to top, var(--color-primary-deep), var(--color-primary) 55%, var(--color-primary-muted));
+    linear-gradient(to top, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip));
   --dg-bar-chart-loss: linear-gradient(180deg, color-mix(in oklab, var(--color-secondary) 30%, var(--color-bg-surface)), color-mix(in oklab, var(--color-secondary) 18%, var(--color-bg-surface)));
   --dg-bar-chart-plan: repeating-linear-gradient(-45deg, var(--color-secondary) 0 1.5px, transparent 1.5px 6px);
   position: relative;
@@ -647,7 +647,7 @@ export default {
 .dg-bar-chart__key > li { display: inline-flex; align-items: center; gap: var(--space-1-5); }
 .dg-bar-chart__mark { flex: none; display: inline-block; width: 6px; height: 12px; border-radius: 2px 2px 0 0; }
 .dg-bar-chart__mark--ghost { background-image: var(--dg-bar-chart-ghost); box-shadow: inset 0 0 0 1px var(--color-primary-border); }
-.dg-bar-chart__mark--glow { background-image: linear-gradient(to top, var(--color-primary-deep), var(--color-primary) 55%, var(--color-primary-muted)); }
+.dg-bar-chart__mark--glow { background-image: linear-gradient(to top, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip)); }
 .dg-bar-chart__mark--loss { border: 1px dashed var(--color-secondary-text); border-radius: 0 0 2px 2px; background-image: var(--dg-bar-chart-loss); }
 .dg-bar-chart__mark--plan { border: 1px dashed var(--color-secondary-text); background-color: var(--color-secondary-subtle); background-image: var(--dg-bar-chart-plan); }
 .dg-bar-chart__mark--goal { width: 14px; height: 1.5px; border-radius: 0; background-image: repeating-linear-gradient(90deg, var(--color-secondary) 0 5px, transparent 5px 9px); }

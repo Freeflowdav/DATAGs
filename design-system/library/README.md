@@ -65,9 +65,14 @@ gives the component, anything it composes, the shared helpers and only the token
   `.dg-btn:hover, .dg-btn.is-hover { … }`.
 - **Icons** are Phosphor. Write `{{icon:Name}}` for the regular weight or `{{icon:Name:fill}}`; the build inlines
   the SVG as `<svg class="dg-icon" viewBox="0 0 256 256" aria-hidden="true">`. Size icons in the component CSS.
-- **Logo.** Write `<img src="{{logo}}" alt="DATAGs" width="121" height="32">`. Copied HTML points at
-  `datags-logo.png` (the file is `src/assets/datags-logo.png`); the portal shows the real logo.
-- **Images.** Write `{{asset:register-haze.webp}}` for any file in `src/assets`. Copied HTML points at the file
+- **Dark theme.** `tokens.css` holds the light values in `:root` and the dark ones under `.dark, [data-theme="dark"]`.
+  Put `class="dark"` on `<html>`; components never change. A new token that differs in dark needs a value in both.
+  For a tint of ink write `rgb(var(--rgb-ink) / 0.06)`, never `rgb(18 17 24 / 0.06)`, so it turns light in dark.
+  The portal's Light and Dark buttons switch every preview.
+- **Logo.** Two pictures, one per theme: `<img class="dg-on-light" src="{{logo}}" …>` and
+  `<img class="dg-on-dark" src="{{logo-dark}}" …>`, both `width="118" height="32"` (1428 × 386). Copied HTML points at
+  `datags-logo.png` and `datags-logo-dark.png` in `src/assets`; the portal shows the real ones.
+- **Images.** Write `{{asset:register-haze.webp}}` for any file in `src/assets` (or in this folder, as `dot.png` is). Copied HTML points at the file
   name; the portal shows the real image.
 - **Publishing.** The build also writes `public/library/index.html` and `datags.css`. Vite copies `public/` into
   the site, so once that copy is committed and deployed, the library is at `/library/` on the app's own address.

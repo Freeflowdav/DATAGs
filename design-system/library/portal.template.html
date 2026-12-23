@@ -53,8 +53,6 @@ button { font: inherit; }
 }
 .p-brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 4px; text-decoration: none; color: var(--p-ink); }
 .p-brand img { display: block; height: 26px; width: auto; }
-:root[data-theme=dark] .p-brand img { filter: invert(1) hue-rotate(180deg); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .p-brand img { filter: invert(1) hue-rotate(180deg); } }
 .p-brand span { padding-left: 12px; border-left: 1px solid var(--p-rule-2); color: var(--p-ink-2); font-size: 14px; font-weight: 500; }
 .p-search { position: relative; margin: 16px 16px 8px; }
 .p-search input {
@@ -76,6 +74,11 @@ button { font: inherit; }
 .p-nav a small { color: var(--p-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 .p-nav a:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 1px; }
 .p-nav .p-none { padding: 10px; color: var(--p-ink-3); font-size: 14px; }
+.p-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 8px 16px 0; padding: 4px; border-radius: 999px; background: color-mix(in oklab, var(--p-ink) 6%, transparent); }
+.p-theme button { min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--p-ink-2); font-size: 13px; font-weight: 500; cursor: pointer; }
+.p-theme button:hover { color: var(--p-ink); }
+.p-theme button[aria-pressed="true"] { background: var(--p-card); color: var(--p-ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.p-theme button:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 1px; }
 .p-side-foot { padding: 12px 20px 18px; border-top: 1px solid var(--p-rule); color: var(--p-ink-3); font-size: 12px; }
 
 .p-top { display: none; }
@@ -92,7 +95,6 @@ button { font: inherit; }
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   }
   .p-top img { height: 22px; width: auto; }
-  :root[data-theme=dark] .p-top img { filter: invert(1) hue-rotate(180deg); }
   .p-main { padding-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .p-side { transition: none; } }
@@ -130,16 +132,16 @@ button { font: inherit; }
 .p-state.is-wide { grid-column: 1 / -1; }
 .p-stage {
   position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
-  min-height: 140px; padding: 28px 20px; overflow: auto; color-scheme: light;
-  background: #f4f4f5; color: #121118; font-family: var(--font-sans);
+  min-height: 140px; padding: 28px 20px; overflow: auto;
+  background: var(--color-bg-canvas); color: var(--color-text); font-family: var(--font-sans);
 }
-.p-stage[data-stage="surface"] { background: #ffffff; box-shadow: inset 0 -1px 0 #e8e6f0; }
+.p-stage[data-stage="surface"] { background: var(--color-bg-surface); box-shadow: inset 0 -1px 0 var(--color-border); }
 .p-stage[data-stage="glass"] {
   background:
-    radial-gradient(40% 70% at 18% 20%, rgb(203 195 255 / 0.85), transparent 70%),
-    radial-gradient(35% 60% at 82% 75%, rgb(255 200 228 / 0.7), transparent 70%),
-    radial-gradient(30% 50% at 60% 10%, rgb(200 220 255 / 0.8), transparent 70%),
-    #f4f4f5;
+    radial-gradient(40% 70% at 18% 20%, color-mix(in srgb, var(--color-wash-1) 85%, transparent), transparent 70%),
+    radial-gradient(35% 60% at 82% 75%, color-mix(in srgb, var(--color-wash-2) 70%, transparent), transparent 70%),
+    radial-gradient(30% 50% at 60% 10%, color-mix(in srgb, var(--color-wash-4) 80%, transparent), transparent 70%),
+    var(--color-bg-canvas);
 }
 .p-stage > .p-box { width: 100%; }
 .p-state-body { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; padding: 14px 16px 16px; border-top: 1px solid var(--p-rule); }
@@ -202,8 +204,8 @@ button { font: inherit; }
 .p-type { color: var(--p-ink); line-height: 1.15; overflow-wrap: anywhere; }
 .p-bar { height: 14px; border-radius: 4px; background: var(--p-accent); }
 .p-radius { width: 72px; height: 72px; border: 1px solid var(--p-rule-2); background: var(--p-accent-bg); }
-.p-shadow { display: grid; place-items: center; width: 100%; max-width: 280px; height: 96px; border-radius: 18px; background: #fff; color: #67647a; font-size: 12px; }
-.p-shadow-stage { padding: 24px; border-radius: 16px; background: #f4f4f5; color-scheme: light; }
+.p-shadow { display: grid; place-items: center; width: 100%; max-width: 280px; height: 96px; border-radius: 18px; background: var(--color-bg-surface); color: var(--color-text-tertiary); font-size: 12px; }
+.p-shadow-stage { padding: 24px; border-radius: 16px; background: var(--color-bg-canvas); }
 .p-ease { position: relative; height: 32px; border-radius: 999px; background: color-mix(in oklab, var(--p-ink) 6%, transparent); }
 .p-ease i { position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 999px; background: var(--p-accent); }
 .p-row:hover .p-ease i, .p-row:focus-within .p-ease i { left: calc(100% - 28px); }
@@ -255,15 +257,19 @@ button { font: inherit; }
 <div class="p-shell" id="shell">
   <header class="p-top">
     <button class="p-btn p-btn--ghost p-menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="side">Menu</button>
-    <a href="#start"><img id="top-logo" alt="DATAGs" width="83" height="22"></a>
+    <a href="#start"><img class="dg-on-light" id="top-logo" alt="DATAGs" width="81" height="22"><img class="dg-on-dark" id="top-logo-dark" alt="DATAGs" width="81" height="22"></a>
   </header>
   <aside class="p-side" id="side" aria-label="Library">
-    <a class="p-brand" href="#start"><img id="side-logo" alt="DATAGs" width="98" height="26"><span>Components</span></a>
+    <a class="p-brand" href="#start"><img class="dg-on-light" id="side-logo" alt="DATAGs" width="96" height="26"><img class="dg-on-dark" id="side-logo-dark" alt="DATAGs" width="96" height="26"><span>Components</span></a>
     <div class="p-search">
       <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
       <label class="p-sr" for="q">Search components and states</label>
       <input id="q" type="search" placeholder="Search" autocomplete="off">
       <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div class="p-theme" role="group" aria-label="Theme of the previews">
+      <button type="button" data-set-theme="light">Light</button>
+      <button type="button" data-set-theme="dark">Dark</button>
     </div>
     <nav class="p-nav" id="nav" aria-label="Components"></nav>
     <p class="p-side-foot" id="built"></p>
@@ -285,8 +291,23 @@ const ICON = {
   code: '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/></svg>',
 };
 
-for (const id of ["side-logo", "top-logo"]) document.getElementById(id).src = DATA.logo;
-const previewHtml = (html) => Object.entries(DATA.assets || {}).reduce((h, [file, uri]) => h.replaceAll(`src="${file}"`, `src="${uri}"`), html.replaceAll('src="datags-logo.png"', `src="${DATA.logo}"`));
+for (const id of ["side-logo", "top-logo"]) {
+  document.getElementById(id).src = DATA.logo;
+  document.getElementById(`${id}-dark`).src = DATA.logoDark;
+}
+
+/* ---------- Theme: the whole portal, previews included. Starts with the system's, then remembers the choice. ---------- */
+function setTheme(theme, keep) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelectorAll("[data-set-theme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setTheme === theme)));
+  if (keep) try { localStorage.setItem("dg-library-theme", theme); } catch { /* private window: the choice lasts until reload */ }
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("dg-library-theme"); } catch { /* storage is blocked */ }
+setTheme(savedTheme || document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+document.querySelectorAll("[data-set-theme]").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.setTheme, true)));
+
+const previewHtml = (html) => Object.entries(DATA.assets || {}).reduce((h, [file, uri]) => h.replaceAll(`src="${file}"`, `src="${uri}"`), html.replaceAll('src="datags-logo.png"', `src="${DATA.logo}"`).replaceAll('src="datags-logo-dark.png"', `src="${DATA.logoDark}"`));
 
 /* ---------- Index ---------- */
 const COMPONENTS = DATA.categories.flatMap((cat) => cat.components.map((c) => ({ ...c, cat })));
@@ -341,6 +362,8 @@ function readTokens() {
   return groups;
 }
 const TOKENS = readTokens();
+/** What each token becomes in the dark theme; tokens that stay the same are missing. */
+const DARK = new Map([...(DATA.tokens.match(/\[data-theme="dark"\] \{([\s\S]*?)\n\}/)?.[1] || "").matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 const tokenGroup = (name) => TOKENS.find((g) => g.name.toLowerCase().startsWith(name.toLowerCase()));
 const allTokens = TOKENS.flatMap((g) => g.items.map((t) => ({ ...t, group: g.name })));
 
@@ -617,7 +640,7 @@ function renderStart() {
         <li>Each component is read from the DATAGs app, file by file. Its page names the source file.</li>
         <li>Every component page has the same sections as the side-nav handoff: States, Specs, Palette, Gradients and effects, Icons, Tokens and Code. Specs and Palette are read from the component's own CSS, so they always match it.</li>
         <li>The library lives in the repo under <code>design-system/library</code>. When a component is added or changes in the app, its entry is updated and the build runs again: <code>node design-system/library/build.mjs</code>.</li>
-        <li>This copy was built on ${esc(DATA.built)}. Light theme only, as in the app.</li>
+        <li>This copy was built on ${esc(DATA.built)}. Light is the default. For dark, put class="dark" on the html element; no component changes.</li>
       </ul></div>
     </div>
     ${DATA.categories.map((cat) => `
@@ -700,7 +723,7 @@ function swatches(group) {
   return `<div class="p-swatches">${group.items.filter((t) => t.name.startsWith("--color")).map((t) => `
     <button class="p-swatch" type="button" data-clip="${clip(`var(${t.name})`, `var(${t.name})`)}" aria-label="Copy var(${t.name})">
       <i><span style="background:var(${t.name})"></span></i>
-      <div><b>${esc(t.name)}</b><code>${esc(t.value)}</code>${t.note ? `<p>${esc(t.note)}</p>` : ""}</div>
+      <div><b>${esc(t.name)}</b><code>${esc(t.value)}</code>${DARK.has(t.name) ? `<br><code>Dark: ${esc(DARK.get(t.name))}</code>` : ""}${t.note ? `<p>${esc(t.note)}</p>` : ""}</div>
     </button>`).join("")}</div>`;
 }
 function renderFoundation(id) {
@@ -708,7 +731,7 @@ function renderFoundation(id) {
   let body = "";
   if (id === "colour") {
     const groups = TOKENS.filter((g) => g.items.some((t) => t.name.startsWith("--color")));
-    body = `<p class="p-lede">Semantic colours only. Click a swatch to copy its variable. Light theme only, as in the app.</p>
+    body = `<p class="p-lede">Semantic colours only. Click a swatch to copy its variable. Each shows its light value, then its dark one; the ones without a dark line stay the same.</p>
       ${groups.map((g) => `<h2 class="p-h2">${esc(g.name)}</h2>${g.desc ? `<p class="p-deps" style="margin:-6px 0 14px">${esc(g.desc[0].toUpperCase() + g.desc.slice(1))}.</p>` : ""}${swatches(g)}`).join("")}
       <h2 class="p-h2">Rules</h2>
       <div class="p-guide"><div class="p-panel"><ul>

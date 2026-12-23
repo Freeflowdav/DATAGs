@@ -39,7 +39,7 @@ function rail({ id, expanded, pinned, active, kpisOpen, height }) {
     `\n      <li><a class="dg-sidenav__row" href="#"${cur(p.key)}${named(p.label)}>${navIcon(p.icon)}${label(p.label)}${tip(p.label)}</a></li>`;
   return `<nav class="dg-sidenav" data-expanded="${expanded}" aria-label="Main" style="height:${height}px">
   <a class="dg-sidenav__brand" href="#" aria-label="DATAGs home">
-    <span class="dg-sidenav__logo"><img src="{{logo}}" alt="DATAGs" width="121" height="32" draggable="false"></span>
+    <span class="dg-sidenav__logo"><img class="dg-on-light" src="{{logo}}" alt="DATAGs" width="148" height="40" draggable="false"><img class="dg-on-dark" src="{{logo-dark}}" alt="DATAGs" width="148" height="40" draggable="false"></span>
     <span class="dg-sidenav__company">SAMPARKISU PRIVATE LIMITED</span>
   </a>
   <div class="dg-sidenav__scroll">
@@ -80,7 +80,7 @@ function header({ phone = false, checking = false, unread = 1 } = {}) {
   <div class="dg-page-header__inner">
     <div class="dg-page-header__start">
       <button class="dg-icon-btn dg-icon-btn--glass dg-page-header__menu" type="button" aria-label="Open navigation" title="Open navigation" aria-haspopup="dialog">{{icon:List}}</button>
-      <span class="dg-page-header__logo"><img src="{{logo}}" alt="DATAGs" width="98" height="26" draggable="false"></span>
+      <span class="dg-page-header__logo"><img class="dg-on-light" src="{{logo}}" alt="DATAGs" width="118" height="32" draggable="false"><img class="dg-on-dark" src="{{logo-dark}}" alt="DATAGs" width="118" height="32" draggable="false"></span>
       <p class="dg-page-header__company">SAMPARKISU PRIVATE LIMITED</p>
       <span class="dg-page-header__cin">
         ${copyChip}
@@ -210,20 +210,20 @@ export default {
       stage: "glass",
       css: String.raw`/* Rail-only values that no token covers. Declared on the rail and on its rows, so a row shown on its own keeps them. */
 .dg-sidenav, .dg-sidenav__row, .dg-sidenav__subrow, .dg-sidenav__sublist {
-  --dg-nav-row-hover: rgb(255 255 255 / 0.55);
-  --dg-nav-row-active-shadow: inset 0 0 0 1px rgb(18 17 24 / 0.06), 0 1px 2px rgb(40 30 90 / 0.08), 0 4px 12px -6px rgb(40 30 90 / 0.12);
+  --dg-nav-row-hover: color-mix(in srgb, var(--color-bg-raise) 55%, transparent);
+  --dg-nav-row-active-shadow: inset 0 0 0 1px rgb(var(--rgb-ink) / 0.06), 0 1px 2px rgb(40 30 90 / 0.08), 0 4px 12px -6px rgb(40 30 90 / 0.12);
   --dg-nav-shadow-floating: 0 28px 56px -18px rgb(60 40 150 / 0.4), 0 2px 6px rgb(40 30 90 / 0.08);
-  --dg-nav-sub-rule: rgb(18 17 24 / 0.08);
+  --dg-nav-sub-rule: rgb(var(--rgb-ink) / 0.08);
   --dg-nav-ask-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, transparent 55%);
-  /* sRGB fallback; #c0527e is the rose end of the Ask me pill (no token) */
-  --dg-nav-ask-fill: linear-gradient(100deg, var(--color-primary-strong) 0%, var(--color-primary) 40%, #c0527e 100%);
+  /* sRGB fallback. The pill keeps the same colours in both themes */
+  --dg-nav-ask-fill: linear-gradient(100deg, var(--color-ask-from) 0%, var(--color-ask-via) 40%, var(--color-ask-to) 100%);
   --dg-nav-ask-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 10px 20px -10px rgb(85 70 224 / 0.75);
   --dg-nav-ask-icon-shadow: drop-shadow(0 1px 1px rgb(22 17 75 / 0.4));
 }
 /* The Ask me gradient blends in OKLCH so the violet-to-rose middle stays a clear magenta. */
 @supports (background: linear-gradient(in oklch, red, blue)) {
   .dg-sidenav, .dg-sidenav__row {
-    --dg-nav-ask-fill: linear-gradient(100deg in oklch, var(--color-primary-strong) 0%, var(--color-primary) 40%, #c0527e 100%);
+    --dg-nav-ask-fill: linear-gradient(100deg in oklch, var(--color-ask-from) 0%, var(--color-ask-via) 40%, var(--color-ask-to) 100%);
   }
 }
 
@@ -269,13 +269,13 @@ export default {
 .dg-sidenav__logo {                /* the supplied logo, clipped to the mark when collapsed (never redrawn) */
   display: block;
   flex: none;
-  width: 120.6px;                  /* 32 x 1274 / 338 */
-  height: 32px;
+  width: 148px;                    /* 40 x 1428 / 386 */
+  height: 40px;
   overflow: hidden;
   transition: width var(--dur-slow) var(--ease-spring);
 }
-.dg-sidenav__logo img { display: block; width: 120.6px; height: 32px; max-width: none; user-select: none; }
-.dg-sidenav[data-expanded="false"] .dg-sidenav__logo { width: 31.8px; }   /* 32 x 336 / 338: the mark only */
+.dg-sidenav__logo img { display: block; width: 148px; height: 40px; max-width: none; user-select: none; }
+.dg-sidenav[data-expanded="false"] .dg-sidenav__logo { width: 47.9px; }   /* 40 x 462 / 386: the mark only */
 .dg-sidenav__company {
   position: absolute;
   top: 52px;
@@ -396,11 +396,11 @@ export default {
 .dg-sidenav__ask {
   isolation: isolate;
   border-radius: var(--radius-full);
-  color: var(--color-on-primary);
+  color: var(--color-on-ask);
   font-weight: 500;
   transition: transform var(--dur-fast) ease;
 }
-.dg-sidenav__ask:hover, .dg-sidenav__ask.is-hover { background: transparent; color: var(--color-on-primary); }
+.dg-sidenav__ask:hover, .dg-sidenav__ask.is-hover { background: transparent; color: var(--color-on-ask); }
 .dg-sidenav__ask:active, .dg-sidenav__ask.is-active { transform: scale(0.98); }
 .dg-sidenav__ask::before {
   content: "";
@@ -734,9 +734,9 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
       stage: "glass",
       css: String.raw`.dg-page-header {
   /* Header-only glass, lighter than the rail so the page reads through as it scrolls under. No tokens cover these. */
-  --dg-header-bg: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.32));
-  --dg-header-stroke: rgb(255 255 255 / 0.6);
-  --dg-header-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(18 17 24 / 0.04), 0 8px 24px -16px rgb(60 40 140 / 0.25);
+  --dg-header-bg: var(--gradient-header);
+  --dg-header-stroke: color-mix(in srgb, var(--color-rim) 60%, transparent);
+  --dg-header-shadow: var(--shadow-header);
   --dg-header-blur: blur(40px) saturate(150%);
   position: sticky;
   top: 0;
@@ -763,10 +763,10 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   padding: 0 var(--space-4);
 }
 .dg-page-header__start { display: flex; min-width: 0; align-items: center; gap: var(--space-3); }
-.dg-page-header__end { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+.dg-page-header__end { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: var(--space-2); }
 .dg-page-header__menu .dg-icon { width: 18px; height: 18px; }
 .dg-page-header__logo { display: block; flex: none; }
-.dg-page-header__logo img { display: block; width: 98px; height: 26px; max-width: none; user-select: none; }   /* 26 x 1274 / 338 */
+.dg-page-header__logo img { display: block; width: 118.4px; height: 32px; max-width: none; user-select: none; }   /* 32 x 1428 / 386 */
 .dg-page-header__company {
   display: none;
   min-width: 0;
@@ -780,7 +780,9 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   white-space: nowrap;
 }
 .dg-page-header__cin { display: none; flex: none; }
+/* On a narrow header the date is cut with dots, so it never runs under the CIN */
 .dg-page-header__checked {
+  overflow: hidden; min-width: 0; text-overflow: ellipsis;
   display: none;
   margin: 0 var(--space-2) 0 0;
   color: var(--color-text-tertiary);

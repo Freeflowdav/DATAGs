@@ -3,12 +3,15 @@ import { company } from "@/data/overview";
 import { cn } from "@/lib/utils";
 
 /**
- * The floating analysis switch on Ask me (v2), bottom left (under Review changes on phones and tablets, clear of the chat box): on plays the first assessment again (the globe, the dial,
- * then Dot); off goes straight to Ask me. It is on while an assessment is running, so it follows the page.
+ * The floating analysis switch (v2), for demos: on plays the first assessment again (the globe, the bar graph, then
+ * Dot); off goes straight to Ask me. It is on while an assessment is running, so it follows the page.
+ *
+ * Bottom left of the page on wide screens. It has no `left` there, so it starts at the page's own edge and moves with
+ * the sidebar instead of hiding behind it. On narrower screens it sits top right, clear of the chat box.
  */
 export function AnalysisSwitch({ on, onOff }: { on: boolean; onOff: () => void }) {
   return (
-    <div className="pointer-events-none fixed right-3 top-[124px] z-[25] print:hidden lg:bottom-4 lg:left-[108px] lg:right-auto lg:top-auto lg:z-[45]">
+    <div className={cn("pointer-events-none fixed right-3 top-[124px] z-[25] print:hidden lg:right-6 lg:top-[92px] xl:bottom-4 xl:right-auto xl:top-auto", on ? "xl:ml-2" : "xl:-ml-8")}>
       <button
         type="button"
         role="switch"
