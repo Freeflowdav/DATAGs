@@ -11,10 +11,12 @@ import { Link } from "react-router-dom";
 import { CaretDownIcon, CheckCircleIcon, CircleDashedIcon, LockOpenIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { DataSourceRow, FinancialGap } from "@/data/report";
+import { useV2 } from "@/lib/v2";
+import { checkFilings } from "@/lib/filing-check";
 import { BlockTitle } from "./shared";
 
 const linkButton =
-  "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-line-2 bg-surface px-4 text-[13px] font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data";
+  "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-line-2 bg-surface px-4 text-[13px] font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 function Disclosure({ label, children }: { label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -26,7 +28,7 @@ function Disclosure({ label, children }: { label: string; children: React.ReactN
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 rounded-full text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+        className="inline-flex items-center gap-1.5 rounded-full text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         <CaretDownIcon aria-hidden className={cn("size-3.5 transition-transform", open && "rotate-180")} />
         {label}
@@ -47,6 +49,7 @@ const COLS = "sm:grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_176px]";
 
 function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
   const hasAction = !investor && !row.complete;
+  const v2 = useV2();
   return (
     <li className={cn("grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-[14px] bg-surface p-4 ring-1 ring-ink/[0.05] sm:gap-x-5 sm:p-5", COLS)}>
       <span
@@ -97,7 +100,16 @@ function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
             {row.action.label}
             {/^https?:/.test(row.action.to) ? <span className="sr-only"> (opens in a new tab)</span> : null}
           </Link>
-          {row.followUp ? (
+          {row.followUp && v2 ? (
+            // v2 (4.9): checks here; the result opens in the top bar. The link only led to Ask me.
+            <button
+              type="button"
+              onClick={() => void checkFilings()}
+              className="inline-flex min-h-6 items-center self-center text-xs font-medium text-ink-2 underline decoration-line-2 underline-offset-4 hover:text-ink hover:decoration-ink sm:self-end"
+            >
+              Then: {row.followUp.label}
+            </button>
+          ) : row.followUp ? (
             <Link
               to={row.followUp.to}
               className="inline-flex items-center gap-1 self-center text-xs font-medium text-ink-2 underline decoration-line-2 underline-offset-4 hover:text-ink hover:decoration-ink sm:self-end"

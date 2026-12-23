@@ -91,7 +91,7 @@ export function KpiTabs({
         );
       })}
       {soon.length ? (
-        <span title={soon.map((k) => k.name).join(", ")} className="ml-auto shrink-0 self-start whitespace-nowrap pt-1 text-xs text-ink-3">
+        <span title={soon.map((k) => k.name).join(", ")} className="relative ml-auto shrink-0 self-start whitespace-nowrap pt-1 text-xs text-ink-3">
           {soon.length} more soon
           <span className="sr-only">: {soon.map((k) => k.name).join(", ")}</span>
         </span>

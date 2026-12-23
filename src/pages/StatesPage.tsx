@@ -22,6 +22,10 @@ import { ScoreDialState } from "@/components/datags/overview-sections";
 import { Conversation, SummaryCard, type Turn } from "@/components/datags/ask-datags";
 import { NotificationsList } from "@/components/datags/notifications";
 import { EmptyState, ErrorState, type DataState } from "@/components/datags/states";
+import { FilingResult } from "@/components/datags/v2/filing-check";
+import { UploadState } from "@/components/datags/v2/documents";
+import type { Upload } from "@/lib/uploads";
+import { useV2 } from "@/lib/v2";
 import { PageContainer } from "@/components/datags/page-container";
 
 const STATES: DataState[] = ["ready", "loading", "empty", "error"];
@@ -191,10 +195,18 @@ function ChatExample() {
   );
 }
 
+const UPLOAD_EXAMPLES: Pick<Upload, "status" | "progress" | "reason" | "next">[] = [
+  { status: "uploading", progress: 60 },
+  { status: "reading" },
+  { status: "used" },
+  { status: "failed", reason: "The PDF is locked with a password.", next: "Save a copy without the password, then upload that." },
+];
+
 /* ---------- Page ---------- */
 
 export default function StatesPage() {
   const [run, setRun] = useState(0);
+  const v2 = useV2();
   const detail = getKpiDetail("rfh")!.data;
   const metrics = detail.metricGroups.flatMap((g) => g.metrics);
   const ccc = metrics.find((m) => m.id === "ccc")!;
@@ -280,6 +292,29 @@ export default function StatesPage() {
             {STATES.map((s) => <NotificationsExample key={s} initial={s} />)}
           </div>
         </Section>
+
+        {v2 ? (
+          <>
+            <Section id="filings" title="Check for new filings" when="Opens under the refresh button in the top bar. Only a check that worked moves the last-checked time. To try one on any page, add ?filings=new or ?filings=failed to its address, then press refresh.">
+              <div className="grid gap-4 lg:grid-cols-3">
+                {(["new", "none", "failed"] as const).map((s) => (
+                  <Card key={s} className="p-4">
+                    <FilingResult state={s} checkedAt={null} />
+                  </Card>
+                ))}
+              </div>
+            </Section>
+            <Section id="uploads" title="Uploaded files" when="Company page and the notifications panel. A file that can’t be read says why and what to do next.">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {UPLOAD_EXAMPLES.map((u) => (
+                  <Card key={u.status} className="p-5">
+                    <UploadState upload={u} />
+                  </Card>
+                ))}
+              </div>
+            </Section>
+          </>
+        ) : null}
 
         <Section id="search" title="Search and pages" when="Metrics search with no matches, a page that doesn’t exist, and a page that failed to load.">
           <div className="grid gap-4 lg:grid-cols-3">

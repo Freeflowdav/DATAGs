@@ -18,11 +18,16 @@ import {
 import { Button, Card, CardTitle, IconButton, Pill, RankBadge, ScoreNumber, TextLink } from "./primitives";
 import { Logo } from "./nav";
 import { NotificationsMenu } from "./notifications";
+import { NotificationsMenuV2 } from "./v2/notifications";
+import { FilingCheckControl } from "./v2/filing-check";
 import { EmptyState, ErrorState, LoadingLabel, Skeleton, type DataState } from "./states";
 import { GaugeIcon } from "@phosphor-icons/react";
 import { getKpiReport, reportAnchors } from "@/data/report";
 import { KPIS, kpiLabel, metricPath, type Kpi } from "@/config/kpis";
 import { PAGE_FRAME } from "@/lib/page-frame";
+import { useV2 } from "@/lib/v2";
+import { SampleDataLabel } from "./v2/sample-data-label";
+import { HowWorkedOut } from "./v2/how-worked-out";
 
 const RFH = KPIS[0] as Kpi;
 
@@ -107,6 +112,7 @@ function CinChip() {
 }
 
 export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
+  const v2 = useV2();
   const [checking, setChecking] = useState(false);
   const check = () => {
     setChecking(true);
@@ -117,24 +123,36 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
       <div className={cn(PAGE_FRAME, "flex h-[72px] items-center justify-between gap-4")}>
         <div className="flex min-w-0 items-center gap-3">
           {onOpenMenu ? (
-            <IconButton label="Open navigation" onClick={onOpenMenu} className="glass-control lg:hidden" aria-haspopup="dialog">
-              <ListIcon className="size-[18px]" aria-hidden />
-            </IconButton>
+            <span data-tour="menu" className="lg:hidden">
+              <IconButton label="Open navigation" onClick={onOpenMenu} className="glass-control" aria-haspopup="dialog">
+                <ListIcon className="size-[18px]" aria-hidden />
+              </IconButton>
+            </span>
           ) : null}
-          <span className="lg:hidden">
-            <Logo height={26} />
+          <span className="max-[359px]:[zoom:0.8] lg:hidden">
+            <Logo height={32} />
           </span>
           <p className="hidden truncate text-sm font-medium text-ink sm:block">{company.name}</p>
           <span className="hidden md:block"><CinChip /></span>
+          <SampleDataLabel />
         </div>
         <div className="flex items-center gap-2">
-          <p className="mr-2 hidden text-[13px] text-ink-3 md:block" aria-live="polite">
-            {checking ? "Checking MCA for new filings…" : `Last checked ${company.lastChecked}`}
-          </p>
-          <IconButton label="Check for new filings" onClick={check} className="glass-control">
-            <ArrowClockwiseIcon className={cn("block size-4", checking && "animate-spin")} aria-hidden />
-          </IconButton>
-          <NotificationsMenu />
+          {v2 ? (
+            <>
+              <FilingCheckControl />
+              <NotificationsMenuV2 />
+            </>
+          ) : (
+            <>
+              <p className="mr-2 hidden text-[13px] text-ink-3 whitespace-nowrap lg:block" aria-live="polite">
+                {checking ? "Checking MCA for new filings…" : `Last checked ${company.lastChecked}`}
+              </p>
+              <IconButton label="Check for new filings" onClick={check} className="glass-control">
+                <ArrowClockwiseIcon className={cn("block size-4", checking && "animate-spin")} aria-hidden />
+              </IconButton>
+              <NotificationsMenu />
+            </>
+          )}
         </div>
       </div>
     </header>
@@ -152,9 +170,13 @@ const ZONE_COLOR: Record<string, string> = {
   healthy: "var(--color-data-500)",
   strong: "var(--color-data-700)",
 };
-const ZONES = BANDS.map((b, i) => ({ from: b.from, to: BANDS[i + 1]?.from ?? 100, color: ZONE_COLOR[b.id] }));
+const zonesFor = (colors: Record<string, string>) =>
+  BANDS.map((b, i) => ({ from: b.from, to: BANDS[i + 1]?.from ?? 100, color: colors[b.id] }));
+const ZONES = zonesFor(ZONE_COLOR);
 
 function BandLegend({ band }: { band: Band }) {
+  const v2 = useV2();
+  const colors = ZONE_COLOR;
   return (
     <ol className="flex flex-col divide-y divide-line text-[13px]" aria-label="Score bands">
       {[...BANDS].reverse().map((b) => {
@@ -167,7 +189,7 @@ function BandLegend({ band }: { band: Band }) {
             aria-current={current ? "true" : undefined}
             className={cn("flex items-center gap-2.5 py-[7px]", current ? "font-medium text-ink" : "text-ink-3")}
           >
-            <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: ZONE_COLOR[b.id] }} />
+            <span aria-hidden className={cn("rounded-full", v2 ? "size-2.5" : "size-2")} style={{ backgroundColor: colors[b.id] }} />
             <span className="flex-1">{b.label}</span>
             <span className="tabular">{b.from}–{to}</span>
             {current ? <span className="sr-only">(your band)</span> : null}
@@ -304,13 +326,17 @@ export function SubmetricExtremes({ summary = rfhSummary() }: { summary?: ScoreS
 }
 
 export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary }) {
+  const v2 = useV2();
   return (
     <Card className="@container p-6 sm:p-8" aria-labelledby="health-title">
       <CardTitle
         id="health-title"
         title="Score breakdown"
         sub={summary.basis}
-        action={<TextLink href="#how" className="hidden sm:inline">How it’s worked out</TextLink>}
+        action={
+          // v2: the method button sits here, in the score it explains.
+          v2 ? <HowWorkedOut kpiName={summary.kpi.name} /> : <TextLink href="#how" className="hidden sm:inline">How it’s worked out</TextLink>
+        }
       />
 
       {/* Wide: dial | band key | strongest/weakest.  Medium: dial + key, extremes below.  Narrow: stacked. */}
@@ -322,12 +348,15 @@ export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary 
         </div>
       </div>
 
+      {/* v2 (Stage 3): the header already says how you compare, so this second line goes. */}
+      {v2 ? null : (
       <p className="mt-7 flex flex-wrap items-center gap-x-1.5 border-t border-line pt-5 text-sm text-ink-2">
         Ahead of <b className="font-medium text-ink">{Math.round(summary.peerShare * 100)}%</b> of {summary.peerCount} similar companies
         <button type="button" aria-label="About comparable companies" className="grid place-items-center opacity-70 hover:opacity-100">
           <InfoIcon className="size-3.5" aria-hidden />
         </button>
       </p>
+      )}
     </Card>
   );
 }

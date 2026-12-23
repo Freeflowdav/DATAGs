@@ -15,6 +15,20 @@ import type { FinancialGap, PeerMeasure } from "@/data/report";
 import { formatINR, formatPct } from "@/lib/format-inr";
 import { BlockTitle, ChartFrame, DrawBar, ProvenanceTags, SrTable } from "./shared";
 import { DRAW, EASE, useDrawn } from "./motion";
+import { Link } from "react-router-dom";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
+import { useV2 } from "@/lib/v2";
+import { metricAnchor } from "@/config/kpis";
+
+/* v2 (Stage 3): a peer measure that has its own section on the KPI page links there for the quarter-by-quarter
+   detail, so the report doesn't repeat it. Report measure id → KPI metric id. */
+const KPI_SECTION: Record<string, { kpi: string; metric: string }> = {
+  revenue: { kpi: "rfh", metric: "ar" },
+  ccc: { kpi: "rfh", metric: "ccc" },
+  gm: { kpi: "rfh", metric: "gm" },
+};
 
 function fmt(m: PeerMeasure, v: number) {
   if (m.unit === "inr") return formatINR(v);
@@ -34,6 +48,8 @@ function Strip({ m }: { m: PeerMeasure }) {
   const you = position(m, m.you);
   const anchor = m.median !== null ? position(m, m.median) : band ? (position(m, band[0]) + position(m, band[1])) / 2 : 0;
   const { ref, drawn, instant } = useDrawn<HTMLDivElement>();
+  const v2 = useV2();
+  const section = v2 ? KPI_SECTION[m.id] : undefined;
   const travel = instant ? { duration: 0 } : { duration: DRAW * 1.2, ease: EASE, delay: 0.15 };
   const settle = instant ? { duration: 0 } : { duration: 0.4, ease: EASE, delay: 0.15 + DRAW };
   const summary = [
@@ -50,6 +66,15 @@ function Strip({ m }: { m: PeerMeasure }) {
       <div>
         <p className="text-[13px] font-medium text-ink">{m.label}</p>
         <p className="mt-0.5 text-xs text-ink-3">{m.scale === "log" ? "Log scale" : "Linear scale"}{m.lowerIsBetter ? " · lower is better" : ""}</p>
+        {section ? (
+          <Link
+            to={`/kpi/${section.kpi}#${metricAnchor({ id: section.metric })}`}
+            className={cn(skiperUnderline, "mt-1 inline-flex items-center gap-1 text-xs font-medium text-ink print:hidden")}
+          >
+            By quarter<span className="sr-only">: {m.label} on the KPI page</span>
+            <ArrowRightIcon aria-hidden className="size-3" />
+          </Link>
+        ) : null}
       </div>
 
       <div ref={ref} role="img" aria-label={summary} className="relative mx-2 h-[60px]">

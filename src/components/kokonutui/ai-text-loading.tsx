@@ -25,6 +25,8 @@ interface AITextLoadingProps {
   interval?: number;
   /** Stable status for screen readers; the cycling words are hidden from them. */
   label?: string;
+  /** false: hidden from screen readers, when the page announces the wait itself. */
+  live?: boolean;
   /** Show the seconds spent so far next to the words. */
   showElapsed?: boolean;
 }
@@ -71,6 +73,7 @@ export default function AITextLoading({
   interval = 1500,
   label = "Loading",
   showElapsed = false,
+  live = true,
 }: AITextLoadingProps) {
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -105,7 +108,8 @@ export default function AITextLoading({
 
   return (
     <output
-      aria-live="polite"
+      aria-live={live ? "polite" : "off"}
+      aria-hidden={live ? undefined : true}
       className={cn(
         "flex items-baseline justify-center gap-3 font-bold text-3xl text-neutral-950 dark:text-white",
         className

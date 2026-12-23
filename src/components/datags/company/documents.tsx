@@ -25,14 +25,14 @@ import { cn } from "@/lib/utils";
 import { COMPANY_DOCUMENTS, DOCUMENT_KINDS, type DocumentFile, type DocumentKind } from "@/data/kpi-pages";
 import { Button, Card, CardTitle, Pill } from "../primitives";
 
-const KIND_ICON: Record<DocumentKind, PhosphorIcon> = { deck: PresentationChartIcon, mis: TableIcon };
+export const KIND_ICON: Record<DocumentKind, PhosphorIcon> = { deck: PresentationChartIcon, mis: TableIcon };
 
 function extOf(name: string) {
   const dot = name.lastIndexOf(".");
   return dot === -1 ? "" : name.slice(dot + 1).toLowerCase();
 }
 
-function fileIcon(name: string): PhosphorIcon {
+export function fileIcon(name: string): PhosphorIcon {
   const ext = extOf(name);
   if (ext === "pdf") return FilePdfIcon;
   if (ext === "ppt" || ext === "pptx") return FilePptIcon;
@@ -41,24 +41,26 @@ function fileIcon(name: string): PhosphorIcon {
   return FileTextIcon;
 }
 
-function formatSize(bytes: number) {
+export function formatSize(bytes: number) {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-function today() {
+export function today() {
   return new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
+/** `noun` is the name inside a sentence, for names that keep their capitals (MIS). */
+export type FileSpec = (typeof DOCUMENT_KINDS)[DocumentKind] & { noun?: string };
+
 /** A plain reason the file can't be used, or null when it can. */
-function problemWith(file: File, kind: DocumentKind) {
-  const k = DOCUMENT_KINDS[kind];
+export function problemWith(file: File, k: FileSpec) {
   const ext = extOf(file.name);
   if (!k.extensions.includes(ext)) {
-    return `${ext ? `That's a .${ext} file.` : "That file has no type."} The ${k.name.toLowerCase()} needs to be ${k.formats}.`;
+    return `${ext ? `That's a .${ext} file.` : "That file has no type."} The ${k.noun ?? k.name.toLowerCase()} needs to be ${k.formats}.`;
   }
   if (file.size > k.maxMb * 1024 * 1024) {
-    return `That file is ${formatSize(file.size)}. The ${k.name.toLowerCase()} can be up to ${k.maxMb} MB.`;
+    return `That file is ${formatSize(file.size)}. The ${k.noun ?? k.name.toLowerCase()} can be up to ${k.maxMb} MB.`;
   }
   return null;
 }
@@ -87,7 +89,7 @@ function Slot({
 
   const take = (f: File | undefined) => {
     if (!f) return;
-    const problem = problemWith(f, kind);
+    const problem = problemWith(f, k);
     setError(problem);
     if (!problem) onAdd({ name: f.name, size: formatSize(f.size), added: today(), fresh: true });
   };
@@ -134,11 +136,11 @@ function Slot({
         role="group"
         className={cn(
           "flex flex-col gap-4 rounded-[20px] bg-surface p-5 ring-1 transition-[box-shadow,background-color]",
-          over ? "bg-data/[0.03] ring-2 ring-data" : "ring-line",
+          over ? "bg-data/[0.03] ring-2 ring-action" : "ring-line",
         )}
       >
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-data/[0.08] text-data">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-data/[0.08] text-action">
             <Icon weight="duotone" className="size-6" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
@@ -185,7 +187,7 @@ function Slot({
       role="group"
       className={cn(
         "flex flex-col gap-4 rounded-[20px] border-[1.5px] border-dashed p-5 transition-colors",
-        over ? "border-data bg-data/[0.04]" : "border-line-2 bg-surface/60",
+        over ? "border-action bg-data/[0.04]" : "border-line-2 bg-surface/60",
       )}
     >
       <div className="flex items-start gap-3">

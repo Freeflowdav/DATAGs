@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { revealFold } from "@/lib/report-folds";
 
 /**
  * react-router doesn't scroll to #hash targets; this does, after the page has rendered.
@@ -23,6 +24,7 @@ export function useHashScroll() {
         if (tries++ < 20) timer = window.setTimeout(go, 50);
         return;
       }
+      revealFold(el); // v2: a link into a closed report section opens it first
       el.scrollIntoView({ behavior: "auto", block: "start" });
       if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
       el.focus({ preventScroll: true });

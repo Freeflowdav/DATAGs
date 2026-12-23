@@ -21,6 +21,8 @@ import type { DeckPage } from "@/data/mock/claims";
 import { claimRows, outcomeFor, type ClaimRow } from "@/components/datags/kpi/chart-utils";
 import { Chip, Emph, Verdict } from "@/components/datags/kpi/claim-charts";
 import { Tag } from "@/components/datags/kpi/chart-panels";
+import { revealFold } from "@/lib/report-folds";
+import { useV2 } from "@/lib/v2";
 import { EASE } from "./financial-gap/motion";
 
 /** Who-buys and where claims set what we compare against; they're never scored. */
@@ -177,7 +179,7 @@ function ClaimEntry({
         onClick={onToggle}
         className={cn(
           "group flex w-full items-start gap-3 rounded-[14px] px-3 py-3 text-left transition-colors",
-          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data/40",
+          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action/40",
           !open && "hover:bg-ink/[0.03]",
         )}
       >
@@ -226,7 +228,7 @@ function ClaimEntry({
                 <a
                   href={href}
                   onClick={onJump(href)}
-                  className="group/cta inline-flex items-center gap-1 rounded-full text-xs font-medium text-data focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data/40"
+                  className="group/cta inline-flex items-center gap-1 rounded-full text-xs font-medium text-data focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action/40"
                 >
                   {cta}
                   <ArrowRightIcon aria-hidden weight="bold" className="size-3 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
@@ -242,6 +244,7 @@ function ClaimEntry({
 
 export function DeckClaims({ report }: { report: KpiReport }) {
   const reduce = Boolean(useReducedMotion());
+  const v2 = useV2();
   const [open, setOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [stuck, setStuck] = useState(false);
@@ -318,6 +321,7 @@ export function DeckClaims({ report }: { report: KpiReport }) {
     if (!el) return;
     e.preventDefault();
     setOpen(false);
+    revealFold(el);
     el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     // A brief violet wash shows which claim the link led to, as the overview's rows do.
     if (!reduce) el.animate([{ backgroundColor: "var(--color-data-50)" }, { backgroundColor: "transparent" }], { duration: 1600, delay: 450, easing: "ease-out" });
@@ -348,7 +352,8 @@ export function DeckClaims({ report }: { report: KpiReport }) {
   const shown = "inset(-25% -25% -25% -25% round 20px)";
 
   return (
-    <div ref={stickyRef} className="pointer-events-none sticky top-[138px] z-10 flex h-9 items-start justify-end xl:top-[88px]">
+    // v2 (4.13): stays on the title's line instead of riding along over the charts.
+    <div ref={stickyRef} data-print-hide className={cn("pointer-events-none z-10 flex h-9 items-start justify-end", v2 ? "relative" : "sticky top-[138px] xl:top-[88px]")}>
       <div ref={wrapRef} className="pointer-events-auto relative -mt-[3px] sm:mt-0">
         <button
           ref={buttonRef}
@@ -361,7 +366,7 @@ export function DeckClaims({ report }: { report: KpiReport }) {
           className={cn(
             "inline-flex h-9 items-center gap-2 rounded-full pl-3 pr-1.5 text-[13px] font-medium ring-1",
             "transition-[translate,scale,box-shadow,background-color,color] duration-200 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.97]",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data/50",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action/50",
             open ? "btn-ink-selected ring-transparent" : "bg-surface text-ink ring-line hover:ring-ink/20",
             open || stuck
               ? "shadow-[0_12px_28px_-10px_rgb(18_17_24/0.23),0_2px_6px_rgb(18_17_24/0.06)]"

@@ -26,7 +26,7 @@ function FounderCard({ founder }: { founder: Founder }) {
   const total = founder.career.reduce((n, r) => n + r.months, 0);
   const roles = [...founder.career].reverse();
   return (
-    <li className="flex flex-col rounded-[20px] bg-surface p-5 ring-1 ring-line sm:p-6">
+    <li className="nest nest-flush flex flex-col rounded-[20px] bg-surface p-5 ring-1 ring-line sm:p-6">
       <div className="flex items-center gap-4">
         <span
           aria-hidden
@@ -84,7 +84,7 @@ export function FoundersCard() {
           </p>
         }
       />
-      <ul className="mt-6 grid gap-4 lg:grid-cols-2">
+      <ul className="nest-gap mt-6 grid gap-4 lg:grid-cols-2">
         {FOUNDERS.map((f) => (
           <FounderCard key={f.id} founder={f} />
         ))}

@@ -73,7 +73,7 @@ export function ReportIndex({ items, activeId, onSelect }: Props) {
           return (
             <li key={item.id} className="relative">
               <IndexLink id={item.id} active={active} parentActive={childActive} onSelect={onSelect} trailingSpace={hasChildren}>
-                <span aria-hidden className={cn("tabular w-5 shrink-0", active || childActive ? "text-data" : "text-ink-3")}>{num(n)}</span>
+                <span aria-hidden className={cn("tabular w-5 shrink-0", active || childActive ? "text-action" : "text-ink-3")}>{num(n)}</span>
                 <span className="min-w-0 flex-1">{item.title}</span>
               </IndexLink>
               {hasChildren ? (
@@ -138,7 +138,7 @@ function IndexLink({
         trailingSpace ? "pr-9" : "pr-2",
         level === 1 ? "pl-3" : "pl-[42px]",
         active
-          ? "bg-data-50 font-medium text-data"
+          ? "bg-action-50 font-medium text-action"
           : parentActive
             ? "font-medium text-ink"
             : level === 1
@@ -146,7 +146,7 @@ function IndexLink({
               : "text-ink-3 hover:text-ink",
       )}
     >
-      {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-data" /> : null}
+      {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-action" /> : null}
       {children}
     </a>
   );

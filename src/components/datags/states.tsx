@@ -78,7 +78,7 @@ export function ErrorState({
           type="button"
           onClick={onRetry}
           disabled={retrying}
-          className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-full border border-line-2 bg-surface px-3.5 text-xs font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data disabled:cursor-progress disabled:text-ink-3"
+          className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-full border border-line-2 bg-surface px-3.5 text-xs font-medium text-ink transition hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-progress disabled:text-ink-3"
         >
           <ArrowClockwiseIcon aria-hidden className={cn("size-3.5", retrying && "animate-spin")} />
           {retrying ? "Retrying…" : "Retry"}

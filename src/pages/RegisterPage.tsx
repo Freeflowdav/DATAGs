@@ -31,6 +31,7 @@ import { PhaseStepper } from "@/components/register/stepper";
 import { AccountStep, CodeStep, CompanyStep, DirectorStep, SUPPORT_HREF, type ReportCopy, type StepCopy } from "@/components/register/steps-verify";
 import { BusinessStep, ConfirmStep, DocumentsStep } from "@/components/register/steps-setup";
 import { INLINE_LINK } from "@/components/register/fields";
+import { useV2 } from "@/lib/v2";
 import { EMPTY, clearState, loadState, phaseOf, resolveStep, saveState, type RegState, type StepId } from "@/components/register/flow";
 import { wait } from "@/data/mock/registry";
 import { startFirstAssessment } from "@/lib/first-assessment";
@@ -76,12 +77,19 @@ const ASIDE: Record<"verify" | "setup", { title: string; body: string }> = {
   },
 };
 
+/** v2: a note on the first screen, so people know what to have ready before they start. */
+const WELCOME = {
+  title: "What to have ready",
+  body: "New here? Have your company’s CIN ready, and the email or mobile number you filed with MCA, where we send a code. You can add your pitch deck and MIS now or later.",
+};
+
 export default function RegisterPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [state, setState] = useState<RegState>(loadState);
   const [override, setOverride] = useState<{ step: StepId; copy: StepCopy } | null>(null);
   const reduce = useReducedMotion();
+  const v2 = useV2();
   // Registration is drawn for the light theme only (its login story frames are fixed light images), so it stays
   // light whatever the person picked.
   useLightOnly();
@@ -140,7 +148,7 @@ export default function RegisterPage() {
   const own = override?.step === step ? override.copy : null;
   const title = own?.title ?? base.title;
   const sub = own && "sub" in own ? own.sub : base.sub;
-  const aside = at ? ASIDE[at.phase.id] : null;
+  const aside = at ? ASIDE[at.phase.id] : v2 ? WELCOME : null;
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_auto_1fr] bg-white text-ink lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">
@@ -148,14 +156,14 @@ export default function RegisterPage() {
           never sends a ripple through the dotted field. */}
       <div data-no-splash className="min-w-0 px-6 sm:px-10 lg:col-start-2 lg:row-start-1">
         <header className="mx-auto flex w-full max-w-[440px] items-center justify-between gap-4 pt-6 sm:pt-8">
-          <Link to="/register" className="rounded-[10px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-data">
-            <Logo height={28} />
+          <Link to="/register" className="rounded-[10px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-action">
+            <Logo height={40} />
           </Link>
           {state.account && step !== "account" ? (
             <div className="flex min-w-0 items-center gap-2.5 text-[13px]">
               <span className="truncate text-ink-3 max-sm:hidden">{state.account.email}</span>
               <span aria-hidden className="text-ink-3 max-sm:hidden">·</span>
-              <button type="button" onClick={logOut} className="shrink-0 rounded-full font-medium text-ink-2 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data">
+              <button type="button" onClick={logOut} className="shrink-0 rounded-full font-medium text-ink-2 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                 Log out
               </button>
             </div>
@@ -246,9 +254,11 @@ export default function RegisterPage() {
                 >
                   <h2 className="font-medium text-ink">{aside.title}</h2>
                   <p className="mt-1 text-pretty">{aside.body}</p>
-                  <a href={SUPPORT_HREF} className={`${INLINE_LINK} mt-1.5 inline-block`}>
-                    Contact support
-                  </a>
+                  {at ? (
+                    <a href={SUPPORT_HREF} className={`${INLINE_LINK} mt-1.5 inline-block`}>
+                      Contact support
+                    </a>
+                  ) : null}
                 </motion.aside>
               ) : null}
             </AnimatePresence>

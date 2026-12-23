@@ -11,6 +11,7 @@
   MCA filings (FY 2022-23 to FY 2024-25). Talent Pool's are illustrative, worked out from ./talent.ts. Coming-soon
   KPIs carry metadata only.
 */
+import type { SourceKind } from "@/data/report";
 import {
   COVERED_SERIES,
   CRITICAL_COVERED,
@@ -85,6 +86,8 @@ export interface MetricDTO {
   change: Change | null;
   target: Target | null;
   status: { tone: HealthTone | "not_scored"; label: string };
+  /** Where the current value comes from. Left out when there is no value, or when it is sample data. */
+  source?: SourceKind;
   /** 0–100 score where scored. */
   score: number | null;
   /** Why the metric can't be shown yet, when value.raw is null. */
@@ -439,6 +442,7 @@ const RFH: KpiDetailDTO = {
         {
           id: "ar",
           name: "Adjusted revenue",
+          source: "filed",
           definition: "Sales for the year, counting invoices raised but not yet paid.",
           value: { raw: 990000, display: "₹9.9 L" },
           change: { direction: "up", isPositive: true, display: "+68%", comparedTo: COMPARED_TO },
@@ -479,6 +483,7 @@ const RFH: KpiDetailDTO = {
         {
           id: "gm",
           name: "Margins",
+          source: "inferred",
           definition: "Share of each rupee of sales left after the direct cost of what you sell.",
           value: { raw: 65.3, display: "65.3%", unit: "%" },
           change: { direction: "down", isPositive: false, display: "−2.2 pts", comparedTo: COMPARED_TO },
@@ -491,6 +496,7 @@ const RFH: KpiDetailDTO = {
         {
           id: "safe",
           name: "Safety margin",
+          source: "inferred",
           definition: "How far sales could fall before they stop covering your costs.",
           value: { raw: 4, display: "4%", unit: "%" },
           change: { direction: "up", isPositive: true, display: "+2 pts", comparedTo: COMPARED_TO },
@@ -510,6 +516,7 @@ const RFH: KpiDetailDTO = {
         {
           id: "burn",
           name: "Burn",
+          source: "inferred",
           definition: "Cash used in the year compared with the cash you hold.",
           value: { raw: 40000, display: "Cash-positive" },
           change: { direction: "up", isPositive: true, display: "+₹0.3 L EBITDA", comparedTo: COMPARED_TO },
@@ -522,6 +529,7 @@ const RFH: KpiDetailDTO = {
         {
           id: "ccc",
           name: "Cash conversion",
+          source: "inferred",
           definition: "Days for money tied up in stock and unpaid invoices to come back as cash.",
           value: { raw: 41, display: "41 days", unit: "days" },
           change: { direction: "down", isPositive: true, display: "−8 days", comparedTo: COMPARED_TO },

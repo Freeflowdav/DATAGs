@@ -7,12 +7,16 @@
 
     POST /api/ask  { question, kpiId? }  → AskAnswer
 */
+import { getCompliance } from "./highlights";
 import { getKpiDetail, type MetricDTO } from "./kpi-api";
+import { COVERED_SERIES, DEPARTMENTS, RETENTION_LATEST, RETENTION_PREVIOUS } from "./talent";
 
 export interface AskAnswer {
   text: string;
   /** Where to read more, when the answer points at one page. */
   link?: { label: string; to: string };
+  /** Set when the question can't be answered: what we'd need. `link` then goes to where it is or can be added. */
+  missing?: string;
 }
 
 function rfh() {
@@ -27,7 +31,8 @@ function metric(id: string) {
   return allMetrics().find((m) => m.id === id)!;
 }
 
-const TOPICS: { test: RegExp; answer: () => AskAnswer }[] = [
+/** `strict` replaces `test` in v2, where a loose match would answer a question nobody asked ("why is the sky blue"). */
+const TOPICS: { test: RegExp; strict?: RegExp; answer: () => AskAnswer }[] = [
   {
     test: /cash conversion|ccc|days|collect|invoice|working capital/i,
     answer: () => {
@@ -78,6 +83,7 @@ const TOPICS: { test: RegExp; answer: () => AskAnswer }[] = [
   },
   {
     test: /score|why|\bup\b|change|improv|target|80/i,
+    strict: /score|\bup\b|improv|target|\b80\b/i,
     answer: () => {
       const h = rfh().headline!;
       return {
@@ -90,6 +96,95 @@ const TOPICS: { test: RegExp; answer: () => AskAnswer }[] = [
 
 const FALLBACK = (): AskAnswer => ({
   text: "I can answer questions about your Revenue & Financial Health score, its metrics and how you compare with similar companies. Try asking why your score changed, or how to improve cash conversion.",
+});
+
+/**
+ * v2 (4.6): questions we can't answer, tested before the topics above so a near match doesn't answer something else.
+ * Each says what is missing and links to the page that has it, or to where it can be uploaded.
+ */
+const UPLOAD = "/company#documents";
+const GAPS: { test: RegExp; answer: () => AskAnswer }[] = [
+  // The questions on the Talent Pool and Compliance cards. These two have answers, and come first so that the
+  // general team question below doesn't catch them.
+  {
+    test: /talent pool.*(score|\bup\b|down)|(score|\bup\b|down).*talent pool/i,
+    answer: () => {
+      const h = getKpiDetail("talent-pool")!.data.headline!;
+      const total = DEPARTMENTS.length;
+      const empty = DEPARTMENTS.filter((d) => !d.covered[d.covered.length - 1]).map((d) => d.name);
+      return {
+        text: `Your Talent Pool score is ${h.value.display}${h.value.unit}${h.change ? `, ${h.change.display} on ${h.change.comparedTo}` : ""}. People left and weren’t replaced: staffed departments went from ${COVERED_SERIES[7].value} of ${total} to ${COVERED_SERIES[COVERED_SERIES.length - 1].value} of ${total}, and retention from ${RETENTION_PREVIOUS.rate}% to ${RETENTION_LATEST.rate}%.${empty.length ? ` No one works in ${empty.join(" or ")} today.` : ""}`,
+        link: { label: "Open Talent Pool", to: "/kpi/talent-pool" },
+      };
+    },
+  },
+  {
+    test: /complian|aoc-?4|need to file|filings? (is |are )?(due|pending)/i,
+    answer: () => {
+      const { due, latest } = getCompliance();
+      return {
+        text: due.length
+          ? `Your ${due.map((f) => `${f.period} ${f.what} (${f.form})`).join(" and ")} ${due.length > 1 || due[0].what.endsWith("s") ? "are" : "is"} still to be filed with MCA. The latest we have is ${latest}. Once it’s filed, check for new filings at the top of this page and your scores will use the new year.`
+          : `Nothing is due. Your annual filings are in up to ${latest}.`,
+        missing: "A Compliance score. For now I only follow your annual filings.",
+        link: { label: "See what’s missing in the report", to: "/report#rfh-financial-gap" },
+      };
+    },
+  },
+  {
+    test: /runway|cash balance|cash (left|in (the )?bank)|how long .*(cash|money|last)|weak months?/i,
+    answer: () => ({
+      text: "I can’t work out how long your cash will last yet.",
+      missing: "Your closing cash and monthly costs. They’re in your MIS, not in your MCA filings.",
+      link: { label: "Upload your MIS", to: UPLOAD },
+    }),
+  },
+  {
+    test: /(top|biggest|largest|main) customers?|customer (share|concentration)|concentration/i,
+    answer: () => ({
+      text: "I can’t tell how much you depend on your biggest customers yet.",
+      missing: "Revenue from your top three customers. Filings don’t list it, so it has to come from your MIS.",
+      link: { label: "Upload your MIS", to: UPLOAD },
+    }),
+  },
+  {
+    test: /by stream|each stream|revenue (split|streams?|mix)|(online classes|kits|teacher training|csr)/i,
+    answer: () => ({
+      text: "I can’t split your revenue by stream yet.",
+      missing: "Monthly revenue for each stream. Your filings only give one total for the year.",
+      link: { label: "Upload your MIS", to: UPLOAD },
+    }),
+  },
+  {
+    test: /growth on track|fy ?(20)?21|four years/i,
+    answer: () => ({
+      text: "I can’t score Growth on track yet.",
+      missing: "A readable copy of your FY 2021-22 filing. We need four years, and that one couldn’t be read.",
+      link: { label: "Upload the FY 2021-22 filing", to: "/company#filing-fy2122" },
+    }),
+  },
+  {
+    test: /founders?|team|hiring|hire|staff|employees?|retention|talent/i,
+    answer: () => ({
+      text: "I can’t go into your team here yet. I can only explain your Talent Pool score as a whole.",
+      missing: "Your team scores in this chat. You can read founder fit, hiring and retention on the Talent Pool page.",
+      link: { label: "Open Talent Pool", to: "/kpi/talent-pool" },
+    }),
+  },
+  {
+    test: /deck|\btam\b|\bsam\b|\bsom\b|market size|valuation/i,
+    answer: () => ({
+      text: "I can’t answer questions about your pitch deck or its market size here yet.",
+      missing: "Your deck’s claims in this chat. The report checks each one against our data.",
+      link: { label: "Open the claims in the report", to: "/report#rfh-claims" },
+    }),
+  },
+];
+
+const CANT_ANSWER = (): AskAnswer => ({
+  text: "I can’t answer that from what I have.",
+  missing: "Anything outside your MCA filings, your scores and how you compare with similar companies. The Metrics page lists everything I can explain.",
+  link: { label: "See your metrics", to: "/metrics" },
 });
 
 const wait = (ms: number, signal: AbortSignal) =>
@@ -105,7 +200,8 @@ const wait = (ms: number, signal: AbortSignal) =>
     );
   });
 
-export async function askDatags(question: string, signal: AbortSignal): Promise<AskAnswer> {
+export async function askDatags(question: string, signal: AbortSignal, { gaps = false } = {}): Promise<AskAnswer> {
   await wait(1400, signal);
+  if (gaps) return (GAPS.find((t) => t.test.test(question)) ?? TOPICS.find((t) => (t.strict ?? t.test).test(question)))?.answer() ?? CANT_ANSWER();
   return (TOPICS.find((t) => t.test.test(question))?.answer ?? FALLBACK)();
 }

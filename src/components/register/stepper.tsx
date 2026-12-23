@@ -22,8 +22,8 @@ export function PhaseStepper({ phase, current }: { phase: Phase; current: number
                 <span
                   className={cn(
                     "grid size-6 shrink-0 place-items-center rounded-full text-[11.5px] font-medium tabular-nums transition-[background-color,box-shadow,color] duration-300",
-                    done && "bg-data text-white",
-                    now && "bg-white text-data shadow-[inset_0_0_0_1.5px_var(--color-data),0_0_0_3px_var(--color-data-100)]",
+                    done && "bg-action text-white",
+                    now && "bg-white text-action shadow-[inset_0_0_0_1.5px_var(--color-action),0_0_0_3px_var(--color-action-100)]",
                     !done && !now && "bg-white text-ink-3 shadow-[inset_0_0_0_1px_var(--color-line-2)]",
                   )}
                 >
@@ -35,7 +35,7 @@ export function PhaseStepper({ phase, current }: { phase: Phase; current: number
                 </span>
               </li>
               {i < phase.steps.length - 1 ? (
-                <li aria-hidden className={cn("h-px min-w-3 flex-1 transition-colors duration-300", done ? "bg-data-300" : "bg-line-2")} />
+                <li aria-hidden className={cn("h-px min-w-3 flex-1 transition-colors duration-300", done ? "bg-action-300" : "bg-line-2")} />
               ) : null}
             </Fragment>
           );

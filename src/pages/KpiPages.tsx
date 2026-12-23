@@ -9,6 +9,8 @@ import { Card, Pill } from "@/components/datags/primitives";
 import { ComingSoonKpis, KpiSection, PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
 import { PageContainer } from "@/components/datags/page-container";
+import { useV2 } from "@/lib/v2";
+import { cn } from "@/lib/utils";
 
 function PageShell({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   useHashScroll();
@@ -29,6 +31,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 /* ---------- Assessments ---------- */
 
 export function AssessmentsPage() {
+  const v2 = useV2();
   return (
     <PageShell title="Assessments">
       {ENABLED_KPIS.map((kpi, i) => {
@@ -39,7 +42,32 @@ export function AssessmentsPage() {
               {rows.length === 0 ? (
                 <Empty>No assessments yet.</Empty>
               ) : (
-                <Card className="overflow-x-auto p-2 sm:p-3">
+                <>
+                {/* v2 (2.9): phones get one labelled card per assessment, so no column is cut off. */}
+                {v2 ? (
+                  <ul aria-label={`Assessments for ${kpi.name}`} className="flex flex-col gap-3 sm:hidden">
+                    {rows.map((r, idx) => (
+                      <li key={idx}>
+                        <Card className="p-4">
+                          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm">
+                            <dt className="text-xs text-ink-3">Date</dt>
+                            <dd className="tabular text-ink">{r.date}</dd>
+                            <dt className="text-xs text-ink-3">Based on filings up to</dt>
+                            <dd className="text-ink-2">{r.basis}</dd>
+                            <dt className="text-xs text-ink-3">Status</dt>
+                            <dd>{r.status === "ready" ? <Pill tone="healthy">Ready</Pill> : <Pill tone="na">Retried</Pill>}</dd>
+                            <dt className="text-xs text-ink-3">What changed</dt>
+                            <dd className="text-ink-2">{r.change}</dd>
+                          </dl>
+                        </Card>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <Card
+                  className={cn("overflow-x-auto p-2 sm:p-3", v2 && "hidden sm:block")}
+                  {...(v2 ? { tabIndex: 0, role: "region", "aria-label": `Assessments for ${kpi.name}` } : {})}
+                >
                   <table className="w-full min-w-[560px] text-left text-sm">
                     <caption className="sr-only">Assessments for {kpi.name}</caption>
                     <thead className="text-xs text-ink-3">
@@ -64,6 +92,7 @@ export function AssessmentsPage() {
                     </tbody>
                   </table>
                 </Card>
+                </>
               )}
             </KpiSection>
           </Reveal>

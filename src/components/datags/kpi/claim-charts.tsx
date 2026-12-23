@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 import type { ClaimAnalysisDTO, ClaimCheckDTO, ClaimTier, ClaimType, ClaimVerdict, CustomerBaseDTO, CustomerPoolDTO } from "@/data/mock/kpi-api";
 import { Pill } from "../primitives";
 import { EASE, useDrawn } from "../report/financial-gap/motion";
+import { revealFold } from "@/lib/report-folds";
+import { useV2 } from "@/lib/v2";
 import { PANEL, Tag } from "./chart-panels";
 import { claimRows, pop, type ClaimRow, type Outcome } from "./chart-utils";
 
@@ -76,7 +78,7 @@ const CHIP: Partial<Record<PillTone, string>> = {
 export function Chip({ tone, dir, children, className }: { tone: PillTone; dir?: "up" | "down"; children: React.ReactNode; className?: string }) {
   const Arrow = dir === "up" ? ArrowUpIcon : dir === "down" ? ArrowDownIcon : null;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium leading-none", CHIP[tone], className)}>
+    <span data-pill={tone} className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-medium leading-none", CHIP[tone], className)}>
       {Arrow ? (
         <Arrow aria-hidden weight="bold" className="size-3" />
       ) : (
@@ -232,6 +234,38 @@ function ClaimItem({ row, outcome, pools, drawn, instant, delay }: { row: ClaimR
   const { claim, primary, others } = row;
   const fitsElsewhere = outcome === "off" ? others.find((o) => o.verdict === "fits" && o.market) : undefined;
   const id = `claim-${claim.id}-more`;
+  const v2 = useV2();
+  const more = (
+    <div className="mt-3 rounded-[12px] bg-ink/[0.025] px-3.5 py-3">
+      <q className="block text-[13px] leading-snug text-ink">{claim.quote}</q>
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[11px] text-ink-3">
+        <span>Page {claim.page}</span>
+        <span aria-hidden>·</span>
+        {claim.quoteCheck === "verbatim" ? <span>Quote found on the page</span> : <span className="text-warn">Read from an image, not checked against the page's text</span>}
+        {claim.sourceNote ? (
+          <>
+            <span aria-hidden>·</span>
+            <span>Deck cites {claim.sourceNote}</span>
+          </>
+        ) : null}
+      </p>
+      {primary.market ? (
+        <p className="mt-2.5 text-xs text-ink-2">
+          <span className="text-ink-3">Data: </span>
+          {primary.market.display}
+          {primary.market.range ? ` (range ${primary.market.range})` : ""} · {primary.market.source}
+        </p>
+      ) : null}
+      {others.length ? (
+        <>
+          <p className="mt-3 text-[11px] text-ink-3">Also checked</p>
+          <ul className="divide-y divide-dashed divide-line-2">
+            {others.map((o) => <OtherCheck key={o.id} check={o} group={pools.find((p) => p.id === o.poolId)?.label} />)}
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
   return (
     <li id={`claim-${claim.id}`} className="scroll-mt-[156px] px-4 py-5 sm:px-5 xl:scroll-mt-[104px]">
       {/* One line: what the claim is, and its verdict. */}
@@ -270,6 +304,12 @@ function ClaimItem({ row, outcome, pools, drawn, instant, delay }: { row: ClaimR
           <CaretDownIcon aria-hidden className={cn("size-3 transition-transform", open && "rotate-180")} />
         </button>
       </div>
+      {/* v2 (4.12): stays in the page while closed, so printing includes it. */}
+      {v2 ? (
+        <div id={id} hidden={!open}>
+          {more}
+        </div>
+      ) : (
       <AnimatePresence initial={false}>
         {open ? (
           <motion.div
@@ -280,38 +320,11 @@ function ClaimItem({ row, outcome, pools, drawn, instant, delay }: { row: ClaimR
             transition={{ duration: 0.25, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="mt-3 rounded-[12px] bg-ink/[0.025] px-3.5 py-3">
-              <q className="block text-[13px] leading-snug text-ink">{claim.quote}</q>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[11px] text-ink-3">
-                <span>Page {claim.page}</span>
-                <span aria-hidden>·</span>
-                {claim.quoteCheck === "verbatim" ? <span>Quote found on the page</span> : <span className="text-warn">Read from an image, not checked against the page's text</span>}
-                {claim.sourceNote ? (
-                  <>
-                    <span aria-hidden>·</span>
-                    <span>Deck cites {claim.sourceNote}</span>
-                  </>
-                ) : null}
-              </p>
-              {primary.market ? (
-                <p className="mt-2.5 text-xs text-ink-2">
-                  <span className="text-ink-3">Data: </span>
-                  {primary.market.display}
-                  {primary.market.range ? ` (range ${primary.market.range})` : ""} · {primary.market.source}
-                </p>
-              ) : null}
-              {others.length ? (
-                <>
-                  <p className="mt-3 text-[11px] text-ink-3">Also checked</p>
-                  <ul className="divide-y divide-dashed divide-line-2">
-                    {others.map((o) => <OtherCheck key={o.id} check={o} group={pools.find((p) => p.id === o.poolId)?.label} />)}
-                  </ul>
-                </>
-              ) : null}
-            </div>
+            {more}
           </motion.div>
         ) : null}
       </AnimatePresence>
+      )}
     </li>
   );
 }
@@ -407,6 +420,7 @@ export function ClaimsOverview({ analysis, bare }: {
     const el = document.getElementById(`claim-${id}`);
     if (!el) return;
     e.preventDefault();
+    revealFold(el);
     el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     // A brief violet wash shows which claim the row led to.
     if (!reduce) el.animate([{ backgroundColor: "var(--color-data-50)" }, { backgroundColor: "transparent" }], { duration: 1600, delay: 450, easing: "ease-out" });
@@ -420,7 +434,7 @@ export function ClaimsOverview({ analysis, bare }: {
   // Phone: name and verdict on one line, then the bar and its number. Wider: name | bar | number | verdict, every row
   // on the same fixed columns so the bars line up.
   const grid = "grid grid-cols-[minmax(0,1fr)_48px] items-center gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,184px)_minmax(0,1fr)_52px_120px] sm:gap-x-4";
-  const link = cn(grid, "group -mx-2 rounded-[10px] px-2 py-2 transition-colors hover:bg-ink/[0.025] focus-visible:outline-2 focus-visible:outline-data/40");
+  const link = cn(grid, "group -mx-2 rounded-[10px] px-2 py-2 transition-colors hover:bg-ink/[0.025] focus-visible:outline-2 focus-visible:outline-action/40");
   const head = (r: ClaimRow, chip: React.ReactNode) => (
     <span className="col-span-2 flex min-w-0 items-center justify-between gap-3 sm:contents">
       <span className="flex min-w-0 items-center gap-2 sm:order-1">
@@ -792,7 +806,7 @@ export function CustomerMatchChart({ analysis }: { analysis: ClaimAnalysisDTO })
               {pools.length ? (
                 <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Groups we counted">
                   {pools.map((p) => (
-                    <li key={p.id} className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.04] px-2.5 py-1 text-xs text-ink-2">
+                    <li key={p.id} data-tag className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.04] px-2.5 py-1 text-xs text-ink-2">
                       {p.label}
                       <span className="tabular font-medium text-ink">
                         {p.count.estimatedFrom ? "~" : ""}

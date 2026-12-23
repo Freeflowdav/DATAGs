@@ -22,6 +22,8 @@ import {
   UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { useV2 } from "@/lib/v2";
+import { CompanyMonogram } from "./monogram";
 import { CIN_PARTS, COMPANY_ABOUT, COMPANY_RECORD } from "@/data/kpi-pages";
 import { Button, Pill } from "../primitives";
 
@@ -80,6 +82,8 @@ function downloadRecord() {
 /* ---------- cover + identity ---------- */
 
 function Cover() {
+  // v2 (5.2): the light beams and dots go; the background pattern belongs to Ask me.
+  if (useV2()) return <div aria-hidden className="h-24 border-b border-line bg-canvas sm:h-32" />;
   return (
     <div aria-hidden className="relative h-36 overflow-hidden sm:h-[208px]">
       <div className="absolute inset-0 bg-[radial-gradient(60%_100%_at_10%_10%,var(--color-aura-violet),transparent_72%),linear-gradient(180deg,#f5f4fb,#fbfbfd)] dark:bg-[radial-gradient(60%_100%_at_10%_10%,var(--color-aura-violet),transparent_72%),linear-gradient(180deg,var(--color-panel),var(--color-surface))]" />
@@ -94,12 +98,7 @@ function Logo() {
   return (
     <div className="relative z-10 -mt-12 w-fit shrink-0 sm:-mt-16">
       <div className="grid size-24 place-items-center rounded-[28px] bg-surface p-1.5 shadow-card ring-1 ring-line sm:size-[124px] sm:rounded-[34px]">
-        <div className="relative grid size-full place-items-center overflow-hidden rounded-[22px] bg-[#161616] sm:rounded-[28px]">
-          <span aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_70%_at_30%_110%,color-mix(in_oklab,var(--color-data)_65%,transparent),transparent_70%),radial-gradient(60%_50%_at_90%_0%,color-mix(in_oklab,var(--color-aura-rose)_35%,transparent),transparent_70%)]" />
-          <span aria-hidden className="relative text-[42px] font-medium leading-none tracking-[-0.05em] text-white sm:text-[54px]">
-            {R.monogram}
-          </span>
-        </div>
+        <CompanyMonogram className="size-full rounded-[22px] sm:rounded-[28px]" letterClassName="text-[42px] sm:text-[54px]" />
       </div>
       <span
         title="Verified with MCA"
@@ -287,7 +286,7 @@ function About() {
           <h4 className="text-[13px] text-ink-3">What it sells</h4>
           <ul className="mt-2 flex flex-wrap gap-2">
             {COMPANY_ABOUT.offerings.map((o) => (
-              <li key={o} className="rounded-full bg-surface px-3 py-1 text-[13px] font-medium text-ink ring-1 ring-line">
+              <li key={o} data-tag className="rounded-full bg-surface px-3 py-1 text-[13px] font-medium text-ink ring-1 ring-line">
                 {o}
               </li>
             ))}
@@ -376,14 +375,14 @@ function Facts() {
 
 function CinDecoded() {
   return (
-    <div className="mt-8 rounded-[20px] bg-panel p-4 ring-1 ring-line sm:p-5">
+    <div className="nest nest-rule mt-8 rounded-[20px] bg-panel p-4 ring-1 ring-line sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-[13px] font-medium text-ink">Your CIN, decoded</h3>
         <span className="tabular text-xs text-ink-3">{R.cin}</span>
       </div>
       <ol className="mt-3 grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 lg:grid-cols-6">
         {CIN_PARTS.map((p) => (
-          <li key={p.code} className="rounded-xl bg-surface px-3 py-2.5 ring-1 ring-line">
+          <li key={p.code} className="nest nest-flush rounded-xl bg-surface px-3 py-2.5 ring-1 ring-line">
             <span className="tabular block text-[15px] font-medium tracking-[0.04em] text-ink">{p.code}</span>
             <span className="mt-0.5 block text-[11px] leading-tight text-ink-3">{p.label}</span>
           </li>

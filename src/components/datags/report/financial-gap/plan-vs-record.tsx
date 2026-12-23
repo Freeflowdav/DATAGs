@@ -13,6 +13,7 @@
 import { useId, useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { useV2 } from "@/lib/v2";
 import type { FinancialGap } from "@/data/report";
 import { formatLakhValue } from "@/lib/format-inr";
 import { BlockTitle, ChartFrame, Caption, DrawBar, SourceTag, SrTable } from "./shared";
@@ -24,6 +25,7 @@ const ROW = "grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 sm:grid-co
 
 export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; index?: number; anchorId?: string }) {
   const titleId = useId();
+  const v2 = useV2();
   const [split, setSplit] = useState(false);
   const { ref, drawn, instant } = useDrawn<HTMLOListElement>();
   const { plan } = gap;
@@ -49,7 +51,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
           aria-pressed={split}
           onClick={() => setSplit((v) => !v)}
           className={cn(
-            "inline-flex h-9 items-center rounded-full border px-4 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data",
+            "inline-flex h-9 items-center rounded-full border px-4 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
             split ? "btn-ink-selected" : "border-line-2 bg-surface text-ink hover:border-ink/30",
           )}
         >
@@ -58,10 +60,16 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
       </div>
 
       <ChartFrame className="flex flex-col gap-5">
+      {/* v2: role="img" moves to a wrapper, because an <ol> with role="img" leaves its <li>s without a list. */}
+      <div
+        role={v2 ? "img" : undefined}
+        aria-label={v2 ? `Filed revenue FY25 ${formatLakhValue(filed)} lakh. Deck projections: ${years.map((y) => `${y.label} ${formatLakhValue(y.total)}`).join(", ")} lakh.` : undefined}
+      >
       <ol
         ref={ref}
-        role="img"
-        aria-label={`Filed revenue FY25 ${formatLakhValue(filed)} lakh. Deck projections: ${years.map((y) => `${y.label} ${formatLakhValue(y.total)}`).join(", ")} lakh.`}
+        role={v2 ? undefined : "img"}
+        aria-hidden={v2 ? true : undefined}
+        aria-label={v2 ? undefined : `Filed revenue FY25 ${formatLakhValue(filed)} lakh. Deck projections: ${years.map((y) => `${y.label} ${formatLakhValue(y.total)}`).join(", ")} lakh.`}
         className="flex flex-col gap-2"
       >
         {rows.map((r, i) => (
@@ -95,7 +103,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
                 </DrawBar>
                 {/* Label at the bar's end, on the leader line */}
                 <motion.span
-                  className="absolute top-1/2 ml-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-raise px-3 py-1 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] sm:block"
+                  className="bar-label absolute top-1/2 ml-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-raise px-3 py-1 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] sm:block"
                   style={{ left: `${pct(r.total)}%` }}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: drawn ? 1 : 0 }}
@@ -140,6 +148,7 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
           </li>
         ))}
       </ol>
+      </div>
 
       <SrTable
         caption="Deck projections vs filed accounts, ₹ lakh"

@@ -3,6 +3,7 @@
 import NumberFlow from "@number-flow/react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useV2 } from "@/lib/v2";
 
 /** Subset of `Intl.NumberFormatOptions` supported by NumberFlow */
 export interface ChartStatFlowFormat {
@@ -88,6 +89,8 @@ export function ChartStatFlow({
   icon,
 }: ChartStatFlowProps) {
   const numberFlowReady = useNumberFlowElementReady();
+  // v2 (2.11): centre figures (gauge, ring, pie) show their value at once; they never count up.
+  const v2 = useV2();
   const staticValue = useMemo(
     () => formatStatValue(value, formatOptions, prefix, suffix),
     [value, formatOptions, prefix, suffix]
@@ -103,6 +106,7 @@ export function ChartStatFlow({
       <span className={cn("text-foreground tabular-nums", valueClassName)}>
         {numberFlowReady ? (
           <NumberFlow
+            animated={!v2}
             format={formatOptions}
             isolate
             prefix={prefix}

@@ -11,6 +11,7 @@
   The selected KPI, search and group live in the URL (?kpi=rfh&q=cash&group=cash).
 */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useV2 } from "@/lib/v2";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRightIcon, ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, FlaskIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,7 @@ function useMinimised() {
 }
 
 export default function MetricsLibrary() {
+  const v2 = useV2();
   useHashScroll();
   const [params, setParams] = useSearchParams();
   const kpiId = TABS.some((k) => k.id === params.get("kpi")) ? params.get("kpi")! : TABS[0].id;
@@ -86,6 +88,8 @@ export default function MetricsLibrary() {
   const kpi = TABS.find((k) => k.id === kpiId)!;
   const detail = DETAILS[kpiId];
   const [minimised, setMinimised] = useMinimised();
+  // v2 (Stage 3): rows start closed and open one at a time; the rows opened stay open for this visit only.
+  const [opened, setOpened] = useState<Set<string>>(() => new Set());
   const searchRef = useRef<HTMLInputElement>(null);
 
   const setParam = (patch: Record<string, string | null>) =>
@@ -143,7 +147,12 @@ export default function MetricsLibrary() {
               <HueTile hue={accent.hue} icon={accent.icon} size="md" />
               <h2 id={`mg-${k.id}-${g.id}`} className="text-[20px] font-medium tracking-[-0.02em] text-ink">
                 {g.name}
-                <span className="tabular ml-2 text-[13px] font-normal tracking-normal text-ink-3">{g.metrics.length}</span>
+                <span className="tabular ml-2 text-[13px] font-normal tracking-normal text-ink-3">
+                  {/* v2: said as "Revenue, 2 metrics", not "Revenue2". */}
+                  {v2 ? <span className="sr-only">, </span> : null}
+                  {g.metrics.length}
+                  {v2 ? <span className="sr-only">{g.metrics.length === 1 ? " metric" : " metrics"}</span> : null}
+                </span>
               </h2>
             </div>
             <div className="flex flex-col gap-3">
@@ -154,14 +163,22 @@ export default function MetricsLibrary() {
                   metric={m}
                   accent={accent}
                   query={query}
-                  open={!minimised.has(key(k.id, m.id))}
+                  open={v2 ? opened.has(key(k.id, m.id)) : !minimised.has(key(k.id, m.id))}
                   onToggle={() =>
-                    setMinimised((s) => {
-                      const id = key(k.id, m.id);
-                      if (s.has(id)) s.delete(id);
-                      else s.add(id);
-                      return s;
-                    })
+                    v2
+                      ? setOpened((prev) => {
+                          const next = new Set(prev);
+                          const id = key(k.id, m.id);
+                          if (next.has(id)) next.delete(id);
+                          else next.add(id);
+                          return next;
+                        })
+                      : setMinimised((s) => {
+                          const id = key(k.id, m.id);
+                          if (s.has(id)) s.delete(id);
+                          else s.add(id);
+                          return s;
+                        })
                   }
                 />
               ))}
@@ -190,7 +207,7 @@ export default function MetricsLibrary() {
                 if (e.key === "Escape") setParam({ q: null });
               }}
               placeholder="Search metrics"
-              className="h-10 w-full rounded-full border border-line-2 bg-surface pl-10 pr-11 text-sm text-ink placeholder:text-ink-3 focus:border-ink/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-data/30 [&::-webkit-search-cancel-button]:hidden"
+              className={cn(v2 ? "rounded-[10px]" : "rounded-full", "h-10 w-full border border-line-2 bg-surface pl-10 pr-11 text-sm text-ink placeholder:text-ink-3 focus:border-ink/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-action/30 [&::-webkit-search-cancel-button]:hidden")}
             />
             {query ? (
               <button
@@ -210,6 +227,8 @@ export default function MetricsLibrary() {
               </kbd>
             )}
           </label>
+          {/* v2 (Stage 3): rows start closed, so "Minimise all" isn't needed. */}
+          {v2 ? null : (
           <button
             type="button"
             onClick={toggleAll}
@@ -221,6 +240,7 @@ export default function MetricsLibrary() {
             {allMinimised ? <ArrowsOutLineVerticalIcon aria-hidden className="size-4" /> : <ArrowsInLineVerticalIcon aria-hidden className="size-4" />}
             <span className="hidden sm:inline">{allMinimised ? "Open all" : "Minimise all"}</span>
           </button>
+          )}
         </div>
       </Reveal>
 
@@ -265,6 +285,15 @@ export default function MetricsLibrary() {
           <div role="tabpanel" id={panelId(kpiId)} aria-labelledby={tabId(kpiId)} className="mt-8 flex flex-col gap-8 outline-none">
             {detail ? (
               <>
+                {/* v2 (Stage 3): the score lives on the KPI page; this page links there instead of repeating it. */}
+                {v2 ? (
+                  <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-4">
+                    <span className="text-[15px] font-medium text-ink">{kpi.name}</span>
+                    <Link to={kpiPath(kpi)} className={cn(skiperUnderline, "inline-flex items-center gap-1 text-[13px] font-medium text-ink")}>
+                      Open KPI page <ArrowRightIcon aria-hidden className="size-3.5" />
+                    </Link>
+                  </p>
+                ) : (
                 <KpiSummary
                   kpi={kpi}
                   detail={detail}
@@ -273,6 +302,7 @@ export default function MetricsLibrary() {
                     requestAnimationFrame(() => document.getElementById(`group-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
                   }}
                 />
+                )}
 
                 {/* Group filter */}
                 <div role="group" aria-label="Filter by group" className="-mx-1 -mb-2 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -285,12 +315,14 @@ export default function MetricsLibrary() {
                         aria-pressed={on}
                         onClick={() => setParam({ group: g.id })}
                         className={cn(
-                          "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
-                          on ? "btn-ink-selected" : "border-line-2 bg-surface text-ink-2 hover:border-ink/30 hover:text-ink",
+                          "inline-flex h-8 shrink-0 items-center gap-1.5 border px-3 text-[13px] font-medium transition-colors",
+                          v2
+                            ? cn("rounded-lg", on ? "border-action bg-action-50 text-action" : "border-transparent bg-ink/[0.05] text-ink-2 hover:bg-ink/[0.09] hover:text-ink")
+                            : cn("rounded-full", on ? "btn-ink-selected" : "border-line-2 bg-surface text-ink-2 hover:border-ink/30 hover:text-ink"),
                         )}
                       >
                         {g.name}
-                        <span className={cn("tabular text-xs", on ? "text-on-ink/70" : "text-ink-3")}>{g.n}</span>
+                        <span className={cn("tabular text-xs", on ? (v2 ? "text-action" : "text-on-ink/70") : v2 ? "text-ink-2" : "text-ink-3")}>{g.n}</span>
                       </button>
                     );
                   })}

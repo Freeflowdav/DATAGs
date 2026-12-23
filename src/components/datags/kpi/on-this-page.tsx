@@ -26,7 +26,7 @@ export function OnThisPage({ groups, activeId, onSelect }: Props) {
         "relative block rounded-lg py-1.5 pr-2 text-[13px] leading-snug outline-offset-1 transition-colors",
         level === 1 ? "pl-3" : "pl-6",
         active
-          ? "bg-data-50 font-medium text-data"
+          ? "bg-action-50 font-medium text-action"
           : groupActive
             ? "font-medium text-ink"
             : level === 1
@@ -34,7 +34,7 @@ export function OnThisPage({ groups, activeId, onSelect }: Props) {
               : "text-ink-3 hover:text-ink",
       )}
     >
-      {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-data" /> : null}
+      {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-action" /> : null}
       {dot ? <span aria-hidden className={cn("mr-2 inline-block size-1.5 -translate-y-px rounded-full", dot)} /> : null}
       {label}
     </a>

@@ -6,7 +6,7 @@
   Graphics first, very little text: the DATAGs mark, pills, a glass sphere, a ring. The only cards are step 2's three
   glass startup profiles.
 
-    1 Read      0.0–2.6 s   the DATAGs mark builds in the centre (corner brackets slide in, dots pop in column by
+    1 Read      0.0–2.6 s   the DATAGs mark builds in the centre (its orbits swing in, dots pop in column by
                             column), and thirteen KPI pills fly out of it to scattered spots around it, each drifting
                             on its own. Eight are blurred (KPIs still to come). The five live ones come into focus one
                             by one, each showing one healthy measure rather than the KPI's name: three from Revenue &
@@ -40,6 +40,8 @@
   the value but never repaints it, so every snap is 10 ms (`instant`). And a delayed native opacity animation shows its
   first keyframe during the delay, so every delayed flash starts from 0 (`[0, peak, 0]`).
 */
+import markDots from "@/assets/datags-mark-white-dots.webp";
+import markOrbits from "@/assets/datags-mark-white-orbits.webp";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   animate,
@@ -58,13 +60,12 @@ import { MapPin } from "lucide-react";
 import { DottedWaves } from "@/components/backgrounds/DottedWaves";
 import hazeImage from "@/assets/register-haze.webp";
 import { cn } from "@/lib/utils";
+import { useV2 } from "@/lib/v2";
 
 const C = {
   sky: "#F8F7FC",
   /** What the adaptive paint turns to in the pale sky. */
   night: "#140A6E",
-  /** The mark's corner brackets: the logo's #2F00FF, lifted so it reads on the haze. */
-  bracket: "#8E9BFF",
   /** A weak measure, on the haze. */
   weak: "#FFA472",
   /** Healthy, done, improved. */
@@ -131,32 +132,25 @@ const chapterLeft = (phase: number) => {
 
 /* ---------- step 1: the DATAGs mark and the KPI pills ---------- */
 
-/** The DATAGs mark, measured off the logo (datags-logo.png, its 335 × 338 px mark): a 5 × 5 grid of dots that shrink
-    to the right, inside four corner brackets. Drawn `size` stage units tall, centred on (CX, CY). */
-const MARK = { size: 92, w: 335, h: 338, bracket: 75, stroke: 7.5 };
+/** The DATAGs mark in white, as supplied: a grid of dots growing to the right, with two orbits crossing it. It comes as
+    two pictures of the same size, the orbits and the dots, so each can build in on its own. Drawn `size` stage units
+    tall, centred on (CX, CY). */
+const MARK = { size: 92, w: 922, h: 770 };
 const MARK_K = MARK.size / MARK.h;
-const MARK_COLS = [75.5, 129.5, 183.5, 233.5, 275.5];
-const MARK_ROWS = [77.5, 123.5, 171.5, 219.5, 265.5];
-const MARK_DOTS = [
-  [22, 18, 14, 10, 0],
-  [22, 22, 18, 14, 10],
-  [22, 22, 22, 18, 14],
-  [22, 22, 18, 14, 10],
-  [22, 18, 14, 10, 0],
-].flatMap((row, j) => row.flatMap((r, i) => (r ? [{ x: MARK_COLS[i], y: MARK_ROWS[j], r, col: i, row: j }] : [])));
-/** One corner bracket (the top-left one), as a stroked path along its centre line. */
-const BRACKET_PATH = (() => {
-  const t = MARK.stroke / 2;
-  const end = MARK.bracket - t;
-  return `M${t} ${end} V${t + 11} A11 11 0 0 1 ${t + 11} ${t} H${end}`;
-})();
-/** The four brackets: mirrored copies of the top-left one, and which way each slides in from. */
-const BRACKETS = [
-  { flip: "", dx: -1, dy: -1 },
-  { flip: `translate(${MARK.w} 0) scale(-1 1)`, dx: 1, dy: -1 },
-  { flip: `translate(0 ${MARK.h}) scale(1 -1)`, dx: -1, dy: 1 },
-  { flip: `translate(${MARK.w} ${MARK.h}) scale(-1 -1)`, dx: 1, dy: 1 },
+/** Each column of dots: the middle, and half its width. */
+const MARK_COLS = [
+  { x: 184.5, half: 25 },
+  { x: 295, half: 33 },
+  { x: 405, half: 41 },
+  { x: 515, half: 47 },
+  { x: 625.5, half: 54 },
 ];
+/** The middle of each row. */
+const MARK_ROWS = [157, 267, 377, 487, 597];
+/** Where the orbits cut into the grid, the dots are cut too, and the last column is missing its first and last. */
+const MARK_DOTS = MARK_ROWS.flatMap((y, row) =>
+  MARK_COLS.flatMap(({ x, half }, col) => (col === 4 && (row === 0 || row === 4) ? [] : [{ x, y, half, col, row }])),
+);
 /** Step 1 plays for READ_S seconds of keyframes; the dots' light passes across the columns at SCAN_AT. */
 const READ_S = 2.4;
 const SCAN_AT = 1.3;
@@ -410,6 +404,7 @@ const BEAT = {
 export function LoginStory({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.2 });
+  const v2 = useV2();
   const reduce = useReducedMotion() ?? false;
   const [step, setStep] = useState(READ);
   /** Counts loops, so the progress bar restarts when step 1 comes round again. */
@@ -671,7 +666,8 @@ export function LoginStory({ className }: { className?: string }) {
           WebkitMaskImage: "radial-gradient(62% 34% at 0% 0%, transparent 55%, #000 100%)",
         }}
       >
-        <DottedWaves background="transparent" speed={0.3} paused={!inView} />
+        {/* v2 (5.2): the background pattern belongs to Ask me. */}
+        {v2 ? null : <DottedWaves background="transparent" speed={0.3} paused={!inView} />}
       </div>
 
       <motion.svg
@@ -894,7 +890,7 @@ export function LoginStory({ className }: { className?: string }) {
           />
         ))}
 
-        {/* Step 1: the DATAGs mark. Its brackets slide in, its dots pop in column by column, and a light runs across
+        {/* Step 1: the DATAGs mark. Its orbits swing in, its dots pop in column by column, and a light runs across
             them as the data lands; it swells and fades into the sphere in step 2. */}
         <motion.g
           initial={{ opacity: 0, scale: 0.8 }}
@@ -903,38 +899,33 @@ export function LoginStory({ className }: { className?: string }) {
         >
           <circle cx={CX} cy={CY} r={MARK.size * 0.8} fill="url(#ls-halo)" />
           <g transform={`translate(${CX - (MARK.w / 2) * MARK_K} ${CY - (MARK.h / 2) * MARK_K}) scale(${MARK_K})`}>
-            {BRACKETS.map((b, k) => {
-              const at = 0.05 + k * 0.05;
-              const T = at + 0.5;
-              const off = { x: b.dx * 34, y: b.dy * 34 };
-              return (
-                <motion.g
-                  key={k}
-                  initial={{ x: off.x, y: off.y, opacity: 0 }}
-                  animate={playRead ? { x: [off.x, off.x, 0], y: [off.y, off.y, 0], opacity: [0, 0, 1] } : { x: 0, y: 0, opacity: 1 }}
-                  transition={playRead ? { duration: T, times: [0, at / T, 1], ease: ["linear", ENTER] } : instant}
-                >
-                  <path d={BRACKET_PATH} transform={b.flip || undefined} fill="none" stroke={C.bracket} strokeWidth={MARK.stroke} strokeLinecap="round" strokeLinejoin="round" />
-                </motion.g>
-              );
-            })}
+            <motion.image
+              href={markOrbits}
+              width={MARK.w}
+              height={MARK.h}
+              initial={{ opacity: 0, rotate: -40, scale: 0.8 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              transition={playRead ? { duration: 0.8, delay: 0.05, ease: ENTER } : instant}
+            />
             {MARK_DOTS.map((d, k) => {
               const t = 0.12 + d.col * 0.06 + d.row * 0.02;
               const scan = SCAN_AT + d.col * 0.09;
               return (
-                <motion.circle
+                <motion.g
                   key={k}
-                  cx={d.x}
-                  cy={d.y}
-                  fill="#fff"
-                  initial={{ r: 0 }}
-                  animate={{ r: playRead ? [0, 0, d.r, d.r, d.r * 1.28, d.r, d.r] : d.r }}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: playRead ? [0, 0, 1, 1, 1.12, 1, 1] : 1 }}
                   transition={
                     playRead
                       ? { duration: READ_S, times: [0, t / READ_S, (t + 0.35) / READ_S, scan / READ_S, (scan + 0.12) / READ_S, (scan + 0.34) / READ_S, 1], ease: "easeOut" }
                       : instant
                   }
-                />
+                >
+                  {/* A window onto the picture of the dots, just big enough for this one. */}
+                  <svg x={d.x - d.half} y={d.y - d.half} width={d.half * 2} height={d.half * 2} viewBox={`${d.x - d.half} ${d.y - d.half} ${d.half * 2} ${d.half * 2}`}>
+                    <image href={markDots} width={MARK.w} height={MARK.h} />
+                  </svg>
+                </motion.g>
               );
             })}
           </g>

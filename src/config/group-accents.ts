@@ -43,7 +43,7 @@ export const HUES = {
 /** Every group shares one neutral tile: groups are told apart by icon and name, never by colour. */
 const NEUTRAL: Hue = { tint: "bg-canvas", tone: "text-ink-2", ring: "ring-ink/[0.08]", swatch: "bg-ink-3", stroke: "var(--color-data)", aura: "var(--color-aura-violet)" };
 
-const PRIMARY = { tint: "bg-data-50", tone: "text-data", dot: "bg-data", hatch: "text-data/15", color: "var(--color-data)" };
+const PRIMARY = { tint: "bg-action-50", tone: "text-action", dot: "bg-action", hatch: "text-data/15", color: "var(--color-data)" };
 
 const ICONS: Record<string, PhosphorIcon> = {
   revenue: TrendUpIcon,

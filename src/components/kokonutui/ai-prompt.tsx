@@ -88,8 +88,11 @@ interface AIPromptProps {
   /**
    * Puts text in the box from outside (DATAGS addition), e.g. a suggested question.
    * Pass a new object each time; the same text twice still refills the box.
+   * With `send`, the text goes out at once instead.
    */
-  draft?: { text: string };
+  draft?: { text: string; send?: boolean };
+  /** Leave the model menu out while there is only one model to pick (DATAGS addition). */
+  hideSingleModel?: boolean;
   /** Extra classes for the box itself (DATAGS addition). */
   boxClassName?: string;
   className?: string;
@@ -300,7 +303,7 @@ function AttachmentChip({
       </span>
       <button
         aria-label={`Remove ${file.name}`}
-        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-data dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full text-black/40 transition-colors duration-150 hover:bg-black/5 hover:text-black focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-action dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onRemove}
         type="button"
       >
@@ -422,7 +425,7 @@ function CommandPill({
   return (
     <motion.li
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      className="flex h-11 items-center gap-1.5 rounded-xl bg-data-50 pr-1.5 pl-2.5 text-data text-sm dark:text-data-300"
+      className="flex h-11 items-center gap-1.5 rounded-xl bg-action-50 pr-1.5 pl-2.5 text-action text-sm dark:text-action-300"
       exit={{
         opacity: 0,
         filter: "blur(2px)",
@@ -438,7 +441,7 @@ function CommandPill({
       {command.label}
       <button
         aria-label={`Remove ${command.label} command`}
-        className="flex size-6 items-center justify-center rounded-full transition-colors duration-150 hover:bg-data-50 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-data"
+        className="flex size-6 items-center justify-center rounded-full transition-colors duration-150 hover:bg-action-50 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-action"
         onClick={onRemove}
         type="button"
       >
@@ -468,7 +471,7 @@ function SendButton({
       aria-label={responding ? "Stop response" : "Send message"}
       className={cn(
         "relative size-8 shrink-0 rounded-full",
-        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-data/50",
+        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-action/50",
         "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
         // Fills in once there is something to send, so the button says
         // "ready" before it is pressed. Stop keeps the same fill.
@@ -531,7 +534,7 @@ function PromoHeader({
           className={cn(
             "flex h-6 shrink-0 items-center gap-1 rounded-full px-2 font-medium",
             "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-            "focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-data",
+            "focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-action",
             inUse
               ? "text-black/40 dark:text-white/40"
               : "text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
@@ -563,7 +566,7 @@ function EffortBars({ count, level }: { count: number; level: number }) {
           className={cn(
             "w-[3px] rounded-[1px] transition-colors duration-200",
             i <= level
-              ? "bg-data dark:bg-data-300"
+              ? "bg-action dark:bg-action-300"
               : "bg-black/15 dark:bg-white/20"
           )}
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed bars, never reordered
@@ -584,7 +587,7 @@ const ghostButton = cn(
   "hover:bg-black/5 hover:text-black data-[state=open]:bg-black/5 data-[state=open]:text-black",
   "dark:data-[state=open]:bg-white/10 dark:data-[state=open]:text-white dark:hover:bg-white/10 dark:hover:text-white",
   "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
-  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-data/50"
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-action/50"
 );
 
 const menuPanel =
@@ -743,6 +746,7 @@ export default function AI_Prompt({
   commands = DEFAULT_COMMANDS,
   className,
   draft,
+  hideSingleModel = false,
   boxClassName,
 }: AIPromptProps) {
   const [value, setValue] = useState("");
@@ -750,7 +754,8 @@ export default function AI_Prompt({
   const [seenDraft, setSeenDraft] = useState(draft);
   if (draft !== seenDraft) {
     setSeenDraft(draft);
-    if (draft) {
+    // A draft marked `send` goes straight out (below) and leaves whatever is typed alone.
+    if (draft && !draft.send) {
       setValue(draft.text);
     }
   }
@@ -784,7 +789,7 @@ export default function AI_Prompt({
 
   // DATAGS: after a draft arrives, grow to fit and put the caret at the end.
   useEffect(() => {
-    if (!draft) {
+    if (!draft || draft.send) {
       return;
     }
     const el = textareaRef.current;
@@ -842,23 +847,18 @@ export default function AI_Prompt({
   const canSend =
     (value.trim().length > 0 || attachments.length > 0) && !responding;
 
-  const submit = async () => {
-    if (!canSend) {
-      return;
-    }
+  const send = async (
+    text: string,
+    files: File[],
+    sentCommand: PromptCommand | null
+  ) => {
     const controller = new AbortController();
     abortRef.current = controller;
-    const files = attachments.map((a) => a.file);
-    const sentCommand = command;
-    lastSentRef.current = value;
-    setValue("");
-    setAttachments([]);
-    setCommand(null);
-    adjustHeight(true);
+    lastSentRef.current = text;
     setResponding(true);
     try {
       await (onSubmit
-        ? onSubmit(value, selectedModel, {
+        ? onSubmit(text, selectedModel, {
             effort,
             files,
             signal: controller.signal,
@@ -872,6 +872,32 @@ export default function AI_Prompt({
       }
     }
   };
+
+  const submit = async () => {
+    if (!canSend) {
+      return;
+    }
+    const files = attachments.map((a) => a.file);
+    setValue("");
+    setAttachments([]);
+    setCommand(null);
+    adjustHeight(true);
+    await send(value, files, command);
+  };
+
+  // DATAGS: a draft marked `send` is sent once, as if typed. While a reply is loading it waits in the box instead.
+  const sentDraftRef = useRef(draft);
+  useEffect(() => {
+    if (!draft?.send || sentDraftRef.current === draft) {
+      return;
+    }
+    sentDraftRef.current = draft;
+    if (abortRef.current) {
+      setValue(draft.text);
+      return;
+    }
+    void send(draft.text, [], null);
+  });
 
   const stop = () => {
     abortRef.current?.abort();
@@ -978,8 +1004,8 @@ export default function AI_Prompt({
             "relative flex flex-col rounded-[20px] bg-white ring-1 ring-line dark:bg-zinc-900 dark:ring-white/10",
             boxClassName,
             "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)]",
-            "transition-shadow duration-150 has-[textarea:focus-visible]:ring-data/40 dark:has-[textarea:focus-visible]:ring-white/25",
-            isDragging && "ring-data/50 dark:ring-data-300/60"
+            "transition-shadow duration-150 has-[textarea:focus-visible]:ring-action/40 dark:has-[textarea:focus-visible]:ring-white/25",
+            isDragging && "ring-action/50 dark:ring-action-300/60"
           )}
           onDragLeave={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -1066,7 +1092,7 @@ export default function AI_Prompt({
             // shadow-none and md:text-[15px] beat the shadow-xs and
             // md:text-sm of the current shadcn Textarea. Touch screens get 16px so
             // iOS does not zoom into the field on focus.
-            className="min-h-[56px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-ink leading-relaxed caret-data shadow-none placeholder:text-ink-3 focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent dark:text-white dark:caret-data-300 dark:placeholder:text-white/35 [@media(pointer:coarse)]:text-base"
+            className="min-h-[56px] w-full resize-none rounded-none border-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] text-ink leading-relaxed caret-action shadow-none placeholder:text-ink-3 focus-visible:ring-0 focus-visible:ring-offset-0 md:text-[15px] dark:bg-transparent dark:text-white dark:caret-action-300 dark:placeholder:text-white/35 [@media(pointer:coarse)]:text-base"
             id={textareaId}
             onBlur={() => setMenuDismissed(true)}
             onChange={(e) => {
@@ -1095,7 +1121,7 @@ export default function AI_Prompt({
               className={cn(
                 "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full ring-1 ring-black/10 dark:ring-white/15",
                 "text-black/60 hover:bg-black/5 hover:text-black dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white",
-                "has-focus-visible:ring-2 has-focus-visible:ring-data/50",
+                "has-focus-visible:ring-2 has-focus-visible:ring-action/50",
                 "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               )}
               title="Attach files, or drop or paste them"
@@ -1115,11 +1141,13 @@ export default function AI_Prompt({
               />
               <PlusIcon aria-hidden="true" className="size-4" />
             </label>
-            <ModelMenu
-              models={models}
-              onSelect={pickModel}
-              selected={selectedModel}
-            />
+            {!(hideSingleModel && models.length < 2) && (
+              <ModelMenu
+                models={models}
+                onSelect={pickModel}
+                selected={selectedModel}
+              />
+            )}
             {efforts.length > 0 && effort && (
               <EffortMenu
                 efforts={efforts}
@@ -1140,7 +1168,7 @@ export default function AI_Prompt({
           <div
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute inset-0 flex items-center justify-center rounded-[18px] border border-data/50 border-dashed bg-white/85 text-data text-xs transition-opacity duration-150 dark:bg-zinc-900/85 dark:text-data-300",
+              "pointer-events-none absolute inset-0 flex items-center justify-center rounded-[18px] border border-action/50 border-dashed bg-white/85 text-action text-xs transition-opacity duration-150 dark:bg-zinc-900/85 dark:text-action-300",
               isDragging ? "opacity-100" : "opacity-0"
             )}
           >

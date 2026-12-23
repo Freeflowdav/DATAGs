@@ -1,11 +1,13 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useV2 } from "@/lib/v2";
 import { Link } from "react-router-dom";
 import { CalendarBlankIcon, CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { KPIS, kpiLabel, kpiPath, type Kpi } from "@/config/kpis";
+import { ENABLED_KPIS, KPIS, kpiLabel, kpiPath, type Kpi } from "@/config/kpis";
 import type { KpiDetailDTO } from "@/data/mock/kpi-api";
 import { Card, Pill } from "../primitives";
-import { SoonPill } from "../nav";
+import { MoreComing, SoonPill } from "../nav";
 import { ChangeIndicator, HealthBadge } from "./change";
 import { ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 
@@ -15,11 +17,35 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const listId = useId();
+  const v2 = useV2();
+  const menu = useRef<HTMLDivElement>(null);
+  // v2: the menu renders in a layer above the header card (which clips its overflow), placed under the button.
+  const [pos, setPos] = useState<{ top: number; left: number; maxHeight: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !v2) return;
+    const place = () => {
+      const r = button.current?.getBoundingClientRect();
+      if (!r) return;
+      const width = 288;
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+      const top = r.bottom + 8;
+      setPos({ top, left, maxHeight: Math.max(160, window.innerHeight - top - 16) });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, v2]);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (!wrap.current?.contains(t) && !menu.current?.contains(t)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -48,7 +74,7 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
         Switch KPI
         <CaretDownIcon className={cn("size-4 text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
-      {open ? (
+      {open && !v2 ? (
         <div id={listId} className="absolute left-0 top-[calc(100%+8px)] z-40 w-[288px] rounded-2xl border border-line bg-raise p-1.5 shadow-float">
           <p className="px-3 pb-1 pt-2 text-xs text-ink-3">KPIs</p>
           <ul className="flex flex-col gap-0.5">
@@ -61,7 +87,7 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
                     aria-current={k.id === current.id ? "page" : undefined}
                     className={cn(
                       "flex min-h-10 items-center gap-2 rounded-xl px-3 py-2 text-sm",
-                      k.id === current.id ? "bg-data-50 font-medium text-data" : "text-ink hover:bg-sunk",
+                      k.id === current.id ? "bg-action-50 font-medium text-action" : "text-ink hover:bg-sunk",
                     )}
                   >
                     <span className="flex-1">{k.name}</span>
@@ -80,12 +106,63 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
           </ul>
         </div>
       ) : null}
+      {open && v2 && pos
+        ? createPortal(
+            <div
+              ref={menu}
+              id={listId}
+              style={{ top: pos.top, left: pos.left, maxHeight: pos.maxHeight }}
+              className="fixed z-[60] w-[288px] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-raise p-1.5 shadow-float"
+            >
+              <SwitcherList current={current} onPick={() => setOpen(false)} />
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
+  );
+}
+
+/** The KPI list inside the switcher menu (v2 layer): the live KPIs, then one line for the rest (4.2). */
+function SwitcherList({ current, onPick }: { current: Kpi; onPick: () => void }) {
+  return (
+    <>
+      <p className="px-3 pb-1 pt-2 text-xs text-ink-3">KPIs</p>
+      <ul className="flex flex-col gap-0.5">
+        {ENABLED_KPIS.map((k) => (
+          <li key={k.id}>
+            <Link
+              to={kpiPath(k)}
+              onClick={onPick}
+              aria-current={k.id === current.id ? "page" : undefined}
+              className={cn(
+                "flex min-h-10 items-center gap-2 rounded-xl px-3 py-2 text-sm",
+                k.id === current.id ? "bg-action-50 font-medium text-action" : "text-ink hover:bg-sunk",
+              )}
+            >
+              <span className="flex-1">{k.name}</span>
+              {k.id === current.id ? <CheckIcon className="size-4" aria-hidden /> : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <MoreComing className="mt-1 border-t border-line px-3 pb-1.5 pt-2.5" />
+    </>
   );
 }
 
 /** Placeholder until custom periods are supported: shows the period being viewed. */
 export function DateRangeSelector({ period }: { period: KpiDetailDTO["period"] }) {
+  // v2 (4.3): plain text until custom periods work, so it doesn't look like a control.
+  if (useV2()) {
+    return (
+      <p className="px-1 text-[13px] text-ink-2">
+        <span className="sr-only">Period: </span>
+        <span className="font-medium text-ink">{period.label}</span>
+        {period.comparedTo ? ` compared with ${period.comparedTo}` : null}
+      </p>
+    );
+  }
   return (
     <button
       type="button"
@@ -102,9 +179,9 @@ export function DateRangeSelector({ period }: { period: KpiDetailDTO["period"] }
   );
 }
 
-function HeadStat({ label, children }: { label: string; children: React.ReactNode }) {
+function HeadStat({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className="min-w-0">
+    <div className={cn("min-w-0", className)}>
       <dt className="text-[13px] text-ink-3">{label}</dt>
       <dd className="mt-1.5">{children}</dd>
     </div>
@@ -124,9 +201,14 @@ export function KpiHeader({
   onRetry?: () => void;
 }) {
   const h = state === "empty" ? null : detail.headline;
+  const v2 = useV2();
+  // v2: a <dl> may hold a <div> around each dt/dd pair, but not a div inside a div, so the column padding moves
+  // onto the pair's own div.
+  const Col = ({ children }: { children: React.ReactElement<{ className?: string }> }) =>
+    v2 ? cloneElement(children, { className: "lg:pl-6" }) : <div className="lg:pl-6">{children}</div>;
   return (
     <Card className="relative overflow-hidden p-6 sm:p-8">
-      {/* Aurora wash + light beams behind the title — decorative only */}
+      {/* Aurora wash + light beams behind the title — decorative only. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(60%_90%_at_0%_0%,color-mix(in_oklab,var(--color-aura-violet)_75%,transparent),transparent_70%)]" />
         <div className="beams absolute inset-x-0 top-0 h-[70%] opacity-70" />
@@ -176,7 +258,7 @@ export function KpiHeader({
               Target {h.target.display} · {h.target.met ? "met" : `${h.target.value - (h.value.raw ?? 0)} points to go`}
             </span>
           </HeadStat>
-          <div className="lg:pl-6">
+          <Col>
             <HeadStat label="Change">
               {h.change ? (
                 <ChangeIndicator change={h.change} size="lg" />
@@ -187,19 +269,19 @@ export function KpiHeader({
                 </>
               )}
             </HeadStat>
-          </div>
-          <div className="lg:pl-6">
+          </Col>
+          <Col>
             <HeadStat label="Ahead of">
               <span className="tabular text-base font-medium text-ink">{Math.round(detail.peers.aheadOfShare * 100)}%</span>
               <span className="block text-xs text-ink-3">of {detail.peers.groupSize} similar companies</span>
             </HeadStat>
-          </div>
-          <div className="lg:pl-6">
+          </Col>
+          <Col>
             <HeadStat label="Status">
               <HealthBadge tone={h.health.tone} label={h.health.label} />
               <span className="mt-1.5 block text-xs text-ink-3">As of {detail.period.asOf}</span>
             </HeadStat>
-          </div>
+          </Col>
         </dl>
       )}
     </Card>

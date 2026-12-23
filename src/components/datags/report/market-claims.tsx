@@ -19,6 +19,8 @@ import { RankBadge } from "@/components/datags/primitives";
 import type { ClaimCheckDTO } from "@/data/mock/kpi-api";
 import { BlockTitle, ChartFrame, ProvenanceTags } from "./financial-gap/shared";
 import { EASE, useDrawn } from "./financial-gap/motion";
+import { FoldedBlock } from "./folded-block";
+import { useV2 } from "@/lib/v2";
 
 interface Figure {
   label: string;
@@ -162,6 +164,7 @@ function ClaimsVerdict({ claims, titleId }: { claims: MarketClaims; titleId: str
         <div className="flex flex-col items-start">
           <motion.p
             {...enter(0)}
+            data-pill="status"
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-full pl-2 pr-3 text-[13px] font-medium",
               off.length ? "bg-data-2-soft text-data-2-ink ring-1 ring-inset ring-data-2/30" : "bg-data-50 text-data ring-1 ring-inset ring-data-200",
@@ -221,8 +224,17 @@ function ClaimsVerdict({ claims, titleId }: { claims: MarketClaims; titleId: str
 }
 
 /** One block: its numbered title, then its chart on the chart ground. */
-function Block({ kpiId, block, index, title, sub, children }: { kpiId: string; block: ClaimBlock; index: number; title: string; sub: string; children: React.ReactNode }) {
+function Block({ kpiId, block, index, title, sub, summary, children }: { kpiId: string; block: ClaimBlock; index: number; title: string; sub: string; summary: string; children: React.ReactNode }) {
   const id = reportAnchors.claimsBlock(kpiId, block);
+  // v2 (4.12): folded to its title and one line.
+  if (useV2()) {
+    return (
+      <FoldedBlock id={id} index={index} title={title} summary={summary}>
+        <p className="max-w-[68ch] text-sm leading-[1.55] text-ink-2">{sub}</p>
+        <div className="mt-6">{children}</div>
+      </FoldedBlock>
+    );
+  }
   return (
     <section id={id} tabIndex={-1} aria-labelledby={`${id}-title`} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px]">
       <BlockTitle id={`${id}-title`} index={index} sub={sub}>
@@ -241,7 +253,7 @@ function Fixes({ claims }: { claims: MarketClaims }) {
         <li key={m.id} className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
           <div className="flex items-center gap-3">
             <RankBadge n={m.rank} />
-            <span className="rounded-full bg-data-50 px-2.5 py-1 text-xs font-medium text-data">{m.kind}</span>
+            <span data-tag className="rounded-full bg-data-50 px-2.5 py-1 text-xs font-medium text-data">{m.kind}</span>
           </div>
           <h4 className="text-[17px] font-medium leading-snug text-ink">{m.title}</h4>
           <p className="text-[13px] leading-[1.55] text-ink-2">{m.why}</p>
@@ -253,14 +265,25 @@ function Fixes({ claims }: { claims: MarketClaims }) {
 
 export function MarketClaimsSection({ report }: { report: KpiReport }) {
   const claims = report.marketClaims;
+  const v2 = useV2();
   if (!claims) return null;
   const { kpiId } = report;
-  const divider = <hr className="border-line" />;
+  const divider = v2 ? null : <hr className="border-line" />;
+  const groups = claimRows(claims.analysis);
+  const count = (o: string) => groups.find((g) => g.outcome === o)?.rows.length ?? 0;
+  const bases = claims.analysis.bases.length;
+  const verdict = <ClaimsVerdict claims={claims} titleId={`${kpiId}-claims-verdict`} />;
   return (
-    <div className="flex flex-col gap-12 sm:gap-16">
-      <ClaimsVerdict claims={claims} titleId={`${kpiId}-claims-verdict`} />
+    <div className={v2 ? undefined : "flex flex-col gap-12 sm:gap-16"}>
+      {v2 ? (
+        <FoldedBlock id={reportAnchors.finding(kpiId, "claims")} title="The finding and key figures" summary={`${claims.verdict.status}.`}>
+          {verdict}
+        </FoldedBlock>
+      ) : (
+        verdict
+      )}
       {divider}
-      <Block kpiId={kpiId} block="claims" index={1} title="Your claims against our data" sub="Each number in your deck as a share of what we measure. A bar that runs past 100% is past our data.">
+      <Block kpiId={kpiId} block="claims" index={1} title="Your claims against our data" summary={`${count("fits")} of ${count("fits") + count("off")} fit.`} sub="Each number in your deck as a share of what we measure. A bar that runs past 100% is past our data.">
         <ChartFrame>
           <ClaimsOverview analysis={claims.analysis} bare />
         </ChartFrame>
@@ -269,25 +292,25 @@ export function MarketClaimsSection({ report }: { report: KpiReport }) {
         </p>
       </Block>
       {divider}
-      <Block kpiId={kpiId} block="detail" index={2} title="Claim by claim" sub="Your deck's figure over ours, problems first. Each claim opens to its quote, its page and our sources.">
+      <Block kpiId={kpiId} block="detail" index={2} title="Claim by claim" summary="The quote, page and sources behind each one." sub="Your deck's figure over ours, problems first. Each claim opens to its quote, its page and our sources.">
         <ChartFrame>
           <ClaimChecksChart analysis={claims.analysis} />
         </ChartFrame>
       </Block>
       {divider}
-      <Block kpiId={kpiId} block="sizes" index={3} title="Your TAM, SAM and SOM in the market" sub="Circles are drawn to scale inside the market we measure for the same customers, in rupees and in students.">
+      <Block kpiId={kpiId} block="sizes" index={3} title="Your TAM, SAM and SOM in the market" summary="Drawn to scale against the market we measure." sub="Circles are drawn to scale inside the market we measure for the same customers, in rupees and in students.">
         <ChartFrame>
           <MarketSizeChart analysis={claims.analysis} />
         </ChartFrame>
       </Block>
       {divider}
-      <Block kpiId={kpiId} block="customers" index={4} title="Who your deck sells to" sub="The customer groups your deck names, and how much of each our data covers.">
+      <Block kpiId={kpiId} block="customers" index={4} title="Who your deck sells to" summary={`${bases} customer ${bases === 1 ? "group" : "groups"} named in your deck.`} sub="The customer groups your deck names, and how much of each our data covers.">
         <ChartFrame>
           <CustomerMatchChart analysis={claims.analysis} />
         </ChartFrame>
       </Block>
       {divider}
-      <Block kpiId={kpiId} block="fixes" index={5} title="What to fix in the deck" sub="Most important first.">
+      <Block kpiId={kpiId} block="fixes" index={5} title="What to fix in the deck" summary={`${claims.moves.length} changes, most important first.`} sub="Most important first.">
         <Fixes claims={claims} />
       </Block>
     </div>

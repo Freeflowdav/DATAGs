@@ -4,18 +4,22 @@
   Each card offers a question that drops into the box, so the cards lead into the chat.
 */
 import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, ChartBarIcon, FileMagnifyingGlassIcon, TargetIcon, UsersIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretDownIcon, ChatCircleDotsIcon, ChartBarIcon, FileMagnifyingGlassIcon, TargetIcon, UsersIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import AI_Prompt, { type PromptCommand, type PromptModel } from "@/components/kokonutui/ai-prompt";
 import AITextLoading from "@/components/kokonutui/ai-text-loading";
 import { getKpiDetail, type Change, type MetricDTO } from "@/data/mock/kpi-api";
 import { askDatags, type AskAnswer } from "@/data/mock/ask";
+import { getCompliance } from "@/data/mock/highlights";
 import { ChangeIndicator } from "./kpi/change";
+import { CARD_ROW, SUGGESTIONS } from "./ask-layout";
 import { Reveal } from "./overview-sections";
 import { InlineError, LoadingLabel, Skeleton, type DataState } from "./states";
+import { useV2 } from "@/lib/v2";
+import { nextTurnId, useChatTurns } from "@/lib/chat-session";
 
 const MODELS: PromptModel[] = [{ name: "Datags Analyst", description: "Answers from your filings and scores" }];
 
@@ -27,12 +31,6 @@ const COMMANDS: PromptCommand[] = [
 ];
 
 // Three, none repeating a card's own question ("Why did my score go up?" lives on the score card).
-const SUGGESTIONS = [
-  "How do I compare with similar companies?",
-  "How are my margins holding up?",
-  "What should I fix first?",
-];
-
 /* ---------------- Summary cards ----------------
    Kept to four things: metric name, value, change, and a question to ask about it. */
 
@@ -40,7 +38,8 @@ export function SummaryCard({
   name,
   value,
   unit,
-  change,
+  change = null,
+  note,
   askLabel,
   question,
   onAsk,
@@ -56,7 +55,9 @@ export function SummaryCard({
   name: string;
   value: string;
   unit?: string;
-  change: Change | null;
+  change?: Change | null;
+  /** Shown in place of the change, for a card that isn't a score. */
+  note?: React.ReactNode;
   askLabel: string;
   question: string;
   onAsk: (q: string) => void;
@@ -88,7 +89,7 @@ export function SummaryCard({
               <span className="tabular text-[24px] font-medium leading-none tracking-[-0.03em] text-ink">{value}</span>
               {unit ? <span className="text-[13px] text-ink-2">{unit}</span> : null}
             </p>
-            <p className="mt-2 text-xs"><ChangeIndicator change={change} /></p>
+            <p className="mt-2 text-xs">{note ?? <ChangeIndicator change={change} />}</p>
           </>
         )}
       </div>
@@ -100,7 +101,7 @@ export function SummaryCard({
       <button
         type="button"
         onClick={() => onAsk(question)}
-        className="flex min-h-11 items-center gap-2 border-t border-ink/[0.06] px-5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data"
+        className="flex min-h-11 items-center gap-2 border-t border-ink/[0.06] px-5 text-left text-[13px] font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action"
       >
         <span className="min-w-0 flex-1 truncate">
           {askLabel}
@@ -113,6 +114,50 @@ export function SummaryCard({
   );
 }
 
+/** v2: one card for each side of the company: its finances, its team and its filings. */
+function CompanyCards({ onAsk }: { onAsk: (q: string) => void }) {
+  const compliance = getCompliance();
+  const { due } = compliance;
+  return (
+    <ul className={CARD_ROW}>
+      {[
+        { id: "rfh", spoken: "financial" },
+        { id: "talent-pool", spoken: "Talent Pool" },
+      ].map(({ id, spoken }) => {
+        const d = getKpiDetail(id)!.data;
+        const h = d.headline!;
+        const way = h.change && h.change.direction !== "flat" ? h.change.direction : null;
+        return (
+          <SummaryCard
+            key={id}
+            name={d.name}
+            value={h.value.display}
+            unit={h.value.unit}
+            change={h.change}
+            askLabel={way ? `Why did it go ${way}?` : "What’s behind it?"}
+            question={way ? `Why did my ${spoken} score go ${way}?` : `What’s behind my ${spoken} score?`}
+            onAsk={onAsk}
+          />
+        );
+      })}
+      <SummaryCard
+        name={compliance.name}
+        value={due.length ? `${due.length} ${due.length === 1 ? "filing" : "filings"} due` : "Up to date"}
+        note={
+          due.length ? (
+            <span className="text-sm font-medium text-warn">{due.map((f) => `${f.period} ${f.what}`).join(", ")}</span>
+          ) : (
+            <span className="text-sm text-ink-2">Filed to {compliance.latest}</span>
+          )
+        }
+        askLabel="What do I need to file?"
+        question="What do I need to file for compliance?"
+        onAsk={onAsk}
+      />
+    </ul>
+  );
+}
+
 function SummaryCards({ onAsk }: { onAsk: (q: string) => void }) {
   const d = getKpiDetail("rfh")!.data;
   const h = d.headline!;
@@ -120,9 +165,8 @@ function SummaryCards({ onAsk }: { onAsk: (q: string) => void }) {
   const best = [...scored].sort((a, b) => b.score - a.score)[0];
   const worst = [...scored].sort((a, b) => a.score - b.score)[0];
 
-  // Phones: a swipeable row, so the page still fits one screen. sm+: three columns.
   return (
-    <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+    <ul className={CARD_ROW}>
       <SummaryCard
         name={d.name}
         value={h.value.display}
@@ -164,7 +208,7 @@ export interface Turn {
   failed?: boolean;
 }
 
-export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (turn: Turn) => void }) {
+export function Conversation({ turns, onRetry, quietLoading = false }: { turns: Turn[]; onRetry?: (turn: Turn) => void; quietLoading?: boolean }) {
   if (!turns.length) return null;
   return (
     <ol aria-label="Conversation" className="flex flex-col gap-4">
@@ -183,8 +227,13 @@ export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (tur
               {t.answer ? (
                 <>
                   <p>{t.answer.text}</p>
+                  {t.answer.missing ? (
+                    <p className="mt-1.5 text-ink-2">
+                      <span className="font-medium text-ink">What’s missing:</span> {t.answer.missing}
+                    </p>
+                  ) : null}
                   {t.answer.link ? (
-                    <Link to={t.answer.link.to} className={cn(skiperUnderline, "mt-2 gap-1 text-[13px] font-medium text-data")}>
+                    <Link to={t.answer.link.to} className={cn(skiperUnderline, "mt-2 gap-1 text-[13px] font-medium text-action")}>
                       {t.answer.link.label}
                       <ArrowRightIcon aria-hidden className="size-3.5" />
                     </Link>
@@ -200,6 +249,7 @@ export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (tur
                   label="Datags is answering"
                   texts={["Reading your filings…", "Checking the metrics…", "Comparing with peers…"]}
                   interval={1100}
+                  live={!quietLoading}
                 />
               )}
             </div>
@@ -210,27 +260,83 @@ export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (tur
   );
 }
 
+/* ---------------- Announcer (v2) ---------------- */
+
+/**
+ * One polite live region for the chat: says "Datags is answering" while it waits, then reads the finished reply
+ * once. Turns restored from the session are not read out again.
+ */
+function ChatAnnouncer({ turns }: { turns: Turn[] }) {
+  const [message, setMessage] = useState("");
+  const seen = useRef<Map<number, string>>(new Map(turns.map((t) => [t.id, stateOf(t)])));
+  useEffect(() => {
+    const last = turns[turns.length - 1];
+    if (!last) {
+      seen.current.clear();
+      return;
+    }
+    const state = stateOf(last);
+    if (seen.current.get(last.id) === state) return;
+    seen.current.set(last.id, state);
+    if (state === "waiting") setMessage("Datags is answering.");
+    else if (state === "answered") setMessage(`Datags: ${last.answer!.text}${last.answer!.missing ? ` What’s missing: ${last.answer!.missing}` : ""}`);
+    else if (state === "failed") setMessage("Datags couldn’t answer that. Try again.");
+    else setMessage("Stopped.");
+  }, [turns]);
+  return (
+    <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+      {message}
+    </div>
+  );
+}
+
+function stateOf(t: Turn) {
+  return t.answer ? "answered" : t.failed ? "failed" : t.stopped ? "stopped" : "waiting";
+}
+
 /* ---------------- Section ---------------- */
 
 /** Fills a fixed-height flex column (the Ask me <main>), so the page never scrolls.
     Before the first question: hero (flexes to fit) → cards → suggestions → chat box.
     Once a conversation starts, the hero gives its space to the conversation, which scrolls on its own. */
 export function AskDatags({ hero }: { hero?: React.ReactNode }) {
-  const [draft, setDraft] = useState<{ text: string } | undefined>();
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [draft, setDraft] = useState<{ text: string; send?: boolean } | undefined>();
+  const v2 = useV2();
+  // v2: the conversation is kept for the session, so it survives a change of page.
+  const [turns, setTurns] = useChatTurns<Turn>(v2);
   const nextId = useRef(0);
 
-  const ask = (q: string) => setDraft({ text: q });
+  // v2 (4.8): once a chat starts, the cards and suggestions fold behind one button.
+  const [showMore, setShowMore] = useState(false);
+  const moreId = useId();
+  const chatting = v2 && turns.length > 0;
+  const composer = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+
+  const ask = (q: string) => {
+    if (!v2) {
+      setDraft({ text: q });
+      return;
+    }
+    // v2 (4.5): a suggested question is sent on click. The button folds away with the rest, so focus moves to the
+    // message box, or to the conversation on touch screens, where focusing the box would open the keyboard.
+    setDraft({ text: q, send: true });
+    setShowMore(false);
+    window.setTimeout(() => {
+      if (window.matchMedia("(pointer: coarse)").matches) thread.current?.focus({ preventScroll: true });
+      else composer.current?.querySelector("textarea")?.focus({ preventScroll: true });
+    }, 60);
+  };
 
   const submit = async (value: string, _model: string, { signal }: { signal: AbortSignal }) => {
     const question = value.trim();
     if (!question) return;
-    const id = ++nextId.current;
+    const id = v2 ? nextTurnId(turns) : ++nextId.current;
     setTurns((t) => [...t, { id, question, answer: null }]);
     // Bring the new question into view above the pinned box.
     requestAnimationFrame(() => document.getElementById(`turn-${id}`)?.scrollIntoView({ behavior: "smooth", block: "end" }));
     try {
-      const answer = await askDatags(question, signal);
+      const answer = await askDatags(question, signal, { gaps: v2 });
       setTurns((t) => t.map((x) => (x.id === id ? { ...x, answer } : x)));
       requestAnimationFrame(() => document.getElementById(`turn-${id}`)?.scrollIntoView({ behavior: "smooth", block: "end" }));
     } catch (e) {
@@ -245,39 +351,87 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
     void submit(turn.question, MODELS[0].name, { signal: new AbortController().signal });
   };
 
+  const suggestions = (
+    <ul aria-label="Suggested questions" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+      {SUGGESTIONS.map((s) => (
+        <li key={s} className="shrink-0">
+          <button
+            type="button"
+            onClick={() => ask(s)}
+            className="min-h-10 whitespace-nowrap rounded-full border border-line-2 bg-surface px-4 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(18_17_24/0.02)] transition hover:border-action/40 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            {s}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <>
       {turns.length ? null : hero}
-      <Reveal i={1} className="shrink-0">
-        <section aria-label="Where you stand" className="mx-auto w-full max-w-[760px]">
-          <SummaryCards onAsk={ask} />
+      {/* The headline leaves with the hero; the page keeps a name. */}
+      {chatting ? <h1 className="sr-only">Ask me</h1> : null}
+      {chatting ? (
+        <div className="mx-auto flex w-full max-w-[760px] shrink-0 items-center justify-between gap-3 pt-4 max-lg:pt-14">
+          <button
+            type="button"
+            aria-expanded={showMore}
+            aria-controls={showMore ? moreId : undefined}
+            onClick={() => setShowMore((s) => !s)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-1 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
+          >
+            <CaretDownIcon className={cn("size-4 transition-transform", showMore && "rotate-180")} aria-hidden />
+            {showMore ? "Hide scores and suggestions" : "Scores and suggestions"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTurns([]);
+              setDraft(undefined);
+              setShowMore(false);
+              composer.current?.querySelector("textarea")?.focus({ preventScroll: true });
+            }}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line-2 bg-surface px-3.5 text-[13px] font-medium text-ink transition-colors hover:border-ink/30"
+          >
+            <ChatCircleDotsIcon className="size-4" aria-hidden />
+            New chat
+          </button>
+        </div>
+      ) : null}
+      {chatting && !showMore ? null : (
+      <Reveal i={1} className={cn("shrink-0", chatting && "pt-3")}>
+        <section aria-label="Where you stand" data-tour="score" className="mx-auto w-full max-w-[760px]">
+          {/* v2: keeps the outline h1 then h2 then h3 (the cards' names). */}
+          {v2 ? <h2 className="sr-only">Where you stand</h2> : null}
+          <div id={chatting ? moreId : undefined}>
+            {v2 ? <CompanyCards onAsk={ask} /> : <SummaryCards onAsk={ask} />}
+          </div>
         </section>
       </Reveal>
+      )}
 
       <section aria-label="Ask Datags" className={cn("mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-5", turns.length ? "min-h-0 flex-1" : "shrink-0")}>
+        {v2 ? <h2 className="sr-only">Ask Datags</h2> : null}
+        {v2 ? <ChatAnnouncer turns={turns} /> : null}
+        {/* v2: right after the cards, before a chat and inside the opened panel. */}
+        {v2 && !(chatting && !showMore) ? suggestions : null}
         {turns.length ? (
-          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-2 [scrollbar-width:thin]">
-            <Conversation turns={turns} onRetry={retry} />
+          <div
+            ref={thread}
+            // v2: scrolls from the keyboard, and takes focus after a suggestion is sent on a touch screen.
+            {...(v2 ? { tabIndex: 0, role: "region", "aria-label": "Chat messages" } : {})}
+            className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-2 [scrollbar-width:thin]"
+          >
+            <Conversation turns={turns} onRetry={retry} quietLoading={v2} />
           </div>
         ) : null}
-
-        <ul aria-label="Suggested questions" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
-          {SUGGESTIONS.map((s) => (
-            <li key={s} className="shrink-0">
-              <button
-                type="button"
-                onClick={() => ask(s)}
-                className="min-h-10 whitespace-nowrap rounded-full border border-line-2 bg-surface px-4 text-[13px] text-ink-2 shadow-[0_1px_2px_rgb(18_17_24/0.02)] transition hover:border-data/40 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
-              >
-                {s}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {v2 ? null : suggestions}
       </section>
 
       {/* Chat box at the bottom of the screen, fixed 760px width. */}
-      <div className="shrink-0 pb-4 pt-4 sm:pb-6">
+      <div ref={composer} className="shrink-0 pb-4 pt-4 sm:pb-6">
+        <div data-tour="composer" className="mx-auto w-full max-w-[760px]">
         <AI_Prompt
           className="mx-auto w-full max-w-[760px] py-0"
           models={MODELS}
@@ -286,8 +440,10 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
           commands={COMMANDS}
           placeholder="Ask about your company…"
           draft={draft}
+          hideSingleModel={v2}
           onSubmit={(value, model, { signal }) => submit(value, model, { signal })}
         />
+        </div>
       </div>
     </>
   );

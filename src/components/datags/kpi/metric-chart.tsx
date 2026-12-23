@@ -69,13 +69,16 @@ import { ProfitLossLine } from "@/components/charts/profit-loss-line";
 import { RingChart } from "@/components/charts/ring-chart";
 import { Ring } from "@/components/charts/ring";
 import { useRingStable } from "@/components/charts/ring-context";
-import { useChartStable, useYScale } from "@/components/charts/chart-context";
+import { useChartStable, useSettledYScale, useYScale } from "@/components/charts/chart-context";
 import { CaretDownIcon, ChartLineIcon, UserIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE, useDrawn } from "../report/financial-gap/motion";
 import { EmptyState, ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 import { ListPanel, PANEL, Tag } from "./chart-panels";
 import { pop } from "./chart-utils";
+import { useV2 } from "@/lib/v2";
+import { chartTable, describeTrend, type ChartTable } from "./chart-a11y";
+import { TableIcon } from "@phosphor-icons/react";
 
 export type ChartKind =
   | "bar"
@@ -119,6 +122,9 @@ const SPECS: Record<string, ChartSpec> = {
 };
 
 const ASPECT = "4.2 / 1";
+/** v2 (5.6): the plot's shape comes from the screen: close to square-ish on a phone, wide on a desktop. */
+const ASPECT_V2 = "var(--plot-aspect)";
+const PLOT_V2 = "[--plot-aspect:1.5/1] sm:[--plot-aspect:3.4/1]";
 
 /** Report palette: violet carries the data, coral marks losses and projections, dark violet draws references. */
 const P = "var(--color-data)";
@@ -132,6 +138,8 @@ const LINE_GLOW = { blur: 5, opacity: 0.35 };
 /** Quarter labels on the x-axis: three on a phone-width chart (they collided at six), six from 640px up. */
 const AXIS_LABELS = { base: 3, sm: 6 };
 const MARGIN = { top: 14, right: 10, bottom: 28, left: 10 };
+/** v2 (5.6): room for the value axis, and a gap so its lowest number clears the first quarter's label. */
+const MARGIN_V2 = { ...MARGIN, left: 40, right: 24, bottom: 40 };
 
 /** A breakdown slice's value: a percentage, or "2 of 2" when it counts out of something other than 100. */
 const sliceValue = (b: BreakdownSlice) => (b.maxValue === 100 ? `${b.value}%` : `${b.value} of ${b.maxValue}`);
@@ -219,7 +227,7 @@ function PaintDefs({ id }: { id: string }) {
 /** "Sample data" in the report's white read-out pill. */
 function SamplePill() {
   return (
-    <span className="inline-flex h-6 items-center rounded-full bg-raise px-2.5 text-[11px] font-medium text-ink-3 shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] ring-1 ring-ink/[0.04]">
+    <span data-tag className="inline-flex h-6 items-center rounded-full bg-raise px-2.5 text-[11px] font-medium text-ink-3 shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] ring-1 ring-ink/[0.04]">
       Sample data
     </span>
   );
@@ -252,9 +260,34 @@ function Frame({
   /** No caption line and no grey ground: a list chart that carries its own headings and boxes. */
   bare?: boolean;
 }) {
+  const v2 = useV2();
+  const [asTable, setAsTable] = useState(false);
+  const tableId = useId();
+  // A second chart of the same metric (its caption set, e.g. hires by department) tabulates its breakdown only.
+  const table = v2 ? chartTable(caption && metric.breakdown?.length && !metric.flow?.length ? { ...metric, series: [], forecast: [], flow: undefined } : metric) : null;
+  const spec = SPECS[metric.id] ?? { kind: "line" };
+  const srLabel = label ?? (v2 ? (describeTrend(metric, spec) ?? describe(metric)) : describe(metric));
+  const toggle = table ? (
+    <button
+      type="button"
+      data-chart-button
+      aria-pressed={asTable}
+      aria-controls={tableId}
+      onClick={() => setAsTable((v) => !v)}
+      className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line-2 bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:border-ink/30"
+    >
+      {asTable ? <ChartLineIcon className="size-3.5" aria-hidden /> : <TableIcon className="size-3.5" aria-hidden />}
+      {asTable ? "View as chart" : "View as table"}
+    </button>
+  ) : null;
   return (
     <figure className={cn("relative flex flex-col", !bare && "chart-ground chart-glow-marks rounded-[20px] p-4 sm:p-6")}>
-      {bare ? null : (
+      {/* v2 (2.10): the gradients are drawn once per chart, outside the chart/table toggle. A second chart of the same
+          metric (it has a caption) shares the first one's paints, so it doesn't draw them again. */}
+      {v2 && paints && !caption ? <PaintDefs id={paints.id} /> : null}
+      {bare ? (
+        toggle ? <div className="mb-3 flex justify-end">{toggle}</div> : null
+      ) : (
       <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-3">
         <span>
           {caption ?? (
@@ -264,19 +297,63 @@ function Frame({
             </>
           )}
         </span>
-        {metric.isSample ? <SamplePill /> : null}
+        <span className="flex items-center gap-2">
+          {metric.isSample ? <SamplePill /> : null}
+          {toggle}
+        </span>
       </figcaption>
       )}
-      {interactive ? (
-        <div>{children}</div>
+      {table && asTable ? (
+        <div id={tableId}>
+          <DataTable table={table} />
+        </div>
+      ) : interactive ? (
+        <div id={table ? tableId : undefined}>{children}</div>
       ) : (
-        <div role="img" aria-label={label ?? describe(metric)}>
-          {paints ? <PaintDefs id={paints.id} /> : null}
+        <div id={table ? tableId : undefined} role="img" aria-label={srLabel}>
+          {paints && !v2 ? <PaintDefs id={paints.id} /> : null}
           <div aria-hidden>{children}</div>
         </div>
       )}
-      {keys ? <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">{keys}</div> : null}
+      {keys && !(table && asTable) ? <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">{keys}</div> : null}
     </figure>
+  );
+}
+
+/** The chart's numbers as a real table (v2, "View as table"). Scrolls sideways on its own when it's wider than the card. */
+function DataTable({ table }: { table: ChartTable }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-line bg-surface" tabIndex={0} role="region" aria-label={table.caption}>
+      <table className="w-full border-collapse text-left text-sm">
+        <caption className="sr-only">{table.caption}</caption>
+        <thead>
+          <tr className="border-b border-line text-xs text-ink-3">
+            {table.head.map((h, i) => (
+              <th key={h + i} scope="col" className={cn("px-3 py-2.5 font-medium", table.numeric.includes(i) && "text-right")}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((r, ri) => (
+            <tr key={ri} className="border-b border-line last:border-0">
+              {r.map((c, ci) =>
+                ci === 0 ? (
+                  <th key={ci} scope="row" className="whitespace-nowrap px-3 py-2 font-normal text-ink">
+                    {c}
+                  </th>
+                ) : (
+                  <td key={ci} className={cn("tabular px-3 py-2 text-ink-2", table.numeric.includes(ci) && "text-right")}>
+                    {c}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -340,6 +417,38 @@ function TargetLine(props: { value: number }) {
   return <TargetRule {...props} />;
 }
 TargetLine.__isPostOverlay = true;
+
+/**
+ * v2 (5.6): a light value axis. Three or four round values with a hairline each, and a firmer line at zero when the
+ * chart goes below it. The unit is in the chart's caption, so the ticks are bare numbers.
+ */
+function ValueGrid() {
+  const { innerWidth } = useChartStable();
+  const y = useSettledYScale();
+  const [lo, hi] = y.domain();
+  return (
+    <g aria-hidden>
+      {y.ticks(4).map((t) => (
+        <line key={t} x1={0} x2={innerWidth} y1={y(t)} y2={y(t)} stroke={t === 0 && lo < 0 && hi > 0 ? "var(--color-ink-3)" : "var(--color-line)"} strokeWidth={1} />
+      ))}
+    </g>
+  );
+}
+/** The axis numbers. Drawn after the series, because bklit clips what it draws with them to the plot. */
+function ValueTicks() {
+  const y = useSettledYScale();
+  return (
+    <g aria-hidden className="tabular" fontSize={12} textAnchor="end" fill="var(--color-ink-3)">
+      {y.ticks(4).map((t) => (
+        <text key={t} x={-8} y={y(t)} dy="0.32em">
+          {t.toLocaleString("en-IN").replace("-", "−")}
+        </text>
+      ))}
+    </g>
+  );
+}
+ValueTicks.__isPostOverlay = true;
+const VALUE_AXIS = [<ValueGrid key="value-grid" />, <ValueTicks key="value-ticks" />];
 
 /** The cohort median: a thin grey dashed line, drawn above the bars like the target line but never in coral. */
 function MedianLine({ value }: { value: number }) {
@@ -494,6 +603,12 @@ export function MetricChart({
   const rows = useMemo(() => toTimeRows(metric.series), [metric.series]);
   const labels = useMemo(() => metric.series.map((p) => p.period), [metric.series]);
   const paints = usePaints();
+  const v2 = useV2();
+  const aspect = v2 ? ASPECT_V2 : ASPECT;
+  const plot = v2 ? PLOT_V2 : undefined;
+  const margin = v2 ? MARGIN_V2 : MARGIN;
+  const glow = LINE_GLOW;
+  const axis = v2 ? VALUE_AXIS : null;
 
   const hasData =
     metric.series.length > 0 || (metric.breakdown?.length ?? 0) > 0 || !!metric.founderFit || !!metric.criticalSkills?.length || !!metric.departments?.length || !!metric.flow?.length;
@@ -584,12 +699,13 @@ export function MetricChart({
         <BarChart
           data={barRows}
           xDataKey="name"
-          aspectRatio={byCategory.length ? "var(--plot-aspect)" : ASPECT}
-          className={byCategory.length ? "[--plot-aspect:2.2/1] sm:[--plot-aspect:4.2/1] lg:[--plot-aspect:2.6/1]" : undefined}
-          margin={MARGIN}
+          aspectRatio={byCategory.length ? "var(--plot-aspect)" : aspect}
+          className={byCategory.length ? (v2 ? "[--plot-aspect:1.5/1] sm:[--plot-aspect:3.4/1] lg:[--plot-aspect:2.2/1]" : "[--plot-aspect:2.2/1] sm:[--plot-aspect:4.2/1] lg:[--plot-aspect:2.6/1]") : plot}
+          margin={margin}
           barGap={0.4}
           valueDomainInclude={spec.target?.value ?? median?.value}
         >
+          {axis}
           <Bar dataKey="value" paintKey="paint" lineCap={4} minBarHeight={2} fadedOpacity={0.5} />
           {spec.target ? <TargetLine value={spec.target.value} /> : null}
           {median ? <MedianLine value={median.value} /> : null}
@@ -605,7 +721,7 @@ export function MetricChart({
     const categoryRows = [...byCategory].sort((x, y) => y.value - x.value).map((b) => ({ name: b.label, value: b.value }));
     const title = metric.breakdownTitle ?? "By category";
     return (
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className={cn("grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", v2 ? "gap-8" : "gap-3")}>
         {quarterly}
         <Frame
           metric={metric}
@@ -648,8 +764,9 @@ export function MetricChart({
           </>
         }
       >
-        <LineChart data={rows} aspectRatio={ASPECT} margin={{ ...MARGIN, bottom: 10 }} xDomain={xDomain} xDomainSlotCount={rows.length + ahead.length}>
-          <Line dataKey="value" stroke={P} strokeWidth={2.5} curve={curveMonotoneX} glow={LINE_GLOW} />
+        <LineChart data={rows} aspectRatio={aspect} className={plot} margin={{ ...margin, bottom: 10 }} xDomain={xDomain} xDomainSlotCount={rows.length + ahead.length}>
+          {axis}
+          <Line dataKey="value" stroke={P} strokeWidth={2.5} curve={curveMonotoneX} glow={glow} />
           {forecast.length ? (
             <ProjectionLine data={forecast} stroke={S} strokeDasharray="4 5" areaFill="gradient" areaColor={S} areaOpacity={0.12} showEndMarker />
           ) : null}
@@ -669,7 +786,8 @@ export function MetricChart({
           </>
         }
       >
-        <LineChart data={rows} aspectRatio={ASPECT} margin={MARGIN}>
+        <LineChart data={rows} aspectRatio={aspect} className={plot} margin={margin}>
+        {axis}
           {/* ProfitLossLine doesn't register a series, so the y-scale would default to 0–100 and
               clip the negative quarters. An invisible Line on the same key sizes the scale. */}
           <Line dataKey="value" stroke="transparent" strokeWidth={0} showHighlight={false} animate={false} />
@@ -688,7 +806,8 @@ export function MetricChart({
         metric={metric}
         keys={<Key swatch="target">{spec.band.label}</Key>}
       >
-        <AreaChart data={rows} aspectRatio={ASPECT} margin={MARGIN}>
+        <AreaChart data={rows} aspectRatio={aspect} className={plot} margin={margin}>
+          {axis}
           {targetZone(spec.band, { wash: false })}
           <Area dataKey="value" fill={P} fillOpacity={0.2} fadeBottom={100} stroke={P} strokeWidth={2.5} showHighlight={false} />
           <XAxis numTicks={AXIS_LABELS} tickMode="data" labels={labels} hoverEffect="none" />
@@ -703,9 +822,10 @@ export function MetricChart({
       metric={metric}
       keys={spec.band ? <Key swatch={zoneSwatch(spec.band)}>{spec.band.label}</Key> : undefined}
     >
-      <LineChart data={rows} aspectRatio={ASPECT} margin={MARGIN}>
+      <LineChart data={rows} aspectRatio={aspect} className={plot} margin={margin}>
+        {axis}
         {band}
-        <Line dataKey="value" stroke={P} strokeWidth={2.5} curve={curveMonotoneX} glow={LINE_GLOW} />
+        <Line dataKey="value" stroke={P} strokeWidth={2.5} curve={curveMonotoneX} glow={glow} />
         <XAxis numTicks={AXIS_LABELS} tickMode="data" labels={labels} hoverEffect="none" />
       </LineChart>
     </Frame>
@@ -908,7 +1028,7 @@ function SkillRow({ part, fit, open, onToggle, drawn, instant, delay }: { part: 
         aria-controls={panelId}
         onClick={onToggle}
         className={cn(
-          "grid w-full grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-x-3 gap-y-2 rounded-[10px] px-2 py-3 text-left outline-none transition-colors hover:bg-ink/[0.025] focus-visible:ring-2 focus-visible:ring-data/40 sm:gap-x-4",
+          "grid w-full grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-x-3 gap-y-2 rounded-[10px] px-2 py-3 text-left outline-none transition-colors hover:bg-ink/[0.025] focus-visible:ring-2 focus-visible:ring-action/40 sm:gap-x-4",
           SKILL_COLS,
         )}
       >
@@ -1040,7 +1160,7 @@ function FounderFitChart({ metric, fit }: { metric: MetricDTO; fit: FounderFitDT
           </ul>
         </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="nest-gap mt-3 grid gap-3 sm:grid-cols-2">
           {fit.founders.map((f, i) => (
             <FounderCard key={f.id} fit={fit} index={i} drawn={drawn} instant={instant} />
           ))}

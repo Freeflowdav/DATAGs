@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
+import { revealFold } from "@/lib/report-folds";
 
 /** Sticky header height + breathing room; sections scroll to just below this line. */
 export const SPY_OFFSET_DESKTOP = 104;
@@ -89,6 +90,7 @@ export function useScrollSpy(ids: readonly string[]) {
     (id: string, focusTarget = true) => {
       const el = document.getElementById(id);
       if (!el) return;
+      revealFold(el);
       setActiveId(id);
       lockUntil.current = Date.now() + (reduce ? 50 : 900);
       el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });

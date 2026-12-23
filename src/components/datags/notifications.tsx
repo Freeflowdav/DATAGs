@@ -54,13 +54,13 @@ export function NotificationsMenu() {
         aria-controls={panelId}
         aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}
         className={cn(
-          "glass-control relative grid size-10 place-items-center rounded-full text-ink transition hover:border-ink/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data",
+          "glass-control relative grid size-10 place-items-center rounded-full text-ink transition hover:border-ink/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
           open && "border-ink/30",
         )}
       >
         <BellIcon className="block size-4" aria-hidden />
         {unread ? (
-          <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-warn px-1 text-[10px] font-medium leading-none text-on-data ring-2 ring-raise">
+          <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-warn px-1 text-[10px] font-medium leading-none text-on-action ring-2 ring-raise">
             {unread}
           </span>
         ) : null}

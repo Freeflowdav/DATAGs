@@ -382,7 +382,7 @@ export function DirectorStep({ company, initial, onDone, onBack }: { company: Mo
               key={d.id}
               className={cn(
                 "flex cursor-pointer items-center gap-3.5 rounded-[14px] border px-4 py-3 transition-[border-color,background-color,box-shadow] duration-150",
-                on ? "border-data bg-data-50 shadow-[0_0_0_3px_var(--color-data-100)]" : "border-line bg-white hover:border-line-2 hover:bg-panel",
+                on ? "border-action bg-action-50 shadow-[0_0_0_3px_var(--color-action-100)]" : "border-line bg-white hover:border-line-2 hover:bg-panel",
               )}
             >
               <input
@@ -399,8 +399,8 @@ export function DirectorStep({ company, initial, onDone, onBack }: { company: Mo
               <span
                 aria-hidden
                 className={cn(
-                  "grid size-[18px] shrink-0 place-items-center rounded-full border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-data",
-                  on ? "border-data bg-data" : "border-line-2 bg-white",
+                  "grid size-[18px] shrink-0 place-items-center rounded-full border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action",
+                  on ? "border-action bg-action" : "border-line-2 bg-white",
                 )}
               >
                 {on ? <span className="size-1.5 rounded-full bg-white" /> : null}

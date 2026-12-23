@@ -107,13 +107,13 @@ export function BusinessStep({
                 key={b.id}
                 className={cn(
                   "relative flex cursor-pointer flex-col items-center rounded-[14px] border px-2 py-3 text-center transition-[border-color,background-color,box-shadow] duration-150",
-                  on ? "border-data bg-data-50 shadow-[0_0_0_3px_var(--color-data-100)]" : "border-line-2 bg-white hover:border-ink/25",
+                  on ? "border-action bg-action-50 shadow-[0_0_0_3px_var(--color-action-100)]" : "border-line-2 bg-white hover:border-ink/25",
                 )}
               >
                 <input type="radio" name="business" value={b.id} checked={on} onChange={() => setType(b.id)} className="peer sr-only" />
-                <span className={cn("text-[14.5px] font-medium tracking-[0.02em]", on ? "text-data-700" : "text-ink")}>{b.id}</span>
-                <span className={cn("mt-0.5 text-[12px]", on ? "text-data-700" : "text-ink-3")}>{b.hint}</span>
-                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[14px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-data" />
+                <span className={cn("text-[14.5px] font-medium tracking-[0.02em]", on ? "text-action-700" : "text-ink")}>{b.id}</span>
+                <span className={cn("mt-0.5 text-[12px]", on ? "text-action-700" : "text-ink-3")}>{b.hint}</span>
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[14px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action" />
               </label>
             );
           })}

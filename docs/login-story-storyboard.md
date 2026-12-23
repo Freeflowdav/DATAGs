@@ -24,9 +24,9 @@ Built in `src/components/register/login-story.tsx`, in three layers, back to fro
 
 ## The mark and the pills
 
-The DATAGs logo mark sits in the middle: its 5 × 5 grid of dots, shrinking to the right, inside four corner brackets.
-The dots are white. The brackets are a lighter tint of the logo's blue (#8E9BFF instead of #2F00FF) so they read on
-the haze. The mark is redrawn in code from measurements of the logo file, so it stays sharp at any size.
+The DATAGs logo mark sits in the middle, in the white version supplied for dark backgrounds: a grid of dots growing to
+the right, with two orbits crossing it. It comes as two pictures, the orbits and the dots
+(`src/assets/datags-mark-white-*.webp`), so each can build in on its own.
 
 Thirteen KPI pills are scattered around it at random-looking spots, each drifting slowly on its own. They're placed by
 hand so they never cover each other or anything step 4 adds.
@@ -55,7 +55,7 @@ The weak measure in step 4 also comes from Talent Pool:
 
 | Time | Step | What's on screen | Caption (placeholder) |
 |---|---|---|---|
-| 0.0 – 2.6 s | 1. Read | The mark builds in: its brackets slide in from the corners, then its dots pop in column by column. The pills fly out of it, blurred, to their spots. From 0.75 s the five live pills come into focus one by one, 0.15 s apart, alternating between the two KPIs (Adjusted revenue, Hiring velocity, Margins, Founder conviction, Cash conversion), and each one's green gauge fills. Small dots stream from every pill back into the mark, and at 1.3 s a light runs across its dots, left to right, as it reads them. | We read every measure in your filings and your team |
+| 0.0 – 2.6 s | 1. Read | The mark builds in: its orbits swing in, then its dots pop in column by column. The pills fly out of it, blurred, to their spots. From 0.75 s the five live pills come into focus one by one, 0.15 s apart, alternating between the two KPIs (Adjusted revenue, Hiring velocity, Margins, Founder conviction, Cash conversion), and each one's green gauge fills. Small dots stream from every pill back into the mark, and at 1.3 s a light runs across its dots, left to right, as it reads them. | We read every measure in your filings and your team |
 | 2.6 – 5.6 s | 2. Compare | The pills shrink and fade while the mark swells and fades into a rotating 3D sphere of lit glass: the cohort of similar startups inside it. The glass has a blue core, a bright fresnel edge, a reeded (fluted) texture and fine grain on its lit side, a soft caustic at the bottom, a blue bloom round it, and a rim and specular highlight over the cohort. Front points are white with a soft glow; points behind the glass's middle are pale blue. Smaller dust points fill the glass's inside so it reads full; they fade out as the sphere flattens, so only the 84 cohort points form step 3's ring. A glowing blue diamond labelled "You" sits inside. Three startups from round the world pop up on glass cards round the sphere, each tied by a thin line to its point. Then lines draw from "You" to its six nearest peers, and "You" pings twice. | We compare you with similar startups worldwide to see where you stand |
 | 5.6 – 6.8 s | 3. Score | The sphere flattens. Its points slide onto a ring and fade, the ring fills to 72%, and the number counts up from 0 to 72 with "out of 100" under it. | It all comes down to one score |
 | 6.8 – 11.3 s | 4. Improve | The ring shrinks to the centre and the pills come back around it, dimmed. A weak measure slides out of the Hiring velocity pill, orange, and the fix appears under it. A pointer ticks the fix, a large green check bursts open, and the gain flows through the measure into the score. | Do what your report suggests, and watch your score rise |

@@ -2,7 +2,8 @@
   Building blocks shared by the Financial gap sections: provenance, chart data tables, headings, and the
   bar that draws in (see motion.ts for the timing rules).
 */
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useContext, useId, type CSSProperties, type ReactNode } from "react";
+import { InFold } from "./fold-context";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { Confidence, Provenance, SourceKind } from "@/data/report";
@@ -10,6 +11,12 @@ import { DRAW, EASE } from "./motion";
 
 const SOURCE_LABEL: Record<SourceKind, string> = { filed: "Filed", inferred: "Inferred", deck: "Deck" };
 const CONFIDENCE_LABEL: Record<Confidence, string> = { high: "high confidence", medium: "medium confidence", low: "low confidence" };
+/** v2 (5.8): each source on its own, in a few words. */
+export const SOURCE_MEANING: Record<SourceKind, string> = {
+  filed: "Your MCA filings",
+  inferred: "Calculated from your filings",
+  deck: "Your pitch deck",
+};
 export const SOURCE_DEFINITION =
   "Filed = from statutory filings. Inferred = calculated by DATAgs from filed figures. Deck = from the founder's pitch deck.";
 
@@ -22,7 +29,7 @@ export function SourceTag({ source, align = "start" }: { source: SourceKind; ali
       <button
         type="button"
         aria-describedby={tipId}
-        className="cursor-help rounded-sm text-xs font-medium text-ink-2 underline decoration-ink-3 decoration-dotted underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+        className="cursor-help rounded-sm text-xs font-medium text-ink-2 underline decoration-ink-3 decoration-dotted underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         {SOURCE_LABEL[source]}
       </button>
@@ -37,6 +44,16 @@ export function SourceTag({ source, align = "start" }: { source: SourceKind; ali
       >
         {SOURCE_DEFINITION}
       </span>
+    </span>
+  );
+}
+
+/** v2 (5.8): the same word as a plain tag, for rows where a tooltip would be cut off or repeat down the page. */
+export function SourceLabel({ source }: { source: SourceKind }) {
+  return (
+    <span data-tag title={SOURCE_DEFINITION} className="whitespace-nowrap text-xs">
+      <span className="sr-only">Source: </span>
+      {SOURCE_LABEL[source]}
     </span>
   );
 }
@@ -83,6 +100,14 @@ export function SrTable({ caption, head, rows }: { caption: string; head: string
  * a two-digit index, a tight display title and the coral asterisk that marks every section.
  */
 export function BlockTitle({ id, children, sub, index }: { id?: string; children: ReactNode; sub?: ReactNode; index?: number }) {
+  if (useContext(InFold)) {
+    return (
+      <>
+        <span id={id} className="sr-only">{children}</span>
+        {sub ? <p className="max-w-[68ch] text-sm leading-[1.55] text-ink-2">{sub}</p> : null}
+      </>
+    );
+  }
   return (
     <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[36px_minmax(0,1fr)]">
       <span aria-hidden className="tabular text-[13px] font-medium text-ink-3 sm:pt-[7px]">
@@ -91,7 +116,7 @@ export function BlockTitle({ id, children, sub, index }: { id?: string; children
       <div className="min-w-0">
         <h3 id={id} className="text-balance text-[21px] font-medium leading-[1.2] tracking-[-0.025em] text-ink sm:text-[24px]">
           {children}
-          <span aria-hidden className="ml-1 align-top text-[0.8em] text-data-2">*</span>
+          <span aria-hidden className="dg-asterisk ml-1 align-top text-[0.8em] text-data-2">*</span>
         </h3>
         {sub ? <p className="mt-2 max-w-[68ch] text-sm leading-[1.55] text-ink-2">{sub}</p> : null}
       </div>
@@ -107,7 +132,7 @@ export function ChartFrame({ children, className }: { children: ReactNode; class
 /** "Label | value" in a white pill, the read-out row above a chart. */
 export function StatPill({ label, value, tone = "data" }: { label: string; value: ReactNode; tone?: "data" | "warn" | "ink" }) {
   return (
-    <span className="inline-flex h-8 items-center gap-2 rounded-full bg-surface px-3 text-xs text-ink sm:h-9 sm:gap-2.5 sm:px-4 sm:text-[13px] shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] ring-1 ring-ink/[0.04]">
+    <span data-pill="readout" className="inline-flex h-8 items-center gap-2 rounded-full bg-surface px-3 text-xs text-ink sm:h-9 sm:gap-2.5 sm:px-4 sm:text-[13px] shadow-[0_1px_2px_rgb(18_17_24/0.03),0_4px_12px_-4px_rgb(18_17_24/0.05)] ring-1 ring-ink/[0.04]">
       {label}
       <span aria-hidden className="h-3.5 w-px bg-line-2" />
       <span className={cn("tabular font-medium", tone === "data" ? "text-data" : tone === "warn" ? "text-data-2-ink" : "text-ink")}>{value}</span>

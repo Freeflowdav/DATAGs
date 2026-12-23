@@ -10,6 +10,7 @@
   The rows come from the payload as given; don't hard-code a fix. Pending data engineering.
 */
 import { useId } from "react";
+import { useV2 } from "@/lib/v2";
 import { cn } from "@/lib/utils";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatLakhValue, lakhToRupees } from "@/lib/format-inr";
@@ -20,6 +21,7 @@ import { Pictogram } from "./pictogram";
 
 export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; index?: number; anchorId?: string }) {
   const titleId = useId();
+  const v2 = useV2();
   const { ref, drawn, instant } = useDrawn<HTMLOListElement>();
   const rows = gap.waterfall;
   const max = Math.max(...rows.map((r) => Math.max(r.startLakh, r.endLakh)));
@@ -38,10 +40,16 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
       {/* The chart and the pictogram share one neutral panel; the pictogram sits on white inside it. */}
       <ChartFrame className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_212px] lg:items-start lg:gap-10">
       <div className="flex min-w-0 flex-col gap-4">
+      {/* v2: role="img" moves to a wrapper, because an <ol> with role="img" leaves its <li>s without a list. */}
+      <div
+        role={v2 ? "img" : undefined}
+        aria-label={v2 ? `Waterfall: ${rows.map((r) => `${r.label} ${formatLakhValue(r.valueLakh)}`).join(", ")} lakh rupees.` : undefined}
+      >
       <ol
         ref={ref}
-        role="img"
-        aria-label={`Waterfall: ${rows.map((r) => `${r.label} ${formatLakhValue(r.valueLakh)}`).join(", ")} lakh rupees.`}
+        role={v2 ? undefined : "img"}
+        aria-hidden={v2 ? true : undefined}
+        aria-label={v2 ? undefined : `Waterfall: ${rows.map((r) => `${r.label} ${formatLakhValue(r.valueLakh)}`).join(", ")} lakh rupees.`}
         className="flex flex-col gap-3 sm:gap-2"
       >
         {rows.map((r, i) => {
@@ -82,6 +90,7 @@ export function CostWaterfall({ gap, index, anchorId }: { gap: FinancialGap; ind
           );
         })}
       </ol>
+      </div>
       <SrTable
         caption="Where FY25 revenue went, ₹ lakh"
         head={["Line", "From", "To", "Value"]}

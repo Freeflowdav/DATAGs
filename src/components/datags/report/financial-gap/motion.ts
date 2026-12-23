@@ -2,7 +2,8 @@
   Motion for the Financial gap section: one easing, two durations, transform/opacity/clip-path only.
   Bars draw in once when they scroll into view; with prefers-reduced-motion everything is instant.
 */
-import { useRef } from "react";
+import { useContext, useRef } from "react";
+import { InFold } from "./fold-context";
 import { useInView, useReducedMotion } from "motion/react";
 
 /** Exponential ease-out, shared with the rest of the portal (primitives.tsx). */
@@ -17,5 +18,7 @@ export function useDrawn<T extends Element>() {
   const ref = useRef<T>(null);
   const seen = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   const reduce = useReducedMotion();
-  return { ref, drawn: seen || Boolean(reduce), instant: Boolean(reduce) };
+  const folded = useContext(InFold);
+  const instant = Boolean(reduce) || folded;
+  return { ref, drawn: seen || instant, instant };
 }

@@ -56,7 +56,7 @@ function ActionCard({ kpiId, action, defaultOpen, targeted }: { kpiId: string; a
       aria-current={targeted ? "true" : undefined}
       className={cn(
         "scroll-mt-28 rounded-[20px] border bg-surface outline-none transition-colors duration-500",
-        targeted ? "border-data/20 bg-data-50" : "border-line",
+        targeted ? "border-action/20 bg-action-50" : "border-line",
       )}
     >
       <button
@@ -64,7 +64,7 @@ function ActionCard({ kpiId, action, defaultOpen, targeted }: { kpiId: string; a
         aria-expanded={open}
         aria-controls={bodyId}
         onClick={() => setOpen((v) => !v)}
-        className="grid w-full grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-4 rounded-[20px] p-5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-data"
+        className="grid w-full grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-4 rounded-[20px] p-5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action"
       >
         <RankBadge n={action.rank} />
         <span className="min-w-0">
@@ -101,7 +101,7 @@ function ActionCard({ kpiId, action, defaultOpen, targeted }: { kpiId: string; a
                     type="checkbox"
                     checked={done[i]}
                     onChange={() => toggleStep(i)}
-                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-data focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                   />
                   <label htmlFor={id} className={cn("max-w-[68ch] cursor-pointer text-[13px] leading-[1.5]", done[i] ? "text-ink-3 line-through decoration-ink-3" : "text-ink")}>
                     {step}

@@ -14,6 +14,7 @@ import NumberFlow from "@number-flow/react";
 import { AnimatePresence, motion } from "motion/react";
 import { CaretDownIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { useV2 } from "@/lib/v2";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatPct, lakhToRupees } from "@/lib/format-inr";
 import { BlockTitle, ChartFrame, Caption, SourceTag, SrTable, StatPill } from "./shared";
@@ -27,6 +28,8 @@ const round100 = (rupees: number) => Math.round(rupees / 100) * 100;
 const span = (from: number, to: number) => `inset(0 ${100 - to}% 0 ${from}% round 10px)`;
 
 export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: FinancialGap; readOnly?: boolean; index?: number; anchorId?: string }) {
+  // v2 (2.11): the two figures change in place as the slider moves; they never roll.
+  const v2 = useV2();
   const { breakEven: be } = gap;
   const [loss, setLoss] = useState(0);
   // After the first slider move, segments follow the slider quickly instead of replaying the entrance.
@@ -106,7 +109,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
             {s.below ? (
               <motion.div
                 key="shortfall"
-                className="hatch absolute inset-y-0 rounded-[4px] border-2 border-data-2-ink text-data-2"
+                className="hatch hatch-meaning absolute inset-y-0 rounded-[4px] border-2 border-data-2-ink text-data-2"
                 style={{ left: `${p(s.revenueLakh)}%`, right: `${100 - p(beLakh)}%` }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -147,7 +150,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink-2">
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-ghost size-2.5 rounded-[3px]" />Revenue up to break-even</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="bar-glow size-2.5 rounded-[3px]" />Cushion</span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch size-2.5 rounded-[3px] border border-data-2-ink text-data-2" />Shortfall</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="hatch hatch-meaning size-2.5 rounded-[3px] border border-data-2-ink text-data-2" />Shortfall</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-3 border-l-2 border-dashed border-data-700" />Break-even</span>
       </div>
 
@@ -170,7 +173,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
               setLoss(Number(e.target.value));
             }}
             aria-valuetext={formatINR(loss)}
-            className="h-2 w-full cursor-pointer accent-data focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-data"
+            className="h-2 w-full cursor-pointer accent-action focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action"
           />
           <div className="tabular flex justify-between text-[11px] text-ink-3" aria-hidden>
             <span>{formatINR(0)}</span>
@@ -186,6 +189,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
               <NumberFlow
                 className="tabular text-[20px] font-medium tracking-[-0.02em] text-ink"
                 value={Number(s.revenueLakh.toFixed(2))}
+                animated={!v2}
                 prefix="₹"
                 suffix="L"
                 locales="en-IN"
@@ -197,6 +201,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
               <NumberFlow
                 className={cn("tabular text-[20px] font-medium tracking-[-0.02em]", oi < 0 ? "text-data-2-ink" : "text-ink")}
                 value={Math.abs(oi)}
+                animated={!v2}
                 prefix={oi < 0 ? "−₹" : "₹"}
                 locales="en-IN"
                 format={{ maximumFractionDigits: 0 }}
@@ -234,7 +239,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
           aria-expanded={showMaths}
           aria-controls={mathsId}
           onClick={() => setShowMaths((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-full text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] transition-colors hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data"
+          className="inline-flex items-center gap-1.5 rounded-full text-[13px] font-medium text-ink underline decoration-line-2 underline-offset-[5px] transition-colors hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           <CaretDownIcon aria-hidden className={cn("size-3.5 transition-transform", showMaths && "rotate-180")} />
           Show the maths

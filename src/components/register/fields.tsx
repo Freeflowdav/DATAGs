@@ -16,10 +16,10 @@ import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from
 import { CaretDownIcon, CheckIcon, InfoIcon, LockSimpleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
-export const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-data";
+export const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-action";
 
 export const INPUT =
-  "h-11 w-full rounded-[12px] border border-line-2 bg-white px-3.5 text-[14px] text-ink caret-data outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3/75 hover:border-ink/25 focus:border-data focus:shadow-[0_0_0_3px_var(--color-data-100)] aria-[invalid=true]:border-neg aria-[invalid=true]:focus:shadow-[0_0_0_3px_rgb(179_38_30/0.12)] disabled:cursor-not-allowed disabled:bg-sunk disabled:text-ink-3";
+  "h-11 w-full rounded-[12px] border border-line-2 bg-white px-3.5 text-[14px] text-ink caret-action outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3/75 hover:border-ink/25 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-100)] aria-[invalid=true]:border-neg aria-[invalid=true]:focus:shadow-[0_0_0_3px_rgb(179_38_30/0.12)] disabled:cursor-not-allowed disabled:bg-sunk disabled:text-ink-3";
 
 export function Field({
   label,
@@ -107,7 +107,7 @@ export function Checkbox({
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={invalid || undefined}
-          className="peer size-[18px] cursor-pointer appearance-none rounded-[5px] border border-line-2 bg-white transition-colors hover:border-ink/30 checked:border-data checked:bg-data focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-data aria-[invalid=true]:border-neg"
+          className="peer size-[18px] cursor-pointer appearance-none rounded-[5px] border border-line-2 bg-white transition-colors hover:border-ink/30 checked:border-action checked:bg-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-[invalid=true]:border-neg"
         />
         <CheckIcon weight="bold" className="pointer-events-none absolute size-3 text-white opacity-0 transition-opacity peer-checked:opacity-100" aria-hidden />
       </span>
@@ -160,7 +160,7 @@ export function TextButton({ tone, className, ...props }: ComponentPropsWithoutR
       {...props}
       className={cn(
         "inline-flex min-h-9 items-center gap-1.5 rounded-full text-[13.5px] font-medium transition-colors duration-150",
-        tone === "accent" ? "text-data hover:text-data-700" : "text-ink-2 hover:text-ink",
+        tone === "accent" ? "text-action hover:text-action-700" : "text-ink-2 hover:text-ink",
         FOCUS,
         className,
       )}
@@ -173,9 +173,9 @@ export function Notice({ tone = "error", title, children, action }: { tone?: "er
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("flex items-start gap-2.5 rounded-[14px] border px-3.5 py-3", tone === "error" ? "border-neg/20 bg-[#fdf2f1]" : "border-data-100 bg-data-50")}
+      className={cn("flex items-start gap-2.5 rounded-[14px] border px-3.5 py-3", tone === "error" ? "border-neg/20 bg-[#fdf2f1]" : "border-action-100 bg-action-50")}
     >
-      <Icon className={cn("mt-px size-4 shrink-0", tone === "error" ? "text-neg" : "text-data")} aria-hidden />
+      <Icon className={cn("mt-px size-4 shrink-0", tone === "error" ? "text-neg" : "text-action")} aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-medium text-ink">{title}</p>
         {children ? <div className="mt-0.5 text-[12.5px] leading-relaxed text-ink-2">{children}</div> : null}
@@ -199,4 +199,4 @@ export function DemoHint({ children }: { children: ReactNode }) {
   return <p className="rounded-[10px] border border-dashed border-line-2 px-3 py-2 text-sm leading-[1.6] text-ink-3">{children}</p>;
 }
 
-export const INLINE_LINK = "font-medium text-data underline decoration-data-300 underline-offset-[4px] transition-colors hover:decoration-data";
+export const INLINE_LINK = "font-medium text-action underline decoration-action-300 underline-offset-[4px] transition-colors hover:decoration-action";

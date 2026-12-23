@@ -8,6 +8,8 @@ import { groupAccent, type GroupAccent } from "@/config/group-accents";
 import { ChangeIndicator, HealthBadge } from "./change";
 import { splitFigure } from "@/lib/figure";
 import { MetricChart } from "./metric-chart";
+import { SourceTag } from "../report/financial-gap/shared";
+import { useV2 } from "@/lib/v2";
 import { ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 
 /** The cohort median, as a fact beside the value: a reference, so it's never coloured as met or missed. */
@@ -29,7 +31,7 @@ export function MetricNotes({ notes, className }: { notes: NonNullable<MetricDTO
   return (
     <ul className={cn("flex flex-col gap-2", className)}>
       {notes.map((n) => (
-        <li key={n.title} className="rounded-xl bg-sunk px-4 py-3 text-[13px] leading-[1.55] text-ink-2">
+        <li key={n.title} className="nest nest-flush rounded-xl bg-sunk px-4 py-3 text-[13px] leading-[1.55] text-ink-2">
           <p className="font-medium text-ink">{n.title}</p>
           <p className="mt-0.5 max-w-[80ch]">{n.body}</p>
         </li>
@@ -100,6 +102,7 @@ export function MetricSection({
   const titleId = `${id}-title`;
   // Current, change (when there is one) and the target or cohort median: under the title, or beside it when compact.
   const loading = state === "loading";
+  const v2 = useV2();
   const facts = (
     <>
       {/* The current value leads: the largest figure, on its own line on a phone. */}
@@ -107,7 +110,17 @@ export function MetricSection({
         label="Current"
         className="col-span-2 sm:col-span-1"
         value={loading ? <Skeleton className="h-8 w-24" /> : empty ? <span className="text-[32px] leading-none text-ink-3">—</span> : <Figure display={metric.value.display} size="lead" />}
-        note={!empty && !loading ? metric.value.note : undefined}
+        note={
+          empty || loading ? undefined : v2 && metric.source ? (
+            // v2 (5.8): where the figure comes from, right under it.
+            <>
+              {metric.value.note ? `${metric.value.note} · ` : null}
+              <SourceTag source={metric.source} />
+            </>
+          ) : (
+            metric.value.note
+          )
+        }
       />
       {/* No change to report (no earlier figure yet): leave the fact out rather than show a dash. */}
       {loading || empty || metric.change ? (
@@ -143,7 +156,7 @@ export function MetricSection({
       aria-labelledby={titleId}
       tabIndex={-1}
       aria-busy={state === "loading" || undefined}
-      className="scroll-mt-[156px] p-6 outline-none focus-visible:ring-2 focus-visible:ring-data/40 sm:p-8 xl:scroll-mt-[104px]"
+      className="scroll-mt-[156px] p-6 outline-none focus-visible:ring-2 focus-visible:ring-action/40 sm:p-8 xl:scroll-mt-[104px]"
     >
       <div className={cn("flex flex-wrap items-start justify-between", compact ? "gap-x-10 gap-y-5" : "gap-3")}>
         {/* The report's block heading: a two-digit index, a display title and the coral asterisk. */}
@@ -157,7 +170,7 @@ export function MetricSection({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <h3 id={titleId} className="text-balance text-[19px] font-medium leading-[1.2] text-ink sm:text-[21px]">
                 {metric.name}
-                <span aria-hidden className="ml-1 align-top text-[0.8em] text-data-2">*</span>
+                <span aria-hidden className="dg-asterisk ml-1 align-top text-[0.8em] text-data-2">*</span>
               </h3>
               {state === "loading" ? <Skeleton className="h-5 w-16 rounded-full" /> : state === "error" || (observed && !empty) ? null : <HealthBadge tone={empty ? "not_scored" : metric.status.tone} label={empty ? "Not scored" : metric.status.label} />}
             </div>
@@ -197,7 +210,7 @@ export function MetricSection({
       )}
       {state === "loading" ? <LoadingLabel>Loading {metric.name}</LoadingLabel> : null}
       {state !== "loading" && state !== "error" && metric.unavailableReason ? (
-        <p className="mt-4 rounded-xl bg-sunk px-3.5 py-2.5 text-[13px] text-ink-2">{metric.unavailableReason}</p>
+        <p className="nest nest-flush mt-4 rounded-xl bg-sunk px-3.5 py-2.5 text-[13px] text-ink-2">{metric.unavailableReason}</p>
       ) : null}
     </Card>
   );

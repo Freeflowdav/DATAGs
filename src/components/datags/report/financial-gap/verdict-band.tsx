@@ -80,6 +80,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
         <div className="flex flex-col items-start">
           <motion.p
             {...enter(0)}
+            data-pill="status"
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-full pl-2 pr-3 text-[13px] font-medium",
               profitable ? "bg-data-50 text-data ring-1 ring-inset ring-data-200" : "bg-data-2-soft text-data-2-ink ring-1 ring-inset ring-data-2/30",
@@ -129,6 +130,7 @@ export function VerdictBand({ gap, titleId }: { gap: FinancialGap; titleId?: str
               {f.value}
               {f.badge ? (
                 <span
+                  data-pill="status"
                   className={cn(
                     "inline-flex h-6 items-center gap-1 rounded-full pl-1.5 pr-2.5 text-xs tracking-normal",
                     f.badge === "profit" ? "bg-data-50 text-data" : "bg-data-2-soft text-data-2-ink",

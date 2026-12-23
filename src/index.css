@@ -51,6 +51,18 @@
   --color-glow-base: var(--color-data-700);
   --color-glow-tip: var(--color-data-300);
 
+  /* Actions, selection and focus. The same violet as the data until the review switch (v2, 5.3) gives it its own value. */
+  --color-action: var(--color-data);
+  --color-on-action: var(--color-on-data);
+  --color-action-50: var(--color-data-50);
+  --color-action-100: var(--color-data-100);
+  --color-action-200: var(--color-data-200);
+  --color-action-300: var(--color-data-300);
+  --color-action-400: var(--color-data-400);
+  --color-action-600: var(--color-data-600);
+  --color-action-700: var(--color-data-700);
+  --color-action-800: var(--color-data-800);
+
   /* Secondary (warm coral), the complement of the violet. Charts only, used sparingly:
      targets, goal lines, the forecast path and below-zero values. Text uses the -ink shade (4.5:1 on white). */
   --color-data-2: #e8633a;
@@ -82,6 +94,12 @@
   --color-na: #67647a;
   /* Pale red behind error states. */
   --color-neg-soft: #fdeeec;
+  /* Score bands (v2): each at 3:1 or more on the surface; Critical is the most urgent, not the faintest. */
+  --color-band-strong: var(--color-data-700);
+  --color-band-healthy: var(--color-data);
+  --color-band-developing: var(--color-ink-3);
+  --color-band-weak: var(--color-warn);
+  --color-band-critical: var(--color-neg);
   /* Score-band text for "Critical" and "Developing" pills, each 4.5:1 on white and on its own 9% tint. */
   --color-critical: #a8321c;
   --color-developing: #7a6400;
@@ -308,7 +326,7 @@
   }
 }
 
-::selection { background: var(--color-data); color: var(--color-on-data); }
+::selection { background: var(--color-action); color: var(--color-on-action); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -651,7 +669,7 @@
   }
   /* One clear keyboard focus ring everywhere; components can still set their own. */
   :focus-visible {
-    outline: 2px solid var(--color-data);
+    outline: 2px solid var(--color-action);
     outline-offset: 2px;
   }
 }
@@ -679,7 +697,7 @@
     transform: translateY(1px) scale(0.985);
   }
   .btn-ink:focus-visible {
-    outline: 2px solid var(--color-data);
+    outline: 2px solid var(--color-action);
     outline-offset: 3px;
   }
   .btn-ink:disabled:not([aria-busy="true"]) {
@@ -781,4 +799,142 @@
 .theme-switching,
 .theme-switching * {
   transition: none !important;
+}
+
+/* ---------- Review switch (v2): December 2026 accessibility and UX pass ----------
+   Every rule here applies only while <html data-v2> is set by src/lib/v2.ts. Unlayered, so it wins over utilities. */
+
+/* 1.1 The sidebar and the mobile drawer are solid, so page text never shows through the labels. */
+html[data-v2] .nav-solid {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-v2] .nav-solid.nav-floating {
+  box-shadow: 0 18px 44px -18px rgb(18 17 24 / 0.32), 0 2px 6px rgb(18 17 24 / 0.08) !important;
+}
+html[data-v2].dark .nav-solid.nav-floating {
+  box-shadow: 0 18px 44px -18px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4) !important;
+}
+
+/* 2.6 No unexplained asterisks after headings. */
+html[data-v2] .dg-asterisk { display: none; }
+
+/* 2.8 Text links are at least 24px tall, so they are easy to hit. */
+html[data-v2] .text-link { min-height: 24px; }
+
+/* ---------- v2, Stage 5: visual clean-up ---------- */
+
+/* 5.3 Two violets with two jobs. --color-action is what you can press, what is selected and what has focus.
+   --color-data stays the charts' colour. Every step derives from the base, in both themes. */
+html[data-v2] {
+  --color-action: #3a2fb0;
+  --color-on-action: #ffffff;
+  --color-action-50: color-mix(in oklab, var(--color-action) 7%, white);
+  --color-action-100: color-mix(in oklab, var(--color-action) 14%, white);
+  --color-action-200: color-mix(in oklab, var(--color-action) 28%, white);
+  --color-action-300: color-mix(in oklab, var(--color-action) 46%, white);
+  --color-action-400: color-mix(in oklab, var(--color-action) 70%, white);
+  --color-action-600: color-mix(in oklab, var(--color-action) 80%, black);
+  --color-action-700: color-mix(in oklab, var(--color-action) 62%, black);
+  --color-action-800: color-mix(in oklab, var(--color-action) 45%, black);
+}
+html[data-v2].dark {
+  --color-action: #bdb5ff;
+  --color-on-action: #0e0d12;
+  --color-action-50: color-mix(in oklab, var(--color-action) 10%, var(--color-surface));
+  --color-action-100: color-mix(in oklab, var(--color-action) 17%, var(--color-surface));
+  --color-action-200: color-mix(in oklab, var(--color-action) 28%, var(--color-surface));
+  --color-action-300: color-mix(in oklab, var(--color-action) 46%, var(--color-surface));
+  --color-action-400: color-mix(in oklab, var(--color-action) 70%, var(--color-surface));
+  --color-action-600: color-mix(in oklab, var(--color-action) 82%, white);
+  --color-action-700: color-mix(in oklab, var(--color-action) 66%, white);
+  --color-action-800: color-mix(in oklab, var(--color-action) 50%, white);
+}
+
+/* 5.1 Fewer cards inside cards. A chart sits straight on its card. `nest` marks a box inside a card that loses its
+   box; `nest-rule` keeps one hairline above it, to separate it from what comes before. */
+html[data-v2] .chart-ground {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+html[data-v2] .nest {
+  background: none;
+  border-width: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+html[data-v2] .nest-flush { padding-block: 0; }
+html[data-v2] .nest-gap { gap: 32px 48px; }
+html[data-v2] .bar-label { background: var(--color-surface); box-shadow: none; border-radius: 0; }
+html[data-v2] .nest-rule { border-top: 1px solid var(--color-line-2); }
+
+/* 5.2 No sparkle dots, glows or decorative hatching. The hatch stays where it means something (the shortfall). */
+html[data-v2] .hatch:not(.hatch-meaning) {
+  background-image: none;
+  background-color: currentColor;
+}
+
+/* 5.4 Four kinds of small element, four shapes. Buttons are bordered pills. Filters are square-cornered and fill when
+   chosen (MetricsLibrary). A status is a dot and a word with no box. A tag is a small grey label with no dot. */
+html[data-v2] [data-chart-button] { border-radius: 9999px; padding-inline: 12px; }
+html[data-v2] [data-pill] {
+  border-width: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+html[data-v2] :is([data-pill="accent"], [data-tag]) {
+  border-width: 0;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--color-ink) 7%, transparent);
+  box-shadow: none;
+  color: var(--color-ink-2);
+  padding: 2px 8px;
+}
+html[data-v2] [data-pill="accent"] > span:first-child { display: none; }
+
+/* 5.5 Two small sizes: 14px for anything read as text, 12px as the floor for labels and notes. */
+html[data-v2] :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\]) { font-size: 12px; }
+html[data-v2] :is(.text-\[12\.5px\], .text-\[13px\], .text-\[13\.5px\]) { font-size: 14px; }
+
+/* v2 (2.11): with reduced motion asked for, CSS animations and transitions finish at once and nothing loops.
+   Motion components follow the same setting through MotionConfig in App.tsx. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-v2] *,
+  html[data-v2] *::before,
+  html[data-v2] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html[data-v2] { scroll-behavior: auto !important; }
+}
+
+/* 4.12 Printing the report: every closed part is included, and the app around the report is left out. In the base
+   layer because Tailwind hides [hidden] there with !important, which an unlayered rule can't override. */
+@layer base {
+  @media print {
+    html[data-v2] [data-report] [hidden]:not([aria-hidden="true"]) { display: block !important; }
+    html[data-v2] [data-report] .flex[hidden] { display: flex !important; }
+    html[data-v2] [data-report] .grid[hidden] { display: grid !important; }
+  }
+}
+@media print {
+  html[data-v2] [data-print-hide],
+  html[data-v2] .nav-solid,
+  html[data-v2] header.sticky { display: none !important; }
+  html[data-v2],
+  html[data-v2] body { background: #fff; }
+  html[data-v2] * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html[data-v2] [data-fold] h3 { break-after: avoid; }
+  html[data-v2] .chart-ground,
+  html[data-v2] [data-report] li:not(:has(li)) { break-inside: avoid; }
+  /* Entrance fades may be part-way, or not started, when the page is printed. */
+  html[data-v2] [data-report] [style*="opacity"] { opacity: 1 !important; }
 }

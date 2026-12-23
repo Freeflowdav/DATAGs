@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f7fb" />
+    <!-- The mark. White where the browser itself is dark; this follows the device, not the theme picked in Datags. -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
       /* The theme before the first paint, so a dark visit never flashes white. Registration is light only.
          Keep the key, default and colours in step with src/lib/theme.ts. */

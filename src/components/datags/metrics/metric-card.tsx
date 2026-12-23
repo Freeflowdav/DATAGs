@@ -22,6 +22,9 @@ import type { GroupAccent } from "@/config/group-accents";
 import type { MetricDTO } from "@/data/mock/kpi-api";
 import { ChangeIndicator, HealthBadge } from "../kpi/change";
 import { MetricChart } from "../kpi/metric-chart";
+import { useV2 } from "@/lib/v2";
+import { SOURCE_MEANING, SourceLabel } from "../report/financial-gap/shared";
+import { describeTrend } from "../kpi/chart-a11y";
 import { MedianFact, MetricNotes } from "../kpi/metric-section";
 import { HueTile, MiniBars, ScoreBar, Sparkline } from "./graphics";
 import { metricIcon } from "./metric-icons";
@@ -73,6 +76,7 @@ export function MetricCard({
   query: string;
 }) {
   const reduce = useReducedMotion();
+  const v2 = useV2();
   const bodyId = useId();
   const titleId = `${metricAnchor(metric)}-title`;
   const scored = metric.value.raw !== null;
@@ -86,9 +90,12 @@ export function MetricCard({
     ) : metric.breakdown?.length ? (
       <MiniBars slices={metric.breakdown} />
     ) : null;
+  // v2: the mini chart says its trend to screen readers; the full chart and its table open with the card.
+  const trendText = v2 && graphic ? describeTrend(metric, {}) : null;
   const trend = graphic ? (
     <span className="flex flex-col items-end gap-1" title={metric.isSample ? `${span} · sample data` : span}>
-      {graphic}
+      {trendText ? <span className="sr-only">{trendText}</span> : null}
+      <span aria-hidden={trendText ? true : undefined} className="contents">{graphic}</span>
       <span className="tabular whitespace-nowrap text-[11px] leading-none text-ink-3">
         {span}
         {metric.isSample ? " · sample" : ""}
@@ -116,6 +123,7 @@ export function MetricCard({
               <Highlight text={metric.name} query={query} />
             </h3>
             {observed && scored ? null : <HealthBadge tone={scored ? metric.status.tone : "not_scored"} label={scored ? metric.status.label : "Not scored"} />}
+            {v2 && metric.source ? <SourceLabel source={metric.source} /> : null}
           </div>
           <p className="mt-1 max-w-[64ch] text-sm leading-[1.6] text-ink-2">
             <Highlight text={metric.definition} query={query} />
@@ -124,7 +132,7 @@ export function MetricCard({
 
         <div className="max-sm:hidden">{trend}</div>
 
-        <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-surface/70 px-3 py-2 ring-1 ring-ink/[0.05] sm:col-span-1 sm:rounded-none sm:bg-transparent sm:p-0 sm:ring-0 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:justify-center sm:gap-1">
+        <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 items-center justify-between gap-3 nest rounded-[14px] bg-surface/70 px-3 py-2 ring-1 ring-ink/[0.05] sm:col-span-1 sm:rounded-none sm:bg-transparent sm:p-0 sm:ring-0 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:justify-center sm:gap-1">
           <span className="flex items-baseline gap-3 sm:flex-col sm:items-end sm:gap-1">
           <span className="tabular whitespace-nowrap text-[22px] font-medium leading-none tracking-[-0.03em] text-ink">{metric.value.display}</span>
           {metric.change ? <ChangeIndicator change={metric.change} showComparison={false} /> : null}
@@ -185,6 +193,7 @@ export function MetricCard({
                   )}
                 </Fact>
                 {metric.change ? <Fact label="Compared with">{metric.change.comparedTo}</Fact> : null}
+                {v2 && metric.source ? <Fact label="Source">{SOURCE_MEANING[metric.source]}</Fact> : null}
               </dl>
 
               <MetricChart metric={metric} />
@@ -192,7 +201,7 @@ export function MetricCard({
               {metric.notes?.length ? <MetricNotes notes={metric.notes} /> : null}
 
               {metric.unavailableReason ? (
-                <p className="flex items-start gap-2 rounded-xl bg-plot px-3.5 py-2.5 text-sm leading-[1.6] text-ink-2">
+                <p className="flex items-start gap-2 nest nest-flush rounded-xl bg-plot px-3.5 py-2.5 text-sm leading-[1.6] text-ink-2">
                   <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
                   {metric.unavailableReason}
                 </p>

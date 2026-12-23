@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { ENABLED_KPIS } from "@/config/kpis";
 import { CLAIM_BLOCKS, GAP_BLOCKS, getKpiReport, reportAnchors } from "@/data/report";
@@ -8,6 +8,8 @@ import { Card } from "@/components/datags/primitives";
 import { FinancialGapSection } from "@/components/datags/report/financial-gap";
 import { MarketClaimsSection } from "@/components/datags/report/market-claims";
 import { DeckClaims } from "@/components/datags/report/deck-claims";
+import { ReportSummary } from "@/components/datags/report/report-summary";
+import { useV2 } from "@/lib/v2";
 import { ReportIndex, ReportIndexSelect, type ReportIndexItem } from "@/components/datags/report/report-index";
 import { PageTitle } from "@/components/datags/kpi-section";
 import { Reveal } from "@/components/datags/overview-sections";
@@ -49,6 +51,7 @@ function buildIndex(): ReportIndexItem[] {
 
 function ReportBody({ kpiId }: { kpiId: string }) {
   const report = getKpiReport(kpiId);
+  const v2 = useV2();
   // CSS :target misses elements rendered after load, so the linked action is highlighted from the hash.
   const targetId = decodeURIComponent(useLocation().hash.slice(1));
   if (!report) return null;
@@ -63,9 +66,9 @@ function ReportBody({ kpiId }: { kpiId: string }) {
         {/* Report-style section title: display size with the coral asterisk used on every block below. */}
         <h2 id={`${kpiId}-gap-title`} className="text-[22px] font-medium leading-[1.15] tracking-[-0.025em] text-ink sm:text-[26px]">
           Financial gap and opportunity
-          <span aria-hidden className="ml-1 align-top text-[0.7em] text-data-2">*</span>
+          <span aria-hidden className="dg-asterisk ml-1 align-top text-[0.7em] text-data-2">*</span>
         </h2>
-        <div className="mt-8 border-t border-line pt-12">
+        <div className={v2 ? "mt-6" : "mt-8 border-t border-line pt-12"}>
           <FinancialGapSection report={report} variant="founder" targetId={targetId} />
         </div>
       </Card>
@@ -82,15 +85,37 @@ function ReportBody({ kpiId }: { kpiId: string }) {
           <DeckClaims report={report} />
           <h2 id={`${kpiId}-claims-title`} className="-mt-9 pr-[124px] text-[22px] font-medium leading-[1.15] tracking-[-0.025em] text-ink sm:pr-[212px] sm:text-[26px]">
             Market claims and market size
-            <span aria-hidden className="ml-1 align-top text-[0.7em] text-data-2">*</span>
+            <span aria-hidden className="dg-asterisk ml-1 align-top text-[0.7em] text-data-2">*</span>
           </h2>
-          <div className="mt-8 border-t border-line pt-12">
+          <div className={v2 ? "mt-6" : "mt-8 border-t border-line pt-12"}>
             <MarketClaimsSection report={report} />
           </div>
         </Card>
       ) : null}
     </>
   );
+}
+
+/** v2 (4.12): paper is white, so the report prints in the light theme and the screen goes back to dark after. */
+function usePrintLight(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const root = document.documentElement;
+    let wasDark = false;
+    const before = () => {
+      wasDark = root.classList.contains("dark");
+      root.classList.remove("dark");
+    };
+    const after = () => {
+      if (wasDark) root.classList.add("dark");
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [on]);
 }
 
 /**
@@ -105,6 +130,20 @@ export default function Report() {
     [items],
   );
   const { activeId, scrollTo } = useScrollSpy(spyIds);
+  const v2 = useV2();
+  usePrintLight(v2);
+  const report = SOURCE_KPI_ID ? getKpiReport(SOURCE_KPI_ID) : undefined;
+  const foldIds = useMemo(
+    () =>
+      SOURCE_KPI_ID
+        ? [
+            reportAnchors.finding(SOURCE_KPI_ID, "gap"),
+            reportAnchors.finding(SOURCE_KPI_ID, "claims"),
+            ...items.flatMap((i) => i.children?.map((c) => c.id) ?? []),
+          ]
+        : [],
+    [items],
+  );
 
   return (
     <PageContainer as="div" className="pb-32 pt-4 sm:pt-6 lg:pb-16">
@@ -112,18 +151,26 @@ export default function Report() {
         <PageTitle title="Report" />
       </Reveal>
 
-      <div className="sticky top-[76px] z-20 mt-4 xl:hidden">
+      {v2 && report ? (
+        <Reveal i={0}>
+          <div className="mt-2">
+            <ReportSummary report={report} foldIds={foldIds} onSelect={scrollTo} />
+          </div>
+        </Reveal>
+      ) : null}
+
+      <div data-print-hide className="sticky top-[76px] z-20 mt-4 xl:hidden">
         <ReportIndexSelect items={items} activeId={activeId} onSelect={scrollTo} />
       </div>
 
       <div className="mt-6 grid gap-10 xl:grid-cols-[232px_minmax(0,1fr)]">
-        <aside className="hidden xl:block">
+        <aside data-print-hide className="hidden xl:block">
           <div className="sticky top-[96px] max-h-[calc(100dvh-120px)] overflow-y-auto pb-6 [scrollbar-width:thin]">
             <ReportIndex items={items} activeId={activeId} onSelect={scrollTo} />
           </div>
         </aside>
 
-        <main className="flex min-w-0 flex-col gap-10">
+        <main data-report className="flex min-w-0 flex-col gap-10">
           {SOURCE_KPI_ID ? (
             <Reveal i={1}>
               <div className="flex flex-col gap-4 sm:gap-5">
@@ -132,7 +179,7 @@ export default function Report() {
             </Reveal>
           ) : null}
           {/* Room to scroll the last section up to the reading line, so the index can land on it. */}
-          <div aria-hidden className="h-[30dvh]" />
+          <div aria-hidden data-print-hide className="h-[30dvh]" />
         </main>
       </div>
     </PageContainer>

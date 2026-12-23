@@ -383,6 +383,8 @@ export const reportAnchors = {
   /** One block inside the Financial gap section, e.g. #rfh-gap-block-break-even. */
   gapBlock: (kpiId: string, block: GapBlock) => `${kpiId}-gap-block-${block}`,
   financialGap: (kpiId: string) => `${kpiId}-financial-gap`,
+  /** v2: the folded "finding and key figures" row at the top of each report. */
+  finding: (kpiId: string, report: "gap" | "claims") => `${kpiId}-${report}-finding`,
   /** The Market claims section, and one block inside it, e.g. #rfh-claims-block-sizes. */
   claims: (kpiId: string) => `${kpiId}-claims`,
   claimsBlock: (kpiId: string, block: ClaimBlock) => `${kpiId}-claims-block-${block}`,

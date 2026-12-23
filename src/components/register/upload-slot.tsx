@@ -96,16 +96,16 @@ export function UploadSlot({
       className={cn(
         // Phones: icon and text on the first row, actions under the text. Wider: one row.
         "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2.5 rounded-[14px] border px-3.5 py-3 transition-[border-color,background-color] duration-150 @sm:flex @sm:px-4",
-        drag ? "border-data bg-data-50" : empty ? cn("border-dashed bg-white/60", rejected ? "border-neg/50" : "border-line-2") : "border-line bg-white",
+        drag ? "border-action bg-action-50" : empty ? cn("border-dashed bg-white/60", rejected ? "border-neg/50" : "border-line-2") : "border-line bg-white",
       )}
     >
-      <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", drag ? "bg-white text-data" : "bg-sunk text-ink-2")}>
+      <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", drag ? "bg-white text-action" : "bg-sunk text-ink-2")}>
         <Icon className="size-[18px]" aria-hidden />
       </span>
 
       <div className="min-w-0 flex-1">
         {drag ? (
-          <p className="text-[14px] font-medium text-data">Drop to add your {label === "MIS" ? "MIS" : label.toLowerCase()}</p>
+          <p className="text-[14px] font-medium text-action">Drop to add your {label === "MIS" ? "MIS" : label.toLowerCase()}</p>
         ) : value ? (
           <>
             <p className="flex items-center gap-1.5 text-[12px] text-ink-3">
@@ -134,7 +134,7 @@ export function UploadSlot({
               aria-valuenow={Math.round(uploading.progress * 100)}
               className="mt-2 h-1 overflow-hidden rounded-full bg-sunk"
             >
-              <div className="h-full rounded-full bg-data" style={{ width: `${uploading.progress * 100}%` }} />
+              <div className="h-full rounded-full bg-action" style={{ width: `${uploading.progress * 100}%` }} />
             </div>
           </>
         ) : (

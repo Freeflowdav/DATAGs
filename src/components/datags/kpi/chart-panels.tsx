@@ -6,11 +6,11 @@
 import { cn } from "@/lib/utils";
 
 /** An outlined box inside a metric card, for the list charts that carry their own headings. */
-export const PANEL = "rounded-[16px] border border-line bg-surface";
+export const PANEL = "nest nest-rule rounded-[16px] border border-line bg-surface";
 
 /** A small outlined tag beside a name: "Core", "Critical", "TAM". */
 export function Tag({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full px-1.5 py-px text-[11px] leading-tight text-ink-3 ring-1 ring-line-2">{children}</span>;
+  return <span data-tag className="rounded-full px-1.5 py-px text-[11px] leading-tight text-ink-3 ring-1 ring-line-2">{children}</span>;
 }
 
 /**

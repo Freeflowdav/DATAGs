@@ -27,7 +27,8 @@ export { Link000, Link001, Link002, Link003, Link004, Link005, Skiper40 };
  * line draws in from the left over it, and retracts to the right when the pointer leaves.
  */
 const skiperUnderline = cn(
-  "relative inline-flex items-center",
+  // text-link: a hook for the v2 rules in index.css (24px minimum target). No styles of its own.
+  "text-link relative inline-flex items-center",
   "after:pointer-events-none after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:bg-line-2 after:content-['']",
   "before:pointer-events-none before:absolute before:-bottom-1 before:left-0 before:z-[1] before:h-px before:w-full before:bg-current before:content-['']",
   "before:origin-right before:scale-x-0 before:transition-transform before:duration-300 before:ease-[cubic-bezier(0.4,0,0.2,1)]",
