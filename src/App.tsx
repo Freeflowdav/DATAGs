@@ -8,24 +8,17 @@ import KpiPage from "@/pages/KpiPage";
 import MetricsLibrary from "@/pages/MetricsLibrary";
 import MetricView from "@/pages/MetricView";
 import Report from "@/pages/Report";
-import { AssessmentsPage } from "@/pages/KpiPages";
+import AssessmentHistory from "@/pages/AssessmentHistory";
 import { CompanyPage } from "@/pages/CompanyPage";
 import NotBuilt from "@/pages/NotBuilt";
 import StatesPage from "./pages/StatesPage";
 import RegisterPage from "@/pages/RegisterPage";
 import { isSignedOut, useSignedOutRedirect } from "@/lib/session";
-import { V2Switch } from "@/components/datags/v2/v2-switch";
+import { GuideTour } from "@/components/guide/guide-tour";
 import HelpPage from "@/pages/HelpPage";
-import { useV2 } from "@/lib/v2";
 
-/** Help exists only in the review version; the current version keeps the not-found page. */
-function HelpRoute() {
-  return useV2() ? <HelpPage /> : <NotBuilt />;
-}
-
-/** v2: the first focusable item on every portal page. Hidden until it has keyboard focus. */
+/** The first focusable item on every portal page. Hidden until it has keyboard focus. */
 function SkipLink() {
-  if (!useV2()) return null;
   return (
     <a
       href="#main-content"
@@ -45,27 +38,26 @@ function SkipLink() {
 function Shell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
-  const v2 = useV2();
   useSignedOutRedirect();
   // Logged out: every portal page goes back to registration until the person signs in again.
   if (isSignedOut()) return <Navigate to="/register" replace />;
   return (
-    // v2 (2.11): every motion component follows the reduced-motion setting. "never" is motion's own default.
-    <MotionConfig reducedMotion={v2 ? "user" : "never"}>
+    // Every motion component follows the reduced-motion setting.
+    <MotionConfig reducedMotion="user">
     <div className="min-h-dvh bg-canvas lg:flex lg:gap-3 lg:p-3">
       <SkipLink />
       <LayoutGroup>
         <Sidebar />
         <div className="relative min-h-dvh min-w-0 flex-1 bg-surface/45 lg:min-h-[calc(100dvh-24px)] lg:rounded-[12px] lg:border lg:border-raise/80 lg:shadow-[inset_0_1px_0_var(--color-raise)]">
           <PageHeader onOpenMenu={() => setDrawerOpen(true)} />
-          {/* v2: the skip link's target. Focusable from script only, no outline of its own. */}
+          {/* The skip link's target. Focusable from script only, no outline of its own. */}
           <div id="main-content" tabIndex={-1} className="outline-none">
             {children}
           </div>
         </div>
       </LayoutGroup>
       <MobileNavDrawer open={drawerOpen} onClose={closeDrawer} />
-      <V2Switch />
+      <GuideTour />
     </div>
     </MotionConfig>
   );
@@ -93,13 +85,13 @@ export default function App() {
           <Route path="/kpi/:kpiId/metrics/:metricId" element={<MetricView />} />
           {/* Library and per-KPI pages */}
           <Route path="/metrics" element={<MetricsLibrary />} />
-          <Route path="/assessments" element={<AssessmentsPage />} />
+          <Route path="/assessments" element={<AssessmentHistory />} />
           <Route path="/company" element={<CompanyPage />} />
           <Route path="/report" element={<Report />} />
           {/* Documents live on the Company page now */}
           <Route path="/documents" element={<Navigate to="/company#documents" replace />} />
           <Route path="/states" element={<StatesPage />} />
-          <Route path="/help" element={<HelpRoute />} />
+          <Route path="/help" element={<HelpPage />} />
           {/* Old paths */}
           <Route path="/history" element={<Navigate to="/assessments" replace />} />
           <Route path="*" element={<NotBuilt />} />

@@ -11,15 +11,12 @@ import { Reveal } from "@/components/datags/overview-sections";
 import { CompanyProfileCard } from "@/components/datags/company/profile";
 import { FoundersCard } from "@/components/datags/company/founders";
 import { DocumentsCard } from "@/components/datags/company/documents";
-import { DocumentsCardV2 } from "@/components/datags/v2/documents";
-import { useV2 } from "@/lib/v2";
 import { PageContainer } from "@/components/datags/page-container";
 
 const SECTION = "scroll-mt-24";
 
 export function CompanyPage() {
   useHashScroll();
-  const v2 = useV2();
   useEffect(() => {
     document.title = "Company · Datags";
   }, []);
@@ -36,7 +33,7 @@ export function CompanyPage() {
       </Reveal>
       <Reveal i={2}>
         <section id="documents" aria-labelledby="documents-title" className={SECTION}>
-          {v2 ? <DocumentsCardV2 /> : <DocumentsCard />}
+          <DocumentsCard />
         </section>
       </Reveal>
     </PageContainer>

@@ -17,10 +17,9 @@ import { ClaimChecksChart, ClaimCompare, ClaimsOverview, CustomerMatchChart, Mar
 import { Tag } from "@/components/datags/kpi/chart-panels";
 import { RankBadge } from "@/components/datags/primitives";
 import type { ClaimCheckDTO } from "@/data/mock/kpi-api";
-import { BlockTitle, ChartFrame, ProvenanceTags } from "./financial-gap/shared";
+import { ChartFrame, ProvenanceTags } from "./financial-gap/shared";
 import { EASE, useDrawn } from "./financial-gap/motion";
 import { FoldedBlock } from "./folded-block";
-import { useV2 } from "@/lib/v2";
 
 interface Figure {
   label: string;
@@ -226,23 +225,13 @@ function ClaimsVerdict({ claims, titleId }: { claims: MarketClaims; titleId: str
 /** One block: its numbered title, then its chart on the chart ground. */
 function Block({ kpiId, block, index, title, sub, summary, children }: { kpiId: string; block: ClaimBlock; index: number; title: string; sub: string; summary: string; children: React.ReactNode }) {
   const id = reportAnchors.claimsBlock(kpiId, block);
-  // v2 (4.12): folded to its title and one line.
-  if (useV2()) {
-    return (
+  // Folded to its title and one line.
+  return (
       <FoldedBlock id={id} index={index} title={title} summary={summary}>
         <p className="max-w-[68ch] text-sm leading-[1.55] text-ink-2">{sub}</p>
         <div className="mt-6">{children}</div>
       </FoldedBlock>
     );
-  }
-  return (
-    <section id={id} tabIndex={-1} aria-labelledby={`${id}-title`} className="scroll-mt-[156px] outline-none xl:scroll-mt-[104px]">
-      <BlockTitle id={`${id}-title`} index={index} sub={sub}>
-        {title}
-      </BlockTitle>
-      <div className="mt-8">{children}</div>
-    </section>
-  );
 }
 
 /** The ranked changes to the deck, each tied to the claim it fixes. */
@@ -265,23 +254,18 @@ function Fixes({ claims }: { claims: MarketClaims }) {
 
 export function MarketClaimsSection({ report }: { report: KpiReport }) {
   const claims = report.marketClaims;
-  const v2 = useV2();
   if (!claims) return null;
   const { kpiId } = report;
-  const divider = v2 ? null : <hr className="border-line" />;
+  const divider = null;
   const groups = claimRows(claims.analysis);
   const count = (o: string) => groups.find((g) => g.outcome === o)?.rows.length ?? 0;
   const bases = claims.analysis.bases.length;
   const verdict = <ClaimsVerdict claims={claims} titleId={`${kpiId}-claims-verdict`} />;
   return (
-    <div className={v2 ? undefined : "flex flex-col gap-12 sm:gap-16"}>
-      {v2 ? (
-        <FoldedBlock id={reportAnchors.finding(kpiId, "claims")} title="The finding and key figures" summary={`${claims.verdict.status}.`}>
+    <div >
+      <FoldedBlock id={reportAnchors.finding(kpiId, "claims")} title="The finding and key figures" summary={`${claims.verdict.status}.`}>
           {verdict}
         </FoldedBlock>
-      ) : (
-        verdict
-      )}
       {divider}
       <Block kpiId={kpiId} block="claims" index={1} title="Your claims against our data" summary={`${count("fits")} of ${count("fits") + count("off")} fit.`} sub="Each number in your deck as a share of what we measure. A bar that runs past 100% is past our data.">
         <ChartFrame>

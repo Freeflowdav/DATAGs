@@ -11,14 +11,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import AI_Prompt, { type PromptCommand, type PromptModel } from "@/components/kokonutui/ai-prompt";
 import AITextLoading from "@/components/kokonutui/ai-text-loading";
-import { getKpiDetail, type Change, type MetricDTO } from "@/data/mock/kpi-api";
+import { getKpiDetail, type Change } from "@/data/mock/kpi-api";
 import { askDatags, type AskAnswer } from "@/data/mock/ask";
-import { getCompliance } from "@/data/mock/highlights";
 import { ChangeIndicator } from "./kpi/change";
 import { CARD_ROW, SUGGESTIONS } from "./ask-layout";
 import { Reveal } from "./overview-sections";
 import { InlineError, LoadingLabel, Skeleton, type DataState } from "./states";
-import { useV2 } from "@/lib/v2";
 import { nextTurnId, useChatTurns } from "@/lib/chat-session";
 
 const MODELS: PromptModel[] = [{ name: "Datags Analyst", description: "Answers from your filings and scores" }];
@@ -114,16 +112,16 @@ export function SummaryCard({
   );
 }
 
-/** v2: one card for each side of the company: its finances, its team and its filings. */
+/** One card for each side of the company: its finances, its team and its compliance. */
 function CompanyCards({ onAsk }: { onAsk: (q: string) => void }) {
-  const compliance = getCompliance();
-  const { due } = compliance;
   return (
     <ul className={CARD_ROW}>
       {[
         { id: "rfh", spoken: "financial" },
         { id: "talent-pool", spoken: "Talent Pool" },
-      ].map(({ id, spoken }) => {
+        // Asks what to file rather than why the score moved: it's what a founder can act on.
+        { id: "compliance", spoken: "Compliance", ask: { label: "What do I need to file?", question: "What do I need to file for compliance?" } },
+      ].map(({ id, spoken, ask }) => {
         const d = getKpiDetail(id)!.data;
         const h = d.headline!;
         const way = h.change && h.change.direction !== "flat" ? h.change.direction : null;
@@ -134,64 +132,12 @@ function CompanyCards({ onAsk }: { onAsk: (q: string) => void }) {
             value={h.value.display}
             unit={h.value.unit}
             change={h.change}
-            askLabel={way ? `Why did it go ${way}?` : "What’s behind it?"}
-            question={way ? `Why did my ${spoken} score go ${way}?` : `What’s behind my ${spoken} score?`}
+            askLabel={ask ? ask.label : way ? `Why did it go ${way}?` : "What’s behind it?"}
+            question={ask ? ask.question : way ? `Why did my ${spoken} score go ${way}?` : `What’s behind my ${spoken} score?`}
             onAsk={onAsk}
           />
         );
       })}
-      <SummaryCard
-        name={compliance.name}
-        value={due.length ? `${due.length} ${due.length === 1 ? "filing" : "filings"} due` : "Up to date"}
-        note={
-          due.length ? (
-            <span className="text-sm font-medium text-warn">{due.map((f) => `${f.period} ${f.what}`).join(", ")}</span>
-          ) : (
-            <span className="text-sm text-ink-2">Filed to {compliance.latest}</span>
-          )
-        }
-        askLabel="What do I need to file?"
-        question="What do I need to file for compliance?"
-        onAsk={onAsk}
-      />
-    </ul>
-  );
-}
-
-function SummaryCards({ onAsk }: { onAsk: (q: string) => void }) {
-  const d = getKpiDetail("rfh")!.data;
-  const h = d.headline!;
-  const scored = d.metricGroups.flatMap((g) => g.metrics).filter((m): m is MetricDTO & { score: number } => m.score !== null);
-  const best = [...scored].sort((a, b) => b.score - a.score)[0];
-  const worst = [...scored].sort((a, b) => a.score - b.score)[0];
-
-  return (
-    <ul className={CARD_ROW}>
-      <SummaryCard
-        name={d.name}
-        value={h.value.display}
-        unit={h.value.unit}
-        change={h.change}
-        askLabel="Why did it go up?"
-        question="Why did my score go up?"
-        onAsk={onAsk}
-      />
-      <SummaryCard
-        name={best.name}
-        value={best.value.display}
-        change={best.change}
-        askLabel={`What’s behind ${best.name.toLowerCase()}?`}
-        question={`What’s behind my ${best.name.toLowerCase()} score?`}
-        onAsk={onAsk}
-      />
-      <SummaryCard
-        name={worst.name}
-        value={worst.value.display}
-        change={worst.change}
-        askLabel={`How do I get to ${worst.target?.display}?`}
-        question={`How can I bring ${worst.name.toLowerCase()} under ${worst.target?.display ?? "target"}?`}
-        onAsk={onAsk}
-      />
     </ul>
   );
 }
@@ -208,7 +154,7 @@ export interface Turn {
   failed?: boolean;
 }
 
-export function Conversation({ turns, onRetry, quietLoading = false }: { turns: Turn[]; onRetry?: (turn: Turn) => void; quietLoading?: boolean }) {
+export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (turn: Turn) => void }) {
   if (!turns.length) return null;
   return (
     <ol aria-label="Conversation" className="flex flex-col gap-4">
@@ -249,7 +195,7 @@ export function Conversation({ turns, onRetry, quietLoading = false }: { turns: 
                   label="Datags is answering"
                   texts={["Reading your filings…", "Checking the metrics…", "Comparing with peers…"]}
                   interval={1100}
-                  live={!quietLoading}
+                  live={false}
                 />
               )}
             </div>
@@ -260,7 +206,7 @@ export function Conversation({ turns, onRetry, quietLoading = false }: { turns: 
   );
 }
 
-/* ---------------- Announcer (v2) ---------------- */
+/* ---------------- Announcer ---------------- */
 
 /**
  * One polite live region for the chat: says "Datags is answering" while it waits, then reads the finished reply
@@ -301,24 +247,18 @@ function stateOf(t: Turn) {
     Once a conversation starts, the hero gives its space to the conversation, which scrolls on its own. */
 export function AskDatags({ hero }: { hero?: React.ReactNode }) {
   const [draft, setDraft] = useState<{ text: string; send?: boolean } | undefined>();
-  const v2 = useV2();
-  // v2: the conversation is kept for the session, so it survives a change of page.
-  const [turns, setTurns] = useChatTurns<Turn>(v2);
-  const nextId = useRef(0);
+  // The conversation is kept for the session, so it survives a change of page.
+  const [turns, setTurns] = useChatTurns<Turn>();
 
-  // v2 (4.8): once a chat starts, the cards and suggestions fold behind one button.
+  // Once a chat starts, the cards and suggestions fold behind one button.
   const [showMore, setShowMore] = useState(false);
   const moreId = useId();
-  const chatting = v2 && turns.length > 0;
+  const chatting = turns.length > 0;
   const composer = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLDivElement>(null);
 
   const ask = (q: string) => {
-    if (!v2) {
-      setDraft({ text: q });
-      return;
-    }
-    // v2 (4.5): a suggested question is sent on click. The button folds away with the rest, so focus moves to the
+    // A suggested question is sent on click. The button folds away with the rest, so focus moves to the
     // message box, or to the conversation on touch screens, where focusing the box would open the keyboard.
     setDraft({ text: q, send: true });
     setShowMore(false);
@@ -331,12 +271,12 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
   const submit = async (value: string, _model: string, { signal }: { signal: AbortSignal }) => {
     const question = value.trim();
     if (!question) return;
-    const id = v2 ? nextTurnId(turns) : ++nextId.current;
+    const id = nextTurnId(turns);
     setTurns((t) => [...t, { id, question, answer: null }]);
     // Bring the new question into view above the pinned box.
     requestAnimationFrame(() => document.getElementById(`turn-${id}`)?.scrollIntoView({ behavior: "smooth", block: "end" }));
     try {
-      const answer = await askDatags(question, signal, { gaps: v2 });
+      const answer = await askDatags(question, signal);
       setTurns((t) => t.map((x) => (x.id === id ? { ...x, answer } : x)));
       requestAnimationFrame(() => document.getElementById(`turn-${id}`)?.scrollIntoView({ behavior: "smooth", block: "end" }));
     } catch (e) {
@@ -402,31 +342,32 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
       {chatting && !showMore ? null : (
       <Reveal i={1} className={cn("shrink-0", chatting && "pt-3")}>
         <section aria-label="Where you stand" data-tour="score" className="mx-auto w-full max-w-[760px]">
-          {/* v2: keeps the outline h1 then h2 then h3 (the cards' names). */}
-          {v2 ? <h2 className="sr-only">Where you stand</h2> : null}
+          {/* Keeps the outline h1 then h2 then h3 (the cards' names). */}
+          <h2 className="sr-only">Where you stand</h2>
           <div id={chatting ? moreId : undefined}>
-            {v2 ? <CompanyCards onAsk={ask} /> : <SummaryCards onAsk={ask} />}
+            <CompanyCards onAsk={ask} />
           </div>
         </section>
       </Reveal>
       )}
 
       <section aria-label="Ask Datags" className={cn("mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-5", turns.length ? "min-h-0 flex-1" : "shrink-0")}>
-        {v2 ? <h2 className="sr-only">Ask Datags</h2> : null}
-        {v2 ? <ChatAnnouncer turns={turns} /> : null}
-        {/* v2: right after the cards, before a chat and inside the opened panel. */}
-        {v2 && !(chatting && !showMore) ? suggestions : null}
+        <h2 className="sr-only">Ask Datags</h2>
+        <ChatAnnouncer turns={turns} />
+        {/* Right after the cards, before a chat and inside the opened panel. */}
+        {!(chatting && !showMore) ? suggestions : null}
         {turns.length ? (
           <div
             ref={thread}
-            // v2: scrolls from the keyboard, and takes focus after a suggestion is sent on a touch screen.
-            {...(v2 ? { tabIndex: 0, role: "region", "aria-label": "Chat messages" } : {})}
+            // Scrolls from the keyboard, and takes focus after a suggestion is sent on a touch screen.
+            tabIndex={0}
+            role="region"
+            aria-label="Chat messages"
             className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pt-2 [scrollbar-width:thin]"
           >
-            <Conversation turns={turns} onRetry={retry} quietLoading={v2} />
+            <Conversation turns={turns} onRetry={retry} />
           </div>
         ) : null}
-        {v2 ? null : suggestions}
       </section>
 
       {/* Chat box at the bottom of the screen, fixed 760px width. */}
@@ -440,7 +381,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
           commands={COMMANDS}
           placeholder="Ask about your company…"
           draft={draft}
-          hideSingleModel={v2}
+          hideSingleModel
           onSubmit={(value, model, { signal }) => submit(value, model, { signal })}
         />
         </div>

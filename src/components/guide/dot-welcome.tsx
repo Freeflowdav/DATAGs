@@ -1,15 +1,15 @@
 /*
-  Dot's welcome, on the first visit to Ask me (v2 only). The page behind turns grey and out of reach, and Dot floats
+  Dot's welcome, on the first visit to Ask me. The page behind turns grey and out of reach, and Dot floats
   from the greeting to the middle of the screen: the only colour left. One question, two answers. Escape is "Not now".
 */
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { animate, motion, useReducedMotion } from "motion/react";
 import { GuideAvatar } from "./guide-avatar";
+import { PAGE_COUNT } from "./tour-stops";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const COUNT = ["no", "one", "two", "three", "four", "five"];
 
-export function DotWelcome({ stops, onShow, onSkip }: { /** How many stops the tour has here. */ stops: number; onShow: () => void; onSkip: () => void }) {
+export function DotWelcome({ onShow, onSkip }: { onShow: () => void; onSkip: () => void }) {
   const still = useReducedMotion();
   const titleId = useId();
   const bodyId = useId();
@@ -83,7 +83,7 @@ export function DotWelcome({ stops, onShow, onSkip }: { /** How many stops the t
               Hi, I’m Dot
             </h2>
             <p id={bodyId} className="mt-2 text-pretty text-[15px] leading-[1.6] text-ink-2">
-              New here? I can show you around in {COUNT[stops]} quick stops.
+              New here? I can take you through the {PAGE_COUNT} main pages and point out what to look for. You can stop at any point.
             </p>
             <div className="mt-6 flex flex-col gap-2">
               <button ref={show} type="button" onClick={onShow} className="btn-ink h-11 rounded-full px-6 text-[15px] font-medium">

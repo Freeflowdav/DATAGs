@@ -1,5 +1,5 @@
 /*
-  Review switch (v2), items 2.2 and 2.3: text alternatives that say what a chart shows, and the same data as a table.
+  Text alternatives that say what a chart shows, and the same data as a table.
 
   describeTrend() writes the sentence a screen reader hears for a chart: the direction over the whole range, the
   change, the high and low, and one takeaway (against the target where there is one). chartTable() gives the
@@ -115,7 +115,7 @@ function breakdownSentence(metric: MetricDTO, slices: BreakdownSlice[], spec: Tr
   return `${metric.name}: ${parts}. ${head.label} is ${verdict} the target (${limit}).`;
 }
 
-/** The sentence a screen reader hears for the chart (v2). */
+/** The sentence a screen reader hears for the chart. */
 export function describeTrend(metric: MetricDTO, spec: TrendSpec): string | null {
   const s = metric.series;
   if (metric.flow?.length) {
@@ -155,7 +155,7 @@ export interface ChartTable {
   numeric: number[];
 }
 
-/** The numbers behind the chart, for "View as table" (v2). */
+/** The numbers behind the chart, for "View as table". */
 export function chartTable(metric: MetricDTO): ChartTable | null {
   const unit = metric.seriesUnit;
   if (metric.founderFit) {

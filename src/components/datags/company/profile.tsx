@@ -22,7 +22,6 @@ import {
   UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { useV2 } from "@/lib/v2";
 import { CompanyMonogram } from "./monogram";
 import { CIN_PARTS, COMPANY_ABOUT, COMPANY_RECORD } from "@/data/kpi-pages";
 import { Button, Pill } from "../primitives";
@@ -82,16 +81,8 @@ function downloadRecord() {
 /* ---------- cover + identity ---------- */
 
 function Cover() {
-  // v2 (5.2): the light beams and dots go; the background pattern belongs to Ask me.
-  if (useV2()) return <div aria-hidden className="h-24 border-b border-line bg-canvas sm:h-32" />;
-  return (
-    <div aria-hidden className="relative h-36 overflow-hidden sm:h-[208px]">
-      <div className="absolute inset-0 bg-[radial-gradient(60%_100%_at_10%_10%,var(--color-aura-violet),transparent_72%),linear-gradient(180deg,#f5f4fb,#fbfbfd)] dark:bg-[radial-gradient(60%_100%_at_10%_10%,var(--color-aura-violet),transparent_72%),linear-gradient(180deg,var(--color-panel),var(--color-surface))]" />
-      <div className="beams absolute inset-0 opacity-80" />
-      <div className="absolute inset-0 opacity-70 [background-image:radial-gradient(var(--color-plot-dot)_1px,transparent_1.3px)] [background-size:14px_14px] [mask-image:linear-gradient(90deg,transparent_30%,black_78%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface/60 to-transparent" />
-    </div>
-  );
+  // The light beams and dots go; the background pattern belongs to Ask me.
+  return <div aria-hidden className="h-24 border-b border-line bg-canvas sm:h-32" />;
 }
 
 function Logo() {
@@ -334,7 +325,7 @@ function Fact({ label, children, wide }: { label: string; children: React.ReactN
 
 function Facts() {
   return (
-    <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
+    <dl data-tour="company-facts" className="grid grid-cols-2 gap-x-8 gap-y-6">
       <Fact label="Location">
         <span className="inline-flex items-center gap-2">
           <IndiaFlag />

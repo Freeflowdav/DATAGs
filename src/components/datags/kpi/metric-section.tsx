@@ -4,12 +4,12 @@ import { hasMetricPage, metricAnchor, metricPath, type Kpi } from "@/config/kpis
 import type { MetricDTO, MetricGroupDTO } from "@/data/mock/kpi-api";
 import { Card } from "../primitives";
 import { cn } from "@/lib/utils";
-import { groupAccent, type GroupAccent } from "@/config/group-accents";
+import { groupAccent, groupHue, type GroupAccent, type Hue } from "@/config/group-accents";
 import { ChangeIndicator, HealthBadge } from "./change";
 import { splitFigure } from "@/lib/figure";
+import { MeasureCard } from "./compliance-records";
 import { MetricChart } from "./metric-chart";
 import { SourceTag } from "../report/financial-gap/shared";
-import { useV2 } from "@/lib/v2";
 import { ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 
 /** The cohort median, as a fact beside the value: a reference, so it's never coloured as met or missed. */
@@ -81,18 +81,21 @@ export function MetricSection({
   state = "ready",
   onRetry,
   index,
+  hue,
 }: {
   kpi: Kpi;
   metric: MetricDTO;
   accent: GroupAccent;
   /** Position on the page, shown as the report's two-digit block index. */
   index?: number;
+  /** Talent Pool: the group's colour, washed faintly into the card's top corner. */
+  hue?: Hue;
   /** loading: skeleton facts + chart · error: card-level error with Retry · empty: no value yet. */
   state?: DataState;
   onRetry?: () => void;
 }) {
   // Empty = nothing to show at all. A metric with no value but sample chart data (e.g. Growth on track) is not empty.
-  const hasChartData = metric.series.length > 0 || (metric.breakdown?.length ?? 0) > 0;
+  const hasChartData = !!metric.records || metric.series.length > 0 || (metric.breakdown?.length ?? 0) > 0;
   const empty = state === "empty" || (state === "ready" && metric.value.raw === null && !hasChartData);
   // A metric with no target is read as an observation: no Strong or Weak badge, and the cohort median where the
   // target would be.
@@ -102,7 +105,6 @@ export function MetricSection({
   const titleId = `${id}-title`;
   // Current, change (when there is one) and the target or cohort median: under the title, or beside it when compact.
   const loading = state === "loading";
-  const v2 = useV2();
   const facts = (
     <>
       {/* The current value leads: the largest figure, on its own line on a phone. */}
@@ -111,8 +113,8 @@ export function MetricSection({
         className="col-span-2 sm:col-span-1"
         value={loading ? <Skeleton className="h-8 w-24" /> : empty ? <span className="text-[32px] leading-none text-ink-3">—</span> : <Figure display={metric.value.display} size="lead" />}
         note={
-          empty || loading ? undefined : v2 && metric.source ? (
-            // v2 (5.8): where the figure comes from, right under it.
+          empty || loading ? undefined : metric.source ? (
+            // Where the figure comes from, right under it.
             <>
               {metric.value.note ? `${metric.value.note} · ` : null}
               <SourceTag source={metric.source} />
@@ -156,7 +158,8 @@ export function MetricSection({
       aria-labelledby={titleId}
       tabIndex={-1}
       aria-busy={state === "loading" || undefined}
-      className="scroll-mt-[156px] p-6 outline-none focus-visible:ring-2 focus-visible:ring-action/40 sm:p-8 xl:scroll-mt-[104px]"
+      className={cn("scroll-mt-[156px] p-6 outline-none focus-visible:ring-2 focus-visible:ring-action/40 sm:p-8 xl:scroll-mt-[104px]", hue && "corner-wash")}
+      style={hue ? ({ "--wash": hue.aura } as React.CSSProperties) : undefined}
     >
       <div className={cn("flex flex-wrap items-start justify-between", compact ? "gap-x-10 gap-y-5" : "gap-3")}>
         {/* The report's block heading: a two-digit index, a display title and the coral asterisk. */}
@@ -216,23 +219,24 @@ export function MetricSection({
   );
 }
 
-
 export function MetricGroupSection({ kpi, group, startIndex }: { kpi: Kpi; group: MetricGroupDTO; startIndex?: number }) {
   const id = `group-${group.id}`;
   const accent = groupAccent(group.id);
   const Icon = accent.icon;
+  const hue = groupHue(kpi.id, group.id);
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <div id={id} tabIndex={-1} className="flex scroll-mt-[156px] items-center gap-3.5 pt-2 outline-none xl:scroll-mt-[104px]">
-        <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl border border-raise shadow-[inset_0_1px_0_var(--color-raise),0_6px_16px_-8px_rgb(18_17_24/0.21)]", accent.tint, accent.tone)}>
+        <span aria-hidden className={cn("grid size-11 shrink-0 place-items-center rounded-2xl border border-raise shadow-[inset_0_1px_0_var(--color-raise),0_6px_16px_-8px_rgb(18_17_24/0.21)]", hue?.tint ?? accent.tint, hue?.tone ?? accent.tone)}>
           <Icon className="size-5" />
         </span>
         <div>
           <h2 id={`${id}-title`} className="text-[22px] font-medium tracking-[-0.02em] text-ink">{group.name}</h2>
         </div>
       </div>
-      {group.metrics.map((m, i) => (
-        <MetricSection key={m.id} kpi={kpi} metric={m} accent={accent} index={startIndex !== undefined ? startIndex + i : undefined} />
+      {/* A group scored as one measure is one card: its metrics are tiles in it, and their records open in a dialog. */}
+      {group.measure ? <MeasureCard name={group.name} measure={group.measure} metrics={group.metrics} wash={hue?.aura} /> : group.metrics.map((m, i) => (
+        <MetricSection key={m.id} kpi={kpi} metric={m} accent={accent} hue={hue} index={startIndex !== undefined ? startIndex + i : undefined} />
       ))}
     </section>
   );

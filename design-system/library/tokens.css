@@ -7,6 +7,10 @@
 :root {
   /* ---------- Brand ---------- */
   --color-primary: #5546e0;            /* data, selection, focus, links */
+  --color-accent: #3a2fb0;             /* selected tabs and controls, heat map days, New labels: violet that passes 4.5:1 as text */
+  --color-heat-absent: rgb(58 47 176 / 0.55); /* heat map: a meeting where someone was absent */
+  --color-heat-between: rgb(58 47 176 / 0.15); /* heat map: the days between two meetings */
+  --color-accent-wash: color-mix(in oklab, #3a2fb0 7%, white);  /* ground behind an accent icon or a set filter */
   --color-primary-strong: #3d32a6;     /* hover on primary text, start of the Ask me gradient */
   --color-primary-deep: #282075;       /* base of glowing data bars */
   --color-primary-border: #7f84ee;     /* 1px edge on pale violet marks (3:1 on the chart ground) */
@@ -47,6 +51,7 @@
   --color-rim: #ffffff;                /* the light edge along the top of a card */
   --color-tint-base: white;            /* what pale bars and tints are mixed into */
   --color-tint-edge: black;            /* what thin marks on pale bars are mixed into */
+  --glow-strength: 0.6;                /* a coloured shadow behind a card */
   --color-beam: rgb(255 255 255 / 0.7);  /* fine vertical lines on KPI headers */
   --rgb-ink: 18 17 24;                 /* ink as channels, for tints: rgb(var(--rgb-ink) / 0.06) */
   --rgb-shade: 0 0 0;                  /* black in light, white in dark: the composer's own tints */
@@ -176,6 +181,10 @@
 .dark,
 [data-theme="dark"] {
   color-scheme: dark;
+  --color-accent: #bdb5ff;
+  --color-heat-absent: rgb(189 181 255 / 0.55);
+  --color-heat-between: rgb(189 181 255 / 0.3);
+  --color-accent-wash: color-mix(in oklab, #bdb5ff 10%, #17161d);
   --color-primary: #8e83ff;
   --color-primary-strong: color-mix(in oklab, #8e83ff 82%, white);
   --color-primary-deep: color-mix(in oklab, #8e83ff 50%, white);
@@ -206,6 +215,7 @@
   --color-rim: rgb(255 255 255 / 0.06);
   --color-tint-base: #17161d;
   --color-tint-edge: white;
+  --glow-strength: 0.4;
   --color-beam: rgb(255 255 255 / 0.05);
   --rgb-ink: 241 240 246;
   --rgb-shade: 255 255 255;

@@ -24,7 +24,7 @@ export function useHashScroll() {
         if (tries++ < 20) timer = window.setTimeout(go, 50);
         return;
       }
-      revealFold(el); // v2: a link into a closed report section opens it first
+      revealFold(el); // A link into a closed report section opens it first
       el.scrollIntoView({ behavior: "auto", block: "start" });
       if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
       el.focus({ preventScroll: true });

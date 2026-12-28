@@ -1,13 +1,13 @@
 /*
-  The pixels that become Dot while the first assessment is prepared. The same pixels take three shapes:
+  The pixels that become Dot while the first assessment is prepared. One set of pixels takes three shapes:
 
-    0 fetching    they stream in from eight places around the card and settle into a turning globe
-    1 analysing   the globe opens into a bar graph: seven bars on a baseline, each rising and falling on its own,
-                  because there is no score to show yet
+    0 fetching    they stream in from eight places around the card and settle into a turning globe. There are just enough
+                  to fill it, so the streams run dry; then it turns, and a faint band of light passes over it now and then
+    1 analysing   the globe stops, unrolls flat like a map, and every pixel slides into the bar in front of it: seven
+                  bars, each rising and falling on its own, because there is no score to show yet
     2 ready       everything spirals into the middle and lands on Dot's own pixel grid
 
-  A few extra pixels keep streaming in for as long as the first two stages last. Distances are in orb radii from the
-  middle of the canvas, y up.
+  Each change waits for the one before it to finish. Distances are in orb radii from the middle of the canvas, y up.
 */
 import { link, SHARED } from "./dot-shader";
 
@@ -17,23 +17,42 @@ export type Stage = 0 | 1 | 2;
 export interface Progress {
   /** Starts below 0, because the beams outside have to reach the card first. */
   arrived: number;
-  dial: number;
+  chart: number;
   home: number;
+  /** How far the globe has turned, in radians. */
+  spin: number;
   /** How far the pixels have melted into the finished orb. */
   solid: number;
 }
 
 /** Seconds each change takes. */
-const ARRIVE = 3.2;
+const ARRIVE = 3.4;
 /** Seconds before the first pixel comes in. */
 const LAG = 0.3;
-const OPEN = 1.9;
+const OPEN = 2.8;
 const COLLAPSE = 1.7;
 
+/** The globe turns eastwards, with India facing the front as it fills in. Radians, and radians a second. */
+const FACING = -2.3;
+const TURNING = 0.28;
+/** How it lies once it is full. */
+const FULL = FACING + ARRIVE * TURNING;
+/** How quickly it comes to rest before it unrolls. */
+const BRAKE = 4;
+
+/** The band of light: seconds from one to the next, seconds each takes to cross, and the wait before the first. */
+const GLINT = { every: 5, crosses: 2, first: 0.4 };
+
 /** Where to pick up when the page opens part way through. */
-export const startAt = (stage: Stage): Progress => ({ arrived: stage > 0 ? 1 : -LAG / ARRIVE, dial: stage > 1 ? 1 : 0, home: 0, solid: 0 });
+export const startAt = (stage: Stage): Progress => ({ arrived: stage > 0 ? 1 : -LAG / ARRIVE, chart: stage > 1 ? 1 : 0, home: 0, spin: stage > 0 ? FULL : FACING, solid: 0 });
 /** The finished picture of each stage, for reduced motion. */
-export const settledAt = (stage: Stage): Progress => ({ arrived: 1, dial: stage > 0 ? 1 : 0, home: stage > 1 ? 1 : 0, solid: stage > 1 ? 1 : 0 });
+export const settledAt = (stage: Stage): Progress => ({
+  arrived: 1,
+  chart: stage > 0 ? 1 : 0,
+  home: stage > 1 ? 1 : 0,
+  spin: FULL,
+  solid: stage > 1 ? 1 : 0,
+});
 
 /** The eight places pixels come in from, two on each side of the card: how far along it, from the left or the top. */
 const SOURCES = { top: [0.72, 0.22], right: [0.4, 0.86], bottom: [0.14, 0.7], left: [0.62, 0.12] } as const;
@@ -66,48 +85,62 @@ function onLand(lon: number, lat: number) {
   });
 }
 
-/** Evenly spread points: all of them on land, one in seven at sea. x, y, z, then 1 for land. */
+/** The same angle, from -pi to pi. */
+const wrap = (angle: number) => angle - Math.PI * 2 * Math.round(angle / (Math.PI * 2));
+
+/** Evenly spread points: all of them on land, one in seven at sea. Longitude and latitude in radians, then 1 for land. */
 function globePoints(count: number) {
-  const points: [number, number, number, number][] = [];
+  const points: [number, number, number][] = [];
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < count; i++) {
     const y = 1 - ((i + 0.5) / count) * 2;
-    const ring = Math.sqrt(1 - y * y);
     const lon = (golden * i) % (Math.PI * 2);
-    const x = Math.sin(lon) * ring;
-    const z = Math.cos(lon) * ring;
-    const land = onLand((Math.atan2(x, z) * 180) / Math.PI, (Math.asin(y) * 180) / Math.PI);
-    if (land || i % 7 === 0) points.push([x, y, z, land ? 1 : 0]);
+    const lat = Math.asin(y);
+    const degrees = 180 / Math.PI;
+    const land = onLand(wrap(lon) * degrees, lat * degrees);
+    if (land || i % 7 === 0) points.push([lon, lat, land ? 1 : 0]);
   }
   return points;
 }
 
 /* ---------- the bar graph ---------- */
 
-const COLUMN = 1;
-const LABEL = 3;
-/** Has no place on the graph, so it waits out of sight until Dot forms. */
-const SPARE = 4;
-/** Keeps streaming in from the sides. */
-const FEED = 5;
+const BARS = 7;
+/** CSS pixels: from one spot on the graph's grid to the next, from one bar to the next, and where the baseline is. */
+const BAR = { grid: 3, step: 27, floor: -60 };
+/** Spots side by side in a bar, and up a full one. Pixels share a spot when their bar is short. */
+const ACROSS = 6;
+const UP = 39;
+/** Pixels in the baseline. */
+const FLOOR = (BARS - 1) * (BAR.step / BAR.grid) + ACROSS;
 
-/** x, y, which part it belongs to, how far up that part it is, and which bar. */
-type Slot = [number, number, number, number, number];
+/** x in CSS pixels, how far up its bar, which bar (-1 for the baseline), and how long it waits before it moves. */
+type Slot = [number, number, number, number];
 
-/** Seven bars, two pixels wide each, on a baseline. `px` is one CSS pixel in orb radii. */
-function barSlots(px: number): Slot[] {
-  const slots: Slot[] = [];
-  const bars = 7;
-  const rows = 12;
-  for (let c = 0; c < bars; c++) {
-    for (let dx = 0; dx < 2; dx++) {
-      for (let r = 0; r < rows; r++) {
-        slots.push([((c - (bars - 1) / 2) * 18 + dx * 6 - 3) * px, (r * 6 - 36) * px, COLUMN, (r + 0.5) / rows, c]);
-      }
+/**
+ * Gives every pixel a place on the bar graph. The globe is shared out from left to right as it lies when unrolled, and
+ * from bottom to top inside each bar, so a pixel only goes to the bar in front of it.
+ */
+function dealBars(places: { lon: number; lat: number }[]): Slot[] {
+  const slots: Slot[] = new Array(places.length);
+  // The lowest pixels make the baseline.
+  const upwards = places.map((_, i) => i).sort((a, b) => places[a].lat - places[b].lat);
+  const across = (list: number[]) => list.sort((a, b) => places[a].lon - places[b].lon);
+  across(upwards.slice(0, FLOOR)).forEach((i, n) => {
+    slots[i] = [(n - (FLOOR - 1) / 2) * BAR.grid, 0, -1, chance(i + 0.33)];
+  });
+  const rest = across(upwards.slice(FLOOR));
+  for (let bar = 0; bar < BARS; bar++) {
+    const own = rest.slice(Math.round((bar / BARS) * rest.length), Math.round(((bar + 1) / BARS) * rest.length));
+    own.sort((a, b) => places[a].lat - places[b].lat);
+    const rows = Math.ceil(own.length / ACROSS);
+    for (let row = 0; row < rows; row++) {
+      across(own.slice(row * ACROSS, (row + 1) * ACROSS)).forEach((i, n) => {
+        const x = (bar - (BARS - 1) / 2) * BAR.step + (n - (ACROSS - 1) / 2) * BAR.grid;
+        slots[i] = [x, row / rows, bar, chance(i + 0.33)];
+      });
     }
   }
-  // The baseline under the bars.
-  for (let i = -11; i <= 11; i++) slots.push([i * 6 * px, -42 * px, LABEL, 0, 0]);
   return slots;
 }
 
@@ -116,15 +149,18 @@ function barSlots(px: number): Slot[] {
 const VERTEX = `#version 300 es
 #define SOFT(d) 0.05
 #define PARTICLE 0.6
+#define BAR_GRID ${BAR.grid.toFixed(1)}
+#define BAR_UP ${UP.toFixed(1)}
+#define BAR_FLOOR ${BAR.floor.toFixed(1)}
 ${SHARED}
-uniform vec4 uStep;   // how far the pixels have arrived, opened into the bars, gone home; then how strong the feed is
+uniform vec4 uStep;   // how far the pixels have arrived, become the bars, gone home; then where the band of light is
 uniform float uTime;
+uniform float uSpin;
 uniform float uPx;    // one CSS pixel, device pixels
 in vec3 home;    // its square on Dot's grid, counted from the centre; then how far out that is
-in vec4 globe;   // its place on the globe, then 1 on land
-in vec4 dial;    // its place on the bar graph, which part, how far along it
+in vec3 globe;   // its longitude and latitude, then 1 on land
+in vec4 bar;     // its place on the bar graph: x, how far up, which bar, how long it waits
 in vec4 path;    // where it comes in; hue; a number of its own
-in float group;  // which bar
 out vec4 tint;
 
 float ease(float t) { return t * t * (3.0 - 2.0 * t); }
@@ -133,52 +169,43 @@ float share(float all, float wait, float span) { return clamp((all * (1.0 + span
 
 void main() {
   float own = path.w;
-  float kind = dial.z;
   vec3 low = mix(MAGENTA, ROSE, uDark);
   vec3 high = mix(VIOLET, LILAC, uDark);
   vec2 edge = 0.5 * uSize / uRadius;
 
-  if (kind > 4.5) {
-    float t = fract(uTime * (0.16 + 0.1 * home.z) + own);
-    vec2 p = mix(path.xy, normalize(path.xy) * 1.5, ease(t));
-    p += vec2(-path.y, path.x) * 0.06 * sin(t * 3.14159) * (globe.x - 0.5);
-    float a = uStep.w * smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.7, t) * smoothstep(-edge.y, -edge.y + 0.5, p.y);
-    tint = vec4(mix(high, low, path.z) * a, a);
-    gl_PointSize = uPx * PARTICLE * mix(2.0, 3.5, globe.y);
-    gl_Position = vec4(p / edge, 0.0, 1.0);
-    return;
-  }
-
   // In from the side of the card, onto the globe.
   float arriving = share(uStep.x, own, 0.36);
   float in1 = ease(arriving);
-  vec3 g = globe.xyz;
-  // Turns eastwards, with India facing the front as the globe fills in, and leans so it sits near the middle.
-  g.xz = turn(2.3 - uTime * 0.28) * g.xz;
-  g.yz = turn(0.3) * g.yz;
+  // The globe unrolls: its surface bends less and less around the middle until it is a flat map that fits the card.
+  float flat1 = ease(clamp(uStep.y / 0.55, 0.0, 1.0));
+  float bend = max(1.0 - flat1, 0.001);
+  float lon = globe.x + uSpin;
+  float ring = mix(cos(globe.y), 1.0, flat1);
+  vec3 g = vec3(ring * sin(lon * bend) / bend, mix(sin(globe.y), globe.y, flat1), cos(globe.y) + ring * (cos(lon * bend) - 1.0) / bend);
+  g.yz = turn(0.3 * bend) * g.yz;
+  float widest = bend > 0.5 ? 1.0 / bend : sin(3.14159 * bend) / bend;
+  g.xy *= vec2(min(mix(1.0, 0.5, flat1), edge.x * 0.9 / (1.55 * widest)), mix(1.0, 0.55, flat1));
   vec2 p = mix(path.xy, g.xy * 1.55, in1);
   p += vec2(-path.y, path.x) * 0.1 * sin(arriving * 3.14159) * (fract(own * 7.3) - 0.3);
-  float front = smoothstep(-0.25, 0.55, g.z);
-  float onGlobe = mix(mix(0.05, 0.34, front), mix(0.12, 1.0, front), globe.w);
+  float front = mix(smoothstep(-0.25, 0.55, g.z), 1.0, flat1);
+  float onGlobe = mix(mix(0.05, 0.34, front), mix(0.12, 1.0, front), globe.z);
   float alpha = mix(0.9, onGlobe, smoothstep(0.7, 1.0, arriving)) * smoothstep(0.0, 0.1, arriving);
-  float size = uPx * PARTICLE * mix(3.0, mix(1.8, mix(2.4, 3.6, front), globe.w), in1);
+  float size = uPx * PARTICLE * mix(3.0, mix(1.8, mix(2.4, 3.6, front), globe.z), in1);
 
-  // The globe opens into the bar graph.
-  float in2 = ease(share(uStep.y, 0.75 * own + 0.25 * dial.w, 0.7));
-  float lit = 1.0;
-  float rest = 0.2;
-  if (kind < 1.5) {
-    float tall = 0.52 + 0.26 * sin(uTime * 0.8 + group * 1.9) + 0.16 * sin(uTime * 1.45 + group * 0.7);
-    lit = smoothstep(0.05, -0.05, dial.w - tall);
-    rest = 0.1;
-  } else {
-    lit = kind < 3.5 ? 0.35 : 0.0;
-    rest = 0.0;
-  }
-  p = mix(turn(0.5 * sin(in2 * 3.14159)) * p, dial.xy, in2);
-  alpha = mix(alpha, mix(rest, 0.95, lit), in2);
-  size = mix(size, uPx * PARTICLE * (kind > 2.5 ? 3.0 : 4.0), in2);
+  // A band of light crosses the full globe now and then, and brings up the sea as it goes.
+  float glint = exp(-pow((g.x + 0.5 * g.y - uStep.w) / 0.24, 2.0)) * front * (1.0 - flat1);
+  alpha = mix(alpha, 1.0, (globe.z > 0.5 ? 0.6 : 0.3) * glint);
+  size *= 1.0 + 0.2 * glint;
+
+  // Then every pixel slides into its bar.
+  float in2 = ease(share(clamp((uStep.y - 0.4) / 0.6, 0.0, 1.0), bar.w, 1.2));
+  float tall = 0.56 + 0.26 * sin(uTime * 0.8 + bar.z * 1.9) + 0.16 * sin(uTime * 1.45 + bar.z * 0.7);
+  float up = bar.z < 0.0 ? 0.0 : 2.0 + floor(bar.y * tall * BAR_UP);
+  p = mix(p, vec2(bar.x, BAR_FLOOR + up * BAR_GRID) * uPx / uRadius, in2);
+  alpha = mix(alpha, bar.z < 0.0 ? 0.5 : 0.95, in2);
+  size = mix(size, uPx * PARTICLE * 3.0, in2);
   vec3 col = mix(low, high, smoothstep(-1.5, 0.9, p.y + 0.45 * p.x));
+  col = mix(col, uDark > 0.5 ? vec3(1.0) : ROSE, 0.55 * glint);
   col = mix(col, mix(high, low, path.z), 0.6 * (1.0 - in1));
 
   // Everything spirals into the middle and lands on Dot's grid.
@@ -212,18 +239,16 @@ const chance = (n: number) => {
   return v - Math.floor(v);
 };
 
-const FEEDS = 720;
 const INPUTS = [
   ["home", 3],
-  ["globe", 4],
-  ["dial", 4],
+  ["globe", 3],
+  ["bar", 4],
   ["path", 4],
-  ["group", 1],
 ] as const;
 const FLOATS = INPUTS.reduce((n, [, size]) => n + size, 0);
 
 export function createAssembly(gl: WebGL2RenderingContext, progress: Progress) {
-  const shaders = link(gl, VERTEX, FRAGMENT, ["uStep", "uTime", "uPx"]);
+  const shaders = link(gl, VERTEX, FRAGMENT, ["uStep", "uTime", "uSpin", "uPx"]);
   if (!shaders) return null;
   const { program, at } = shaders;
 
@@ -239,11 +264,37 @@ export function createAssembly(gl: WebGL2RenderingContext, progress: Progress) {
     offset += size * 4;
   }
 
-  const globe = globePoints(6200);
-  let count = 0;
+  // Dealt out in a mixed order, so neighbours on the globe come in from different sides.
+  const globe = globePoints(7800)
+    .map((point, i) => ({ point, order: chance(i + 0.77) }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ point: [lon, lat, land] }) => ({ lon, lat, land }));
+  let slots: Slot[] | null = null;
+  /** Where the globe comes to rest. The longitudes count from there once the bars are dealt. */
+  let rest = 0;
+  let homes: [number, number, number][] = [];
+  let entries: [number, number][] = [];
   let time = 0;
-  let feed = 0;
+  let lit = -GLINT.first;
   let ratio = 1;
+  let count = 0;
+
+  const upload = () => {
+    const data: number[] = [];
+    globe.forEach(({ lon, lat, land }, i) => {
+      const spot = homes[i] ?? homes[Math.floor(chance(i + 0.51) * homes.length)];
+      data.push(...spot, lon, lat, land, ...(slots?.[i] ?? [0, 0, 0, 0]), ...entries[i], chance(i + 0.9), chance(i + 0.6));
+    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    count = globe.length;
+  };
+  /** Works out which bar each pixel goes to, from how the globe will lie when it stops. */
+  const deal = (stopsAt: number) => {
+    rest = stopsAt;
+    for (const place of globe) place.lon = wrap(place.lon + rest);
+    slots = dealBars(globe);
+  };
 
   return {
     shaders,
@@ -254,7 +305,7 @@ export function createAssembly(gl: WebGL2RenderingContext, progress: Progress) {
       const halfW = size.width / 2 / radius;
       const halfH = size.height / 2 / radius;
 
-      const homes: [number, number, number][] = [];
+      homes = [];
       const reach = Math.ceil(radius / pitch);
       for (let i = -reach; i < reach; i++) {
         for (let j = -reach; j < reach; j++) {
@@ -262,7 +313,6 @@ export function createAssembly(gl: WebGL2RenderingContext, progress: Progress) {
           if (away <= 0.97) homes.push([i + 0.5, j + 0.5, away]);
         }
       }
-      const slots = barSlots(ratio / radius);
 
       /** Just outside the side of the card a pixel comes from, near one of that side's two sources. */
       const entry = (n: number): [number, number] => {
@@ -275,33 +325,36 @@ export function createAssembly(gl: WebGL2RenderingContext, progress: Progress) {
         return [-halfW - 0.05, (1 - SOURCES.left[which] * 2) * halfH + off];
       };
 
-      // Dealt out in a mixed order, so neighbours on the globe don't stay neighbours on the bars.
-      const order = globe.map((_, i) => i).sort((a, b) => chance(a + 0.77) - chance(b + 0.77));
-      const data: number[] = [];
-      order.forEach((from, i) => {
-        const slot = slots[i] ?? [0, 0, SPARE, 0, 0];
-        const spot = homes[Math.floor(chance(i + 0.51) * homes.length)];
-        data.push(...(homes[i] ?? spot), ...globe[from], ...slot.slice(0, 4), ...entry(i), chance(i + 0.9), chance(i + 0.6), slot[4]);
-      });
-      for (let i = 0; i < FEEDS; i++) {
-        const n = i + 5000;
-        data.push(0, 0, chance(n), chance(n + 0.2), chance(n + 0.4), 0, 0, 0, 0, FEED, 0, ...entry(n), chance(n + 0.9), chance(n + 0.6), 0);
-      }
-      count = data.length / FLOATS;
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      entries = globe.map((_, i) => entry(i));
+      if (progress.chart > 0 && !slots) deal(progress.spin);
+      upload();
     },
     step(stage: Stage, seconds: number) {
+      // Nothing moves until the canvas has a size.
+      if (!count) return false;
       time += seconds;
       progress.arrived = Math.min(1, progress.arrived + seconds / ARRIVE);
-      if (stage > 0) progress.dial = Math.min(1, progress.dial + seconds / OPEN);
-      if (stage > 1) progress.home = Math.min(1, progress.home + seconds / COLLAPSE);
-      feed += ((stage < 2 && progress.arrived > 0 ? 1 : 0) - feed) * (1 - Math.exp(-seconds * 3));
+      const full = progress.arrived === 1;
+      if (stage > 0 && full && !slots) {
+        deal(progress.spin + TURNING / BRAKE);
+        upload();
+      }
+      if (slots) {
+        progress.spin += (rest - progress.spin) * (1 - Math.exp(-seconds * BRAKE));
+        if (progress.chart === 1 && stage > 1) progress.home = Math.min(1, progress.home + seconds / COLLAPSE);
+        progress.chart = Math.min(1, progress.chart + seconds / OPEN);
+      } else {
+        progress.spin += TURNING * seconds;
+      }
+      // A band already on its way finishes; no new one starts once the globe opens.
+      if (full && (!slots || lit % GLINT.every < GLINT.crosses)) lit += seconds;
       return progress.home === 1;
     },
     /** Call after loading `shaders`. */
     draw() {
-      gl.uniform4f(at.uStep, progress.arrived, progress.dial, progress.home, feed);
+      const crossed = lit < 0 ? 1 : Math.min(1, (lit % GLINT.every) / GLINT.crosses);
+      gl.uniform4f(at.uStep, progress.arrived, progress.chart, progress.home, -2 + 4 * crossed);
+      gl.uniform1f(at.uSpin, progress.spin - rest);
       gl.uniform1f(at.uTime, time);
       gl.uniform1f(at.uPx, ratio);
       gl.bindVertexArray(array);

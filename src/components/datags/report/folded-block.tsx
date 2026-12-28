@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { toggleFold, useOpenFolds } from "@/lib/report-folds";
 import { InFold } from "./financial-gap/fold-context";
 
-/** v2 (4.12): one report section, closed to its title and a one-line summary until opened. */
+/** One report section, closed to its title and a one-line summary until opened. */
 export function FoldedBlock({ id, index, title, summary, children }: { id: string; index?: number; title: string; summary: string; children: ReactNode }) {
   const open = useOpenFolds().has(id);
   const bodyId = `${id}-body`;

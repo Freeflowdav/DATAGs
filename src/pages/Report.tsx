@@ -9,9 +9,8 @@ import { FinancialGapSection } from "@/components/datags/report/financial-gap";
 import { MarketClaimsSection } from "@/components/datags/report/market-claims";
 import { DeckClaims } from "@/components/datags/report/deck-claims";
 import { ReportSummary } from "@/components/datags/report/report-summary";
-import { useV2 } from "@/lib/v2";
 import { ReportIndex, ReportIndexSelect, type ReportIndexItem } from "@/components/datags/report/report-index";
-import { PageTitle } from "@/components/datags/kpi-section";
+import { PageTitle } from "@/components/datags/page-title";
 import { Reveal } from "@/components/datags/overview-sections";
 import { PageContainer } from "@/components/datags/page-container";
 
@@ -51,7 +50,6 @@ function buildIndex(): ReportIndexItem[] {
 
 function ReportBody({ kpiId }: { kpiId: string }) {
   const report = getKpiReport(kpiId);
-  const v2 = useV2();
   // CSS :target misses elements rendered after load, so the linked action is highlighted from the hash.
   const targetId = decodeURIComponent(useLocation().hash.slice(1));
   if (!report) return null;
@@ -68,7 +66,7 @@ function ReportBody({ kpiId }: { kpiId: string }) {
           Financial gap and opportunity
           <span aria-hidden className="dg-asterisk ml-1 align-top text-[0.7em] text-data-2">*</span>
         </h2>
-        <div className={v2 ? "mt-6" : "mt-8 border-t border-line pt-12"}>
+        <div className="mt-6">
           <FinancialGapSection report={report} variant="founder" targetId={targetId} />
         </div>
       </Card>
@@ -87,7 +85,7 @@ function ReportBody({ kpiId }: { kpiId: string }) {
             Market claims and market size
             <span aria-hidden className="dg-asterisk ml-1 align-top text-[0.7em] text-data-2">*</span>
           </h2>
-          <div className={v2 ? "mt-6" : "mt-8 border-t border-line pt-12"}>
+          <div className="mt-6">
             <MarketClaimsSection report={report} />
           </div>
         </Card>
@@ -96,10 +94,9 @@ function ReportBody({ kpiId }: { kpiId: string }) {
   );
 }
 
-/** v2 (4.12): paper is white, so the report prints in the light theme and the screen goes back to dark after. */
-function usePrintLight(on: boolean) {
+/** Paper is white, so the report prints in the light theme and the screen goes back to dark after. */
+function usePrintLight() {
   useEffect(() => {
-    if (!on) return;
     const root = document.documentElement;
     let wasDark = false;
     const before = () => {
@@ -115,7 +112,7 @@ function usePrintLight(on: boolean) {
       window.removeEventListener("beforeprint", before);
       window.removeEventListener("afterprint", after);
     };
-  }, [on]);
+  }, []);
 }
 
 /**
@@ -130,8 +127,7 @@ export default function Report() {
     [items],
   );
   const { activeId, scrollTo } = useScrollSpy(spyIds);
-  const v2 = useV2();
-  usePrintLight(v2);
+  usePrintLight();
   const report = SOURCE_KPI_ID ? getKpiReport(SOURCE_KPI_ID) : undefined;
   const foldIds = useMemo(
     () =>
@@ -151,7 +147,7 @@ export default function Report() {
         <PageTitle title="Report" />
       </Reveal>
 
-      {v2 && report ? (
+      {report ? (
         <Reveal i={0}>
           <div className="mt-2">
             <ReportSummary report={report} foldIds={foldIds} onSelect={scrollTo} />

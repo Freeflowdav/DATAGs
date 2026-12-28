@@ -28,7 +28,7 @@ export function startFirstAssessment(r: Omit<FirstAssessment, "startedAt">) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-/** Review switch (v2): plays the assessment again from the start, for the company on this page. */
+/** Plays the assessment again from the start, for the company on this page. */
 export function replayFirstAssessment(fallback: Omit<FirstAssessment, "startedAt">) {
   const prev = read();
   startFirstAssessment(prev ? { company: prev.company, cin: prev.cin, email: prev.email } : fallback);

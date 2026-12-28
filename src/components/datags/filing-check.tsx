@@ -4,7 +4,7 @@ import { ArrowClockwiseIcon, ArrowRightIcon, CheckCircleIcon, FilePlusIcon, Warn
 import { cn } from "@/lib/utils";
 import { health } from "@/data/overview";
 import { checkFilings, closeFilingResult, lastCheckedText, NEW_FILING, useFilingCheck, type FilingState } from "@/lib/filing-check";
-import { Button, IconButton } from "../primitives";
+import { Button, IconButton } from "@/components/datags/primitives";
 import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 
 type Result = Extract<FilingState, "new" | "none" | "failed">;
@@ -62,7 +62,7 @@ const SAY: Record<FilingState, string> = {
   failed: "Couldn’t check for filings. We couldn’t reach MCA.",
 };
 
-/** v2 (4.9): the last-checked line, the refresh button and the result, which opens under the button. */
+/** The last-checked line, the refresh button and the result, which opens under the button. */
 export function FilingCheckControl() {
   const { state, checkedAt } = useFilingCheck();
   const wrap = useRef<HTMLDivElement>(null);

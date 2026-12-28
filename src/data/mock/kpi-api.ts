@@ -27,6 +27,10 @@ import {
   RETENTION_LATEST,
   RETENTION_PREVIOUS,
 } from "./talent";
+import { BOARD_RULE } from "@/config/compliance-scoring";
+import type { AssessedFiling, BoardYear } from "@/lib/compliance";
+import { COMPLIANCE_BEFORE, COMPLIANCE_NOW, filingsMeasure, governanceMeasure, scoreChange } from "./compliance";
+import { fmtDay } from "@/lib/day";
 
 export type KpiStatus = "live" | "coming_soon";
 export type Direction = "up" | "down" | "flat";
@@ -113,6 +117,10 @@ export interface MetricDTO {
   criticalSkills?: CriticalSkillDTO[];
   /** Role coverage: each needed department, covered or not at every quarter's end. */
   departments?: DepartmentDTO[];
+  /** Set on a metric that explains a measure and has no score of its own: the measure's name. */
+  partOf?: string;
+  /** Compliance: the filings or meetings behind the metric, one by one. */
+  records?: ComplianceRecordsDTO;
   /** Retention: per quarter, of the people there at its start, who stayed through it and who left. */
   flow?: TeamFlowDTO[];
   /** What the numbers point to, with a suggestion where one helps. Shown as text under the chart, never in it. */
@@ -332,6 +340,35 @@ export interface DepartmentDTO {
   lastChange: { index: number; kind: "joined" | "left"; role: string } | null;
 }
 
+/** What a Compliance metric lists. Each filing, meeting and director is kept, so a flag can always be traced. */
+export type ComplianceRecordsDTO =
+  | { view: "status"; filings: AssessedFiling[] }
+  | { view: "timing"; filings: AssessedFiling[] }
+  | { view: "meetings"; years: BoardYear[]; minGapDays: number }
+  | { view: "attendance"; years: BoardYear[]; minDirectors: number };
+
+/** One line under a measure's score: what helped it, what held it back or what's missing. Never how it's calculated. */
+export interface FindingDTO {
+  id: string;
+  /** serious: needs filing or fixing now. attention: worth fixing. good: in order. missing: we don't have the data. */
+  tone: "serious" | "attention" | "good" | "missing";
+  text: string;
+}
+
+/** A group scored as one measure: its metrics explain the score and have none of their own. */
+export interface MeasureDTO {
+  score: number | null;
+  health: { tone: HealthTone | "not_scored"; label: string };
+  change: Change | null;
+  /** The result in a few words, e.g. "3 of 4 filed". */
+  figure: string;
+  findings: FindingDTO[];
+  /** Why there's no score, and what to do. */
+  unscored?: { reason: string; next: string };
+  /** What the result takes for granted, in plain words. */
+  assumption?: string;
+}
+
 export interface TeamFlowDTO {
   period: string;
   date: string;
@@ -344,6 +381,8 @@ export interface MetricGroupDTO {
   name: string;
   description: string;
   metrics: MetricDTO[];
+  /** Set when the group has one score and its metrics don't. */
+  measure?: MeasureDTO;
 }
 
 export interface KpiListItemDTO {
@@ -781,6 +820,120 @@ const TP: KpiDetailDTO = {
   ],
 };
 
+/*
+  Compliance: the third KPI. Two measures are scored, Statutory filings and
+  Governance; the metrics inside each one explain it. The results are worked out in lib/compliance.ts from the sample
+  records in ./compliance.ts, with provisional weights (config/compliance-scoring.ts).
+*/
+const cp = COMPLIANCE_NOW;
+const cpFilings = filingsMeasure(cp, COMPLIANCE_BEFORE);
+const cpGovernance = governanceMeasure(cp, COMPLIANCE_BEFORE);
+const cpChange = scoreChange(cp.score, COMPLIANCE_BEFORE.score);
+const cpDue = cp.filings.current.filter((f) => f.daysLate !== null);
+const cpFiled = cpDue.filter((f) => f.filedOn).length;
+const cpOnTime = cp.filings.history.filter((f) => f.status === "on_time").length;
+const cpYear = cp.governance.year;
+const cpFull = cpYear?.meetings.filter((m) => m.quorate).length ?? 0;
+const partOf = (name: string) => ({ partOf: name, change: null, target: null, score: null, status: { tone: "not_scored" as const, label: "" }, seriesUnit: "", isSample: true, series: [], layout: "compact" as const });
+const noReturn = { raw: null, display: "—" };
+
+const CP: KpiDetailDTO = {
+  id: "compliance",
+  code: "CP",
+  name: "Compliance",
+  description: "Whether the company’s statutory filings are in on time, and whether the board meets and directors attend.",
+  status: "live",
+  headline:
+    cp.score === null
+      ? null
+      : {
+          value: { raw: cp.score, display: String(cp.score), unit: "/100" },
+          change: cpChange,
+          target: { value: 80, display: "80 · Strong", met: cp.score >= 80 },
+          health: tone(cp.score),
+        },
+  period: { label: "06 Nov 2026", comparedTo: "18 Aug 2026", asOf: "06 Nov 2026" },
+  peers: { aheadOfShare: 0.62, groupSize: TP_COHORT },
+  metricGroups: [
+    {
+      id: "filings",
+      name: "Statutory filings",
+      description: "What the company has to file with MCA, and whether it went in by its deadline.",
+      measure: cpFilings,
+      metrics: [
+        {
+          ...partOf("Statutory filings"),
+          id: "fs",
+          name: "Filings up to date",
+          definition: "The latest year of each annual filing, and any filing set off by an event.",
+          value: cpDue.length ? { raw: cpFiled, display: `${cpFiled} of ${cpDue.length}`, note: "filings due so far" } : noReturn,
+          records: { view: "status", filings: cp.filings.current },
+        },
+        {
+          ...partOf("Statutory filings"),
+          id: "ot",
+          name: "Filed on time",
+          definition: "Every filing that has fallen due. Forms filed every year have a line for each year.",
+          value: cp.filings.history.length ? { raw: cpOnTime, display: `${cpOnTime} of ${cp.filings.history.length}`, note: `since ${fmtDay(lastOf(cp.filings.history).dueOn!)}` } : noReturn,
+          records: { view: "timing", filings: cp.filings.history },
+        },
+      ],
+    },
+    {
+      id: "governance",
+      name: "Governance",
+      description: "Whether the board met when it should, and whether enough directors attended.",
+      measure: cpGovernance,
+      metrics: [
+        {
+          ...partOf("Governance"),
+          id: "bm",
+          name: "Board meetings",
+          definition: `Whether the board met in each half of the calendar year, with at least ${BOARD_RULE.minGapDays} days between the two meetings.`,
+          value: cpYear ? { raw: cpYear.meetings.length, display: `${cpYear.meetings.length} ${cpYear.meetings.length === 1 ? "meeting" : "meetings"}`, note: `in ${cpYear.year}` } : noReturn,
+          records: { view: "meetings", years: cp.governance.years, minGapDays: BOARD_RULE.minGapDays },
+          ...(cpGovernance.unscored ? { unavailableReason: cpGovernance.unscored.reason } : {}),
+        },
+        {
+          ...partOf("Governance"),
+          id: "gr",
+          name: "Governance records",
+          definition: "Who attended each of those board meetings, as recorded in the annual return.",
+          value: cpYear ? { raw: cpFull, display: `${cpFull} of ${cpYear.meetings.length}`, note: `with enough directors in ${cpYear.year}` } : noReturn,
+          records: { view: "attendance", years: cp.governance.years, minDirectors: BOARD_RULE.minDirectors },
+          ...(cpGovernance.unscored ? { unavailableReason: cpGovernance.unscored.reason } : {}),
+        },
+      ],
+    },
+  ],
+  moves: [
+    {
+      id: "file-accounts",
+      rank: 1,
+      kind: "File",
+      title: "File your FY 2025-26 accounts",
+      why: "Form AOC-4 is past its deadline and gets later every day. Once MCA has it, check for new filings at the top of the page.",
+      metricId: "fs",
+    },
+    {
+      id: "return",
+      rank: 2,
+      kind: "Prevent",
+      title: "Get your FY 2025-26 annual return ready",
+      why: "MGT-7A is due on 29 Nov 2026. It’s also where your board meetings are recorded, so without it Governance can’t be scored.",
+      metricId: "fs",
+    },
+    {
+      id: "meetings",
+      rank: 3,
+      kind: "Close a gap",
+      title: "Space out your board meetings",
+      why: `In 2024 the two meetings were held 73 days apart. Leave at least ${BOARD_RULE.minGapDays} days between them, one in each half of the year.`,
+      metricId: "bm",
+    },
+  ],
+};
+
 const COMING_SOON: KpiListItemDTO[] = [
   {
     id: "customer-growth",
@@ -824,7 +977,7 @@ const COMING_SOON: KpiListItemDTO[] = [
   },
 ];
 
-const DETAILS: Record<string, KpiDetailDTO> = { rfh: RFH, "talent-pool": TP };
+const DETAILS: Record<string, KpiDetailDTO> = { rfh: RFH, "talent-pool": TP, compliance: CP };
 
 const toListItem = ({ id, code, name, description, status, sample, headline }: KpiListItemDTO): KpiListItemDTO => ({
   id,
@@ -837,7 +990,7 @@ const toListItem = ({ id, code, name, description, status, sample, headline }: K
 });
 
 export const KPI_LIST_RESPONSE: KpiListResponse = {
-  data: [toListItem(RFH), toListItem(TP), ...COMING_SOON],
+  data: [toListItem(RFH), toListItem(TP), toListItem(CP), ...COMING_SOON],
   meta: {
     generatedAt: "2026-11-06T09:30:00+05:30",
     company: { name: "SAMPARKISU PRIVATE LIMITED", cin: "U80100KA2021PTC154319" },

@@ -77,9 +77,13 @@ gives the component, anything it composes, the shared helpers and only the token
 - **Publishing.** The build also writes `public/library/index.html` and `datags.css`. Vite copies `public/` into
   the site, so once that copy is committed and deployed, the library is at `/library/` on the app's own address.
   Netlify serves real files before the single-page redirect, so `/library/` never falls through to the app.
-- **Login story.** Its chapters are the app's SVG, captured into `components/login-story.frames.mjs`. After the
-  story changes, run `node design-system/library/capture-login-story.mjs http://localhost:<port>/register` with the
-  dev server up, then build.
+- **Animations.** `motion/index.tsx` bundles the app's own login story and first assessment into `datags-motion.js`, so
+  the library plays the same code as the app. A component that needs it sets `motion: true`; its page then offers the
+  file to download, and the deployed site serves it at `/library/datags-motion.js`. A normal build picks up any change
+  made in the app.
+- **Login story stills.** The four chapters shown as stills, and to pages without the script, are the app's SVG in
+  `components/login-story.frames.mjs`. After the story changes, run
+  `node design-system/library/capture-login-story.mjs http://localhost:<port>/register` with the dev server up, then build.
 - **Composing.** Examples may use another component's classes (a header uses the copy chip and icon button);
   say so in that component's guidelines.
 - **States.** Show every state the app has: default, hover, focus, active or selected, disabled, loading,

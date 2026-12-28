@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { signOut } from "@/lib/session";
 import { useThemeChoice, type ThemeChoice } from "@/lib/theme";
@@ -8,7 +7,6 @@ import { AngleIcon, BuildingsIcon, CaretDownIcon, CircleHalfIcon, ClockClockwise
 import { cn } from "@/lib/utils";
 import { company } from "@/data/overview";
 import { COMING_SOON_KPIS, KPIS, kpiPath, type Kpi } from "@/config/kpis";
-import { useV2 } from "@/lib/v2";
 import { FOUNDERS } from "@/data/mock/talent";
 import { CompanyMonogram } from "./company/monogram";
 import { startTour } from "@/lib/tour";
@@ -44,9 +42,6 @@ const KPIS_ICON: IconSpec = StackIcon;
 
 const COLLAPSED = 72;
 const EXPANDED = 256;
-/** Hover must rest this long before a collapsed rail opens, so quick passes only show tooltips. */
-const OPEN_DELAY_MS = 450;
-const PIN_KEY = "datags.sidebar.expanded";
 const SPRING = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
 const DISCLOSE = { duration: 0.22, ease: [0.16, 1, 0.3, 1] } as const;
 
@@ -109,68 +104,6 @@ export function Logo({ height = 34, full = true, className }: { height?: number;
 
 /* ---------- Building blocks ---------- */
 
-/**
- * The collapsed rail's name tag, 12px right of its row. Drawn in a portal on <body>: inside the rail the scrolling
- * list clips it, and the rail's backdrop-filter traps position: fixed. It reads its row from the parent element, so
- * it only has to be placed as the row's last child. The row's own aria-label names it, so the tag is hidden from
- * assistive tech.
- */
-function Tooltip({ label, show }: { label: string; show: boolean }) {
-  const v2 = useV2();
-  const marker = useRef<HTMLSpanElement>(null);
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
-  useEffect(() => {
-    const row = marker.current?.parentElement;
-    if (!row || !show) return;
-    const open = (e: Event) => {
-      if (e.type === "focus" && !row.matches(":focus-visible")) return;
-      const r = row.getBoundingClientRect();
-      setAt({ x: r.right + 12, y: r.top + r.height / 2 });
-    };
-    const close = () => setAt(null);
-    row.addEventListener("pointerenter", open);
-    row.addEventListener("pointerleave", close);
-    row.addEventListener("focus", open);
-    row.addEventListener("blur", close);
-    // The tag is pinned to where the row was; any scroll would leave it behind.
-    window.addEventListener("scroll", close, true);
-    return () => {
-      row.removeEventListener("pointerenter", open);
-      row.removeEventListener("pointerleave", close);
-      row.removeEventListener("focus", open);
-      row.removeEventListener("blur", close);
-      window.removeEventListener("scroll", close, true);
-    };
-  }, [show]);
-  // v2: the rail opens on hover, so its names show without a tag on each icon.
-  if (v2) return null;
-  return (
-    <>
-      <span ref={marker} hidden />
-      {createPortal(
-        <AnimatePresence>
-          {at ? (
-            <motion.span
-              key="tip"
-              aria-hidden
-              initial={{ opacity: 0, x: -4 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -4 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              style={{ left: at.x, top: at.y }}
-              className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#161616] px-3 py-1.5 font-sans text-xs font-medium text-white shadow-float dark:bg-raise dark:text-ink dark:ring-1 dark:ring-line-2"
-            >
-              {label}
-              <span aria-hidden className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rotate-45 rounded-[1px] bg-[#161616] dark:bg-raise" />
-            </motion.span>
-          ) : null}
-        </AnimatePresence>,
-        document.body,
-      )}
-    </>
-  );
-}
-
 function Label({ show, children, className }: { show: boolean; children: ReactNode; className?: string }) {
   return (
     <motion.span
@@ -197,7 +130,7 @@ export function SoonPill() {
   );
 }
 
-/** v2 (4.2): one line for every KPI that isn't live yet, instead of a row each. */
+/** One line for every KPI that isn't live yet, instead of a row each. */
 export function MoreComing({ className }: { className?: string }) {
   const n = COMING_SOON_KPIS.length;
   if (!n) return null;
@@ -239,7 +172,6 @@ function TopItem({
         <NavIcon icon={entry.icon} active={active} />
         <Label show={expanded}>{entry.label}</Label>
       </span>
-      {!expanded ? <Tooltip label={entry.label} show /> : null}
     </NavLink>
   );
 }
@@ -274,8 +206,27 @@ function AskItem({
         <entry.icon weight="fill" className="size-5 shrink-0 drop-shadow-xs drop-shadow-data-800/40" aria-hidden />
         <Label show={expanded}>{entry.label}</Label>
       </span>
-      {!expanded ? <Tooltip label={entry.label} show /> : null}
     </NavLink>
+  );
+}
+
+/** One KPI under the KPIs row. */
+function KpiLink({ to, name, active, onNavigate }: { to: string; name: string; active: boolean; onNavigate?: () => void }) {
+  return (
+    <li>
+      <NavLink
+        to={to}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "relative flex min-h-9 w-full items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] outline-offset-1 transition-colors",
+          active ? cn("font-medium text-ink", ACTIVE_BG) : cn("text-ink-2 hover:text-ink", HOVER_BG),
+        )}
+      >
+        {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-action" /> : null}
+        <span className="truncate">{name}</span>
+      </NavLink>
+    </li>
   );
 }
 
@@ -299,7 +250,6 @@ function KpiGroup({
   const childActive = (kpi: Kpi) => pathname === kpiPath(kpi) || pathname.startsWith(`${kpiPath(kpi)}/`);
   const parentActive = KPIS.some((k) => k.enabled && childActive(k));
   const showList = expanded && groupOpen;
-  const v2 = useV2();
   return (
     <div>
       <button
@@ -325,7 +275,6 @@ function KpiGroup({
         >
           <CaretDownIcon className="size-4" aria-hidden />
         </motion.span>
-        {!expanded ? <Tooltip label={"KPIs"} show /> : null}
       </button>
 
       <AnimatePresence initial={false}>
@@ -340,7 +289,7 @@ function KpiGroup({
             className="overflow-hidden"
           >
             <ul className="ml-[21px] flex flex-col gap-1 border-l border-ink/[0.08] py-1 pl-2">
-              {KPIS.filter((k) => !k.sample && (!v2 || k.enabled)).map((kpi) => {
+              {(KPIS.filter((k) => k.enabled)).map((kpi) => {
                 if (!kpi.enabled) {
                   return (
                     <li key={kpi.id}>
@@ -354,29 +303,11 @@ function KpiGroup({
                     </li>
                   );
                 }
-                const active = childActive(kpi);
-                return (
-                  <li key={kpi.id}>
-                    <NavLink
-                      to={kpiPath(kpi)}
-                      onClick={onNavigate}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "relative flex min-h-9 w-full items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] outline-offset-1 transition-colors",
-                        active ? cn("font-medium text-ink", ACTIVE_BG) : cn("text-ink-2 hover:text-ink", HOVER_BG),
-                      )}
-                    >
-                      {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-action" /> : null}
-                      <span className="truncate">{kpi.name}</span>
-                    </NavLink>
-                  </li>
-                );
+                return <KpiLink key={kpi.id} to={kpiPath(kpi)} name={kpi.name} active={childActive(kpi)} onNavigate={onNavigate} />;
               })}
-              {v2 ? (
-                <li>
+              <li>
                   <MoreComing className="px-3 py-1.5" />
                 </li>
-              ) : null}
             </ul>
           </motion.div>
         ) : null}
@@ -405,7 +336,6 @@ function ThemeItem({ expanded, idPrefix, onExpandRequest }: { expanded: boolean;
         <span className="relative flex min-w-0 flex-1 items-center gap-3">
           <CircleHalfIcon className="size-5 shrink-0" aria-hidden />
         </span>
-        <Tooltip label="Theme" show />
       </button>
     );
   }
@@ -480,7 +410,6 @@ function NavContent({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [kpisOpen, setKpisOpen] = useState(true);
-  const v2 = useV2();
   // No auth yet: logging out clears this browser's session and returns to registration. Replace, so
   // Back doesn't reopen the portal; the Shell also sends any portal page to /register until sign-in.
   const logOut = () => {
@@ -500,9 +429,9 @@ function NavContent({
     <>
       {/* pt-1 leaves room above the Ask me pill for its selected halo, which this scrolling box would otherwise clip. */}
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 pt-1 [scrollbar-width:thin]">
-        <ul className="flex flex-col gap-1">
+        <ul data-tour="nav" className="flex flex-col gap-1">
           {NAV.map((entry) => (
-            <li key={entry.kind === "kpis" ? "kpis" : entry.key} data-tour={entry.kind === "kpis" ? "kpis" : entry.key === "company" ? "company" : undefined} className={entry.kind === "ask" ? "mb-1" : undefined}>
+            <li key={entry.kind === "kpis" ? "kpis" : entry.key} className={entry.kind === "ask" ? "mb-1" : undefined}>
               {entry.kind === "ask" ? (
                 <AskItem expanded={expanded} entry={entry} active={isActiveLink(entry, pathname)} onNavigate={onNavigate} />
               ) : entry.kind === "kpis" ? (
@@ -517,7 +446,7 @@ function NavContent({
               ) : (
                 <TopItem
                   expanded={expanded}
-                  entry={entry}
+                  entry={(entry.key === "assessments") ? { ...entry, label: "Assessment history" } : entry}
                   active={isActiveLink(entry, pathname)}
                   layoutScope={idPrefix}
                   onNavigate={onNavigate}
@@ -536,31 +465,16 @@ function NavContent({
           layoutScope={idPrefix}
           onNavigate={onNavigate}
         />
-        {/* v2: the theme moves into the profile menu, with the other settings. */}
-        {v2 ? null : <ThemeItem expanded={expanded} idPrefix={idPrefix} onExpandRequest={onExpandRequest} />}
-        {v2 ? (
-          <ProfileMenu expanded={expanded} onNavigate={onNavigate} onExpandRequest={onExpandRequest} onLogOut={logOut} />
-        ) : (
-        <button
-          type="button"
-          onClick={logOut}
-          aria-label={expanded ? undefined : "Log out"}
-          className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}
-        >
-          <span className="relative flex min-w-0 flex-1 items-center gap-3">
-            <SignOutIcon className="size-5 shrink-0" aria-hidden />
-            <Label show={expanded}>Log out</Label>
-          </span>
-          {!expanded ? <Tooltip label={"Log out"} show /> : null}
-        </button>
-        )}
+        {/* The theme moves into the profile menu, with the other settings. */}
+        
+        <ProfileMenu expanded={expanded} onNavigate={onNavigate} onExpandRequest={onExpandRequest} onLogOut={logOut} />
         {footer}
       </div>
     </>
   );
 }
 
-/** v2: the signed-in person, their initials and role, with a menu for the page's settings and log out. */
+/** The signed-in person, their initials and role, with a menu for the page's settings and log out. */
 const ME = FOUNDERS.find((f) => f.id === "ak") ?? { name: company.user, role: "" };
 
 function ProfileMenu({
@@ -577,7 +491,6 @@ function ProfileMenu({
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
@@ -640,7 +553,6 @@ function ProfileMenu({
               setOpen(false);
               onNavigate?.();
               startTour();
-              if (pathname !== "/ask-me") navigate("/ask-me");
             }}
             className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}
           >
@@ -700,21 +612,12 @@ function Brand({ expanded, onNavigate, className }: { expanded: boolean; onNavig
   );
 }
 
-/** Collapsed by default; expanded only when the person chose "Keep expanded". */
-function readPinned() {
-  try {
-    return window.localStorage.getItem(PIN_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
 /* ---------- Desktop ---------- */
 
 const V2_KEY = "datags.sidebar.open";
-/** v2: from this width the open sidebar sits beside the page; narrower, it opens over it. */
+/** From this width the open sidebar sits beside the page; narrower, it opens over it. */
 const WIDE = "(min-width: 1280px)";
-/** v2: with no saved choice, the sidebar starts open from this width. */
+/** With no saved choice, the sidebar starts open from this width. */
 const DEFAULT_OPEN_WIDTH = 1440;
 
 function useWide() {
@@ -740,12 +643,12 @@ function readOpenChoice() {
 }
 
 /**
- * v2: the control at the top pins the sidebar open or shut, and the choice is remembered. Hovering a collapsed rail
+ * The control at the top pins the sidebar open or shut, and the choice is remembered. Hovering a collapsed rail
  * opens it over the page until the pointer leaves. On narrower screens the rail opens over the page on click, and
  * Escape, a click outside or choosing a page closes it. A collapsed row that needs room (KPIs) opens it over the
  * page without changing the choice.
  */
-function ClickSidebar() {
+export function Sidebar() {
   const { pathname } = useLocation();
   const wide = useWide();
   const [choice, setChoice] = useState(readOpenChoice);
@@ -842,113 +745,6 @@ function ClickSidebar() {
             </button>
           </div>
           <NavContent expanded={expanded} idPrefix="sidebar" onExpandRequest={openOver} />
-        </motion.nav>
-      </motion.div>
-    </MotionConfig>
-  );
-}
-
-export function Sidebar() {
-  return useV2() ? <ClickSidebar /> : <HoverSidebar />;
-}
-
-/**
- * Desktop sidebar. Expanded by default; "Collapse" turns it into an icon rail that
- * shows tooltips and opens over the page when hovered or focused from the keyboard.
- */
-function HoverSidebar() {
-  const { pathname } = useLocation();
-  const [pinned, setPinned] = useState(readPinned);
-  const [hoverOpen, setHoverOpen] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  const expanded = pinned || hoverOpen;
-
-  const setPinnedPersist = (v: boolean) => {
-    setPinned(v);
-    setHoverOpen(false);
-    try {
-      window.localStorage.setItem(PIN_KEY, String(v));
-    } catch {
-      /* storage blocked: the choice lasts for this visit */
-    }
-  };
-  const enter = () => {
-    if (pinned) return;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setHoverOpen(true), OPEN_DELAY_MS);
-  };
-  const leave = () => {
-    window.clearTimeout(timer.current);
-    setHoverOpen(false);
-  };
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => {
-    window.clearTimeout(timer.current);
-    setHoverOpen(false);
-  }, [pathname]);
-
-  const onFocus = (e: FocusEvent<HTMLElement>) => {
-    if (!pinned && (e.target as HTMLElement).matches?.(":focus-visible")) {
-      window.clearTimeout(timer.current);
-      setHoverOpen(true);
-    }
-  };
-  const onBlur = (e: FocusEvent<HTMLElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) leave();
-  };
-
-  const floating = !pinned && hoverOpen;
-
-  return (
-    <MotionConfig reducedMotion="user">
-      {/* Reserves the sidebar's width; a hover-opened rail floats over the page instead of pushing it. */}
-      <motion.div
-        initial={false}
-        animate={{ width: pinned ? EXPANDED : COLLAPSED }}
-        transition={SPRING}
-        className="relative z-40 hidden shrink-0 lg:block"
-      >
-        <motion.nav
-          aria-label="Main"
-          onMouseEnter={enter}
-          onMouseLeave={leave}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          onKeyDown={(e) => e.key === "Escape" && leave()}
-          initial={false}
-          animate={{ width: expanded ? EXPANDED : COLLAPSED }}
-          transition={SPRING}
-          className={cn(
-            "glass nav-solid sticky top-3 flex h-[calc(100dvh-24px)] flex-col gap-2 rounded-[12px] pb-3 transition-shadow duration-200",
-            // Important, or the glass utility's own resting shadow wins and the hover-opened rail never lifts.
-            floating && "nav-floating shadow-[0_16px_40px_-20px_rgb(18_17_24/0.24),0_2px_6px_rgb(18_17_24/0.05)]!",
-          )}
-        >
-          <Brand expanded={expanded} />
-          <NavContent
-            expanded={expanded}
-            idPrefix="sidebar"
-            onExpandRequest={() => setHoverOpen(true)}
-            footer={
-              <button
-                type="button"
-                onClick={() => setPinnedPersist(!pinned)}
-                aria-label={expanded ? undefined : "Expand sidebar"}
-                aria-pressed={pinned}
-                className={cn(ROW, "text-ink-2 hover:text-ink", HOVER_BG)}
-              >
-                <span className="relative flex min-w-0 flex-1 items-center gap-3">
-                  {pinned ? (
-                    <SidebarSimpleIcon className="size-5 shrink-0" aria-hidden />
-                  ) : (
-                    <SidebarSimpleIcon className="size-5 shrink-0" aria-hidden />
-                  )}
-                  <Label show={expanded}>{pinned ? "Collapse" : "Keep expanded"}</Label>
-                </span>
-                {!expanded ? <Tooltip label={"Expand sidebar"} show /> : null}
-              </button>
-            }
-          />
         </motion.nav>
       </motion.div>
     </MotionConfig>

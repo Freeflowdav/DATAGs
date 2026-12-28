@@ -13,7 +13,6 @@
 import { useId, useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { useV2 } from "@/lib/v2";
 import type { FinancialGap } from "@/data/report";
 import { formatLakhValue } from "@/lib/format-inr";
 import { BlockTitle, ChartFrame, Caption, DrawBar, SourceTag, SrTable } from "./shared";
@@ -25,7 +24,6 @@ const ROW = "grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 sm:grid-co
 
 export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; index?: number; anchorId?: string }) {
   const titleId = useId();
-  const v2 = useV2();
   const [split, setSplit] = useState(false);
   const { ref, drawn, instant } = useDrawn<HTMLOListElement>();
   const { plan } = gap;
@@ -60,16 +58,16 @@ export function PlanVsRecord({ gap, index, anchorId }: { gap: FinancialGap; inde
       </div>
 
       <ChartFrame className="flex flex-col gap-5">
-      {/* v2: role="img" moves to a wrapper, because an <ol> with role="img" leaves its <li>s without a list. */}
+      {/* Role="img" moves to a wrapper, because an <ol> with role="img" leaves its <li>s without a list. */}
       <div
-        role={v2 ? "img" : undefined}
-        aria-label={v2 ? `Filed revenue FY25 ${formatLakhValue(filed)} lakh. Deck projections: ${years.map((y) => `${y.label} ${formatLakhValue(y.total)}`).join(", ")} lakh.` : undefined}
+        role="img"
+        aria-label={`Filed revenue FY25 ${formatLakhValue(filed)} lakh. Deck projections: ${years.map((y) => `${y.label} ${formatLakhValue(y.total)}`).join(", ")} lakh.`}
       >
       <ol
         ref={ref}
-        role={v2 ? undefined : "img"}
-        aria-hidden={v2 ? true : undefined}
-        aria-label={v2 ? undefined : `Filed revenue FY25 ${formatLakhValue(filed)} lakh. Deck projections: ${years.map((y) => `${y.label} ${formatLakhValue(y.total)}`).join(", ")} lakh.`}
+        
+        aria-hidden={true}
+        
         className="flex flex-col gap-2"
       >
         {rows.map((r, i) => (

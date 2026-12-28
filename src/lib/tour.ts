@@ -1,10 +1,22 @@
 /*
-  Whether the person has answered Dot's offer of a tour, kept in this browser, and a way to ask for the tour from
-  anywhere (the profile menu, or Dot on Ask me). A request made on another page waits until Ask me opens.
+  Dot's tour: whether the person has answered the offer (kept in this browser), what the tour is doing now, and a way
+  to start it from anywhere (the profile menu, or Dot on Ask me). The tour itself runs in the portal shell, because it
+  goes from page to page (components/guide/guide-tour.tsx).
 */
+import { useSyncExternalStore } from "react";
+
+/** closed · offer: Dot asks whether to show the person around · stops: the tour is running */
+export type TourPhase = "closed" | "offer" | "stops";
+
 const KEY = "datags.tour";
-const EVENT = "datags:tour-start";
-let waiting = false;
+let phase: TourPhase = "closed";
+const listeners = new Set<() => void>();
+
+function setPhase(next: TourPhase) {
+  if (next === phase) return;
+  phase = next;
+  listeners.forEach((l) => l());
+}
 
 export function tourAnswered() {
   try {
@@ -15,31 +27,36 @@ export function tourAnswered() {
   }
 }
 
-export function answerTour(how: "done" | "skipped") {
+export function startTour() {
+  setPhase("stops");
+}
+
+/** Dot's question on the first visit. Does nothing if the tour is already running. */
+export function offerTour() {
+  if (phase === "closed") setPhase("offer");
+}
+
+export function closeTour(how: "done" | "skipped") {
   try {
     window.localStorage.setItem(KEY, how);
   } catch {
     /* storage blocked: lasts for this visit */
   }
+  setPhase("closed");
 }
 
-export function startTour() {
-  waiting = true;
-  window.dispatchEvent(new Event(EVENT));
+/** The page the offer was on has gone. It isn't an answer, so the offer comes back next time. */
+export function withdrawOffer() {
+  if (phase === "offer") setPhase("closed");
 }
 
-/** Runs `start` for a request already waiting, and for each one after it. */
-export function onTourStart(start: () => void) {
-  const run = () => {
-    if (!waiting) return;
-    waiting = false;
-    start();
-  };
-  // A tick later, so React's double-run of effects in development can't drop the request.
-  const t = window.setTimeout(run, 0);
-  window.addEventListener(EVENT, run);
-  return () => {
-    window.clearTimeout(t);
-    window.removeEventListener(EVENT, run);
-  };
+export function useTourPhase() {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => phase,
+    () => "closed" as TourPhase,
+  );
 }

@@ -14,19 +14,26 @@ import { groupAccent } from "@/config/group-accents";
 import { getKpiDetail, type MetricDTO } from "@/data/mock/kpi-api";
 import { alerts } from "@/data/overview";
 import { Card } from "@/components/datags/primitives";
-import { PageTitle } from "@/components/datags/kpi-section";
+import { PageTitle } from "@/components/datags/page-title";
 import { MetricChart } from "@/components/datags/kpi/metric-chart";
 import { MetricSection } from "@/components/datags/kpi/metric-section";
 import { KpiHeader } from "@/components/datags/kpi/kpi-header";
 import { ScoreDialState } from "@/components/datags/overview-sections";
 import { Conversation, SummaryCard, type Turn } from "@/components/datags/ask-datags";
-import { NotificationsList } from "@/components/datags/notifications";
+import { NotificationsPanel } from "@/components/datags/notifications";
 import { EmptyState, ErrorState, type DataState } from "@/components/datags/states";
-import { FilingResult } from "@/components/datags/v2/filing-check";
-import { UploadState } from "@/components/datags/v2/documents";
+import { FilingResult } from "@/components/datags/filing-check";
+import { RunRow } from "@/components/datags/assessments/assessment-runs";
+import { RUNS, type AssessmentRun } from "@/data/assessment-runs";
+import { UploadState } from "@/components/datags/company/documents";
 import type { Upload } from "@/lib/uploads";
-import { useV2 } from "@/lib/v2";
 import { PageContainer } from "@/components/datags/page-container";
+
+/** A run still going, then one of each outcome. */
+const RUN_EXAMPLES: AssessmentRun[] = [
+  { ...RUNS[0]!, id: "run-11", trigger: "MIS-FY26-27.xlsx uploaded", kpiId: "rfh", startedAt: "2026-11-07T10:15", seconds: null, status: "running", scope: "kpi", score: null, results: [] },
+  ...RUNS.slice(0, 3),
+];
 
 const STATES: DataState[] = ["ready", "loading", "empty", "error"];
 const STATE_LABEL: Record<DataState, string> = { ready: "Ready", loading: "Loading", empty: "Empty", error: "Error" };
@@ -157,7 +164,7 @@ function NotificationsExample({ initial }: { initial: DataState }) {
   return (
     <Cell state={initial}>
       <div className="rounded-2xl border border-line bg-raise p-1.5 shadow-float">
-        <NotificationsList items={state === "empty" ? [] : alerts} state={state} onRetry={retry} />
+        <NotificationsPanel items={state === "empty" ? [] : alerts.map((a) => ({ ...a, resolved: false, seen: true, upload: undefined }))} fresh={[]} state={state} onRetry={retry} />
       </div>
     </Cell>
   );
@@ -206,7 +213,6 @@ const UPLOAD_EXAMPLES: Pick<Upload, "status" | "progress" | "reason" | "next">[]
 
 export default function StatesPage() {
   const [run, setRun] = useState(0);
-  const v2 = useV2();
   const detail = getKpiDetail("rfh")!.data;
   const metrics = detail.metricGroups.flatMap((g) => g.metrics);
   const ccc = metrics.find((m) => m.id === "ccc")!;
@@ -293,8 +299,7 @@ export default function StatesPage() {
           </div>
         </Section>
 
-        {v2 ? (
-          <>
+        <>
             <Section id="filings" title="Check for new filings" when="Opens under the refresh button in the top bar. Only a check that worked moves the last-checked time. To try one on any page, add ?filings=new or ?filings=failed to its address, then press refresh.">
               <div className="grid gap-4 lg:grid-cols-3">
                 {(["new", "none", "failed"] as const).map((s) => (
@@ -303,6 +308,15 @@ export default function StatesPage() {
                   </Card>
                 ))}
               </div>
+            </Section>
+            <Section id="runs" title="Assessment runs" when="Assessment history. Running, completed, partly completed and failed. A failure says why on the closed row.">
+              <Card className="overflow-hidden">
+                <ul className="divide-y divide-line">
+                  {RUN_EXAMPLES.map((r) => (
+                    <RunRow key={r.id} run={r} />
+                  ))}
+                </ul>
+              </Card>
             </Section>
             <Section id="uploads" title="Uploaded files" when="Company page and the notifications panel. A file that can’t be read says why and what to do next.">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -314,7 +328,6 @@ export default function StatesPage() {
               </div>
             </Section>
           </>
-        ) : null}
 
         <Section id="search" title="Search and pages" when="Metrics search with no matches, a page that doesn’t exist, and a page that failed to load.">
           <div className="grid gap-4 lg:grid-cols-3">

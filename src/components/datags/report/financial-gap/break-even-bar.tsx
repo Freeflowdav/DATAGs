@@ -14,7 +14,6 @@ import NumberFlow from "@number-flow/react";
 import { AnimatePresence, motion } from "motion/react";
 import { CaretDownIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { useV2 } from "@/lib/v2";
 import type { FinancialGap } from "@/data/report";
 import { formatINR, formatPct, lakhToRupees } from "@/lib/format-inr";
 import { BlockTitle, ChartFrame, Caption, SourceTag, SrTable, StatPill } from "./shared";
@@ -28,8 +27,8 @@ const round100 = (rupees: number) => Math.round(rupees / 100) * 100;
 const span = (from: number, to: number) => `inset(0 ${100 - to}% 0 ${from}% round 10px)`;
 
 export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: FinancialGap; readOnly?: boolean; index?: number; anchorId?: string }) {
-  // v2 (2.11): the two figures change in place as the slider moves; they never roll.
-  const v2 = useV2();
+  // The two figures change in place as the slider moves; they never roll.
+  
   const { breakEven: be } = gap;
   const [loss, setLoss] = useState(0);
   // After the first slider move, segments follow the slider quickly instead of replaying the entrance.
@@ -189,7 +188,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
               <NumberFlow
                 className="tabular text-[20px] font-medium tracking-[-0.02em] text-ink"
                 value={Number(s.revenueLakh.toFixed(2))}
-                animated={!v2}
+                animated={false}
                 prefix="₹"
                 suffix="L"
                 locales="en-IN"
@@ -201,7 +200,7 @@ export function BreakEvenBar({ gap, readOnly = false, index, anchorId }: { gap: 
               <NumberFlow
                 className={cn("tabular text-[20px] font-medium tracking-[-0.02em]", oi < 0 ? "text-data-2-ink" : "text-ink")}
                 value={Math.abs(oi)}
-                animated={!v2}
+                animated={false}
                 prefix={oi < 0 ? "−₹" : "₹"}
                 locales="en-IN"
                 format={{ maximumFractionDigits: 0 }}

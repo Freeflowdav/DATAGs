@@ -1,10 +1,10 @@
 /*
-  Help (review switch, v2): a short page that answers the questions people ask first.
+  Help: a short page that answers the questions people ask first.
   Contact details are placeholders until support is set up.
 */
 import { Link } from "react-router-dom";
 import { Card } from "@/components/datags/primitives";
-import { PageTitle } from "@/components/datags/kpi-section";
+import { PageTitle } from "@/components/datags/page-title";
 import { PageContainer } from "@/components/datags/page-container";
 import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { useEffect } from "react";

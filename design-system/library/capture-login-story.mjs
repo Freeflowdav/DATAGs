@@ -94,6 +94,8 @@ const out = {};
 for (const key of ["read", "compare", "score", "improve"]) {
   out[key] = raw[key]
     .replace(/^<svg([^>]*?) class="[^"]*"([^>]*?) style="[^"]*"/, '<svg$1$2 class="dg-login-story__frame" aria-hidden="true" focusable="false"')
+    // The mark's two pictures become library assets.
+    .replace(/href="[^"]*(datags-mark-white-(?:dots|orbits)\.webp)[^"]*"/g, 'href="{{asset:$1}}"')
     .replace(/\bls-/g, `ls-${key}-`);
   console.log(key.padEnd(8), `${(out[key].length / 1024).toFixed(1)} KB`);
 }

@@ -16,9 +16,8 @@ import { ActionList } from "./action-list";
 import { DataCompleteness } from "./data-completeness";
 import { shareOf100 } from "./maths";
 import { FoldedBlock } from "../folded-block";
-import { useV2 } from "@/lib/v2";
 
-/** v2 (4.12): the founder's sections, each folded to its title and one line taken from its own data. */
+/** The founder's sections, each folded to its title and one line taken from its own data. */
 function FoldedGap({ report, targetId }: { report: KpiReport; targetId?: string }) {
   const gap = report.financialGap;
   const at = (block: GapBlock) => reportAnchors.gapBlock(report.kpiId, block);
@@ -87,13 +86,12 @@ export function FinancialGapSection({
   /** The URL hash, to open and highlight a linked action. */
   targetId?: string;
 }) {
-  const v2 = useV2();
   const gap = report.financialGap;
   const at = (block: GapBlock) => reportAnchors.gapBlock(report.kpiId, block);
   // One rhythm for the whole section: blocks sit 96px (phones) / 128px apart, with a hairline halfway.
   const divider = <hr className="border-line" />;
 
-  if (v2 && variant === "founder") return <FoldedGap report={report} targetId={targetId} />;
+  if (variant === "founder") return <FoldedGap report={report} targetId={targetId} />;
 
   if (variant === "investor") {
     return (

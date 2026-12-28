@@ -1,3 +1,4 @@
+import { uploadState } from "./upload-state.mjs";
 // Report and chat: the Ask me conversation and the report's building blocks (charts, actions, data sources,
 // documents, the score dial). Copy and numbers are SAMPARKISU PRIVATE LIMITED's, from src/data.
 // Example markup is built by the small helpers below so the long cards stay identical from example to example.
@@ -266,34 +267,38 @@ ${SOURCES.map((s, i) => sourceRow(idp, s, { complete: complete[i], investor, det
 /* ------------------------------------------------------------------------------------------------------------
    Document slots
    ------------------------------------------------------------------------------------------------------------ */
+const indent = (s, pad) => s.split("\n").map((l) => pad + l).join("\n");
 const DOC = {
   deck: { name: "Pitch deck", lower: "pitch deck", what: "The deck you show investors this year", formats: "PDF, PPT or PPTX", ext: "pdf,ppt,pptx", maxMb: 150, icon: "{{icon:PresentationChart}}" },
+  filing: { name: "MCA filing", lower: "MCA filing", what: "Your annual accounts (AOC-4) for the year", formats: "PDF", ext: "pdf", maxMb: 20, icon: "{{icon:FileText}}" },
   mis: { name: "MIS", lower: "MIS", what: "Your monthly management accounts: revenue, costs and cash", formats: "PDF, XLSX or CSV", ext: "pdf,xlsx,csv", maxMb: 20, icon: "{{icon:Table}}" },
 };
 const slotAttrs = (k) => `data-name="${k.lower}" data-formats="${k.formats}" data-extensions="${k.ext}" data-max-mb="${k.maxMb}"`;
 const picker = (k) => `<input class="dg-sr-only" type="file" accept="${k.ext.split(",").map((x) => `.${x}`).join(",")}" tabindex="-1" aria-hidden="true">`;
 const slotError = (id, text) =>
   `<p class="dg-inline-error dg-doc-slot__error" id="${id}-error" role="alert"${text ? "" : " hidden"}>{{icon:WarningCircle}}<span class="dg-doc-slot__error-text">${text || ""}</span></p>`;
-function emptySlot(id, kind, { error = "" } = {}) {
+function emptySlot(id, kind, { error = "", failed = false } = {}) {
   const k = DOC[kind];
-  return `<div class="dg-doc-slot dg-doc-slot--empty" role="group" aria-labelledby="${id}-title" ${slotAttrs(k)}>
+  return `<div class="dg-doc-slot ${failed ? "dg-doc-slot--failed" : "dg-doc-slot--empty"}" role="group" aria-labelledby="${id}-title" ${slotAttrs(k)}>
   <div class="dg-doc-slot__main">
     <span class="dg-doc-slot__icon" aria-hidden="true">${k.icon}</span>
     <div class="dg-doc-slot__text">
       <p class="dg-doc-slot__title" id="${id}-title">${k.name}</p>
       <p class="dg-doc-slot__what">${k.what}</p>
     </div>
-  </div>
+  </div>${failed ? `
+${indent(uploadState("failed"), "  ")}` : ""}
   <div class="dg-doc-slot__actions">
-    <button class="dg-btn dg-btn--primary" type="button" data-pick${error ? ` aria-describedby="${id}-error"` : ""}>{{icon:UploadSimple}}Choose file</button>
+    <button class="dg-btn dg-btn--primary" type="button" data-pick${error ? ` aria-describedby="${id}-error"` : ""}>{{icon:UploadSimple}}${failed ? "Upload another copy" : "Choose file"}</button>
     <span class="dg-doc-slot__hint">or drop it here · ${k.formats}, up to ${k.maxMb} MB</span>
   </div>
   ${slotError(id, error)}
   ${picker(k)}
 </div>`;
 }
-function filledSlot(id, kind, fy, file, { fresh = false, error = "" } = {}) {
+function filledSlot(id, kind, fy, file, { fresh = false, error = "", state = "used", progress = 0 } = {}) {
   const k = DOC[kind];
+  const busy = state === "uploading" || state === "reading";
   const icon = /\.xlsx?$/.test(file.name) ? "{{icon:FileXls}}" : "{{icon:FilePdf}}";
   return `<div class="dg-doc-slot dg-doc-slot--filled" role="group" aria-labelledby="${id}-title" ${slotAttrs(k)}>
   <div class="dg-doc-slot__main">
@@ -304,10 +309,11 @@ function filledSlot(id, kind, fy, file, { fresh = false, error = "" } = {}) {
       <p class="dg-doc-slot__meta">${file.size} · ${fresh ? "Added today" : `Added ${file.added}`}</p>
     </div>
   </div>
+${indent(uploadState(state, progress), "  ")}
   <div class="dg-doc-slot__actions">
-    <button class="dg-btn dg-btn--secondary" type="button" data-pick${error ? ` aria-describedby="${id}-error"` : ""}>{{icon:ArrowsClockwise}}Replace</button>${
+    ${busy ? `<button class="dg-btn dg-btn--secondary" type="button">{{icon:X}}Cancel</button>` : `<button class="dg-btn dg-btn--secondary" type="button" data-pick${error ? ` aria-describedby="${id}-error"` : ""}>{{icon:ArrowsClockwise}}Replace</button>${
       fresh ? `\n    <button class="dg-btn dg-btn--secondary" type="button">{{icon:Trash}}Remove</button>` : ""
-    }
+    }`}
   </div>
   ${slotError(id, error)}
   ${picker(k)}
@@ -315,7 +321,6 @@ function filledSlot(id, kind, fy, file, { fresh = false, error = "" } = {}) {
 }
 const DECK_FILE = { name: "Samparkisu-deck-2025.pdf", size: "8.4 MB", added: "02 Nov 2026" };
 const MIS_FILE = { name: "MIS-FY25-26.xlsx", size: "312 KB", added: "02 Nov 2026" };
-const indent = (s, pad) => s.split("\n").map((l) => pad + l).join("\n");
 
 /* ------------------------------------------------------------------------------------------------------------
    Score dial
@@ -1201,11 +1206,12 @@ export default {
     {
       id: "documents",
       name: "Document slots",
-      summary: "The company page's documents: one pitch deck and one MIS for each financial year, as slots to fill, replace or remove.",
+      summary: "The company page's documents, with a state for every file: one pitch deck and one MIS for each financial year, and any MCA filing we couldn't read.",
       source: "src/components/datags/company/documents.tsx · src/data/kpi-pages.ts (DOCUMENT_KINDS, COMPANY_DOCUMENTS)",
       guidelines: [
-        "Current year first. The header says what's left to do: N to add this year, or Up to date.",
+        "A filing to fix comes first, then the current year. The header says what's left to do: N to add this year, or Up to date.",
         "An empty slot says what the document is, what we accept and the size limit; Choose file is its one black button.",
+        "Every file says where it stands: Uploading with a percentage, Reading the file, Used in score, or Couldn't read with the reason and what to do. Cancel is offered until it has been read.",
         "A filled slot shows the file type, name, size and date. Remove appears only for a file added on this visit.",
         "Check the extension and size before taking a file and say what's wrong in plain words (That's a .docx file…).",
         "Composes .dg-btn at 36px, .dg-status for the pills and .dg-inline-error for file problems.",
@@ -1235,7 +1241,7 @@ export default {
 .dg-documents__year-head { display: flex; align-items: center; gap: var(--space-3); }
 .dg-documents__year { margin: 0; color: var(--color-text); font-size: var(--text-lg); font-weight: 500; }
 .dg-documents__slots { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
-@media (min-width: 768px) { .dg-documents__slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .dg-documents__slots:not(.dg-documents__slots--one) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* A slot. Filled: white with a 1px ring. Empty: a dashed outline on a light wash. */
 .dg-doc-slot {
@@ -1280,7 +1286,20 @@ export default {
 .dg-doc-slot--filled .dg-doc-slot__actions { gap: var(--space-2); }
 .dg-doc-slot__actions .dg-btn { height: 36px; padding: 0 var(--space-4); font-size: var(--text-md); }
 .dg-doc-slot__hint { color: var(--color-text-tertiary); font-size: var(--text-sm); }
-.dg-doc-slot__error[hidden] { display: none; }`,
+.dg-doc-slot__error[hidden] { display: none; }
+.dg-doc-slot--failed { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-warning) 40%, transparent); }
+
+/* The file's state: an icon and words, never colour alone */
+.dg-upload-state { color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); }
+.dg-upload-state__line { display: flex; align-items: center; gap: var(--space-1-5); margin: 0; font-variant-numeric: tabular-nums; font-weight: 500; }
+.dg-upload-state__line .dg-icon { width: 16px; height: 16px; }
+.dg-upload-state__bar { height: 6px; margin-top: var(--space-2); overflow: hidden; border-radius: var(--radius-full); background: rgb(var(--rgb-ink) / 0.1); }
+.dg-upload-state__bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.dg-upload-state--reading .dg-icon { animation: dg-upload-spin 1s linear infinite; }
+@keyframes dg-upload-spin { to { transform: rotate(360deg); } }
+.dg-upload-state--used .dg-upload-state__line { color: var(--color-positive); }
+.dg-upload-state--failed .dg-upload-state__line { color: var(--color-warning); }
+.dg-upload-state__why { margin: var(--space-1) 0 0; color: var(--color-text-secondary); line-height: 1.5; }`,
       js: String.raw`root.querySelectorAll(".dg-doc-slot").forEach((slot) => {
   const input = slot.querySelector('input[type="file"]');
   const error = slot.querySelector(".dg-doc-slot__error");
@@ -1318,7 +1337,7 @@ export default {
           name: "Documents card",
           width: 820,
           stage: "canvas",
-          note: "This year's slots are still empty; last year's are filled.",
+          note: "A filing to fix first. This year's slots are still empty; last year's are filled.",
           html: `<section class="dg-documents" aria-labelledby="dg-ex-doc-title">
   <div class="dg-documents__head">
     <div>
@@ -1328,6 +1347,15 @@ export default {
     <span class="dg-status dg-status--warn"><span class="dg-status__dot"></span>2 to add this year</span>
   </div>
   <div class="dg-documents__years">
+    <section aria-label="FY 2021-22">
+      <div class="dg-documents__year-head">
+        <h3 class="dg-documents__year">FY 2021-22</h3>
+        <span class="dg-status dg-status--warn"><span class="dg-status__dot"></span>1 to fix</span>
+      </div>
+      <div class="dg-documents__slots dg-documents__slots--one">
+${indent(emptySlot("dg-ex-doc-0", "filing", { failed: true }), "        ")}
+      </div>
+    </section>
     <section aria-label="FY 2026-27">
       <div class="dg-documents__year-head">
         <h3 class="dg-documents__year">FY 2026-27</h3>
@@ -1355,10 +1383,13 @@ ${indent(filledSlot("dg-ex-doc-4", "mis", "FY 2025-26", MIS_FILE), "        ")}
         { name: "Empty slot, file dragged over", width: 380, pin: "is-dragover", html: emptySlot("dg-ex-doc-6", "deck") },
         { name: "Filled slot", width: 380, html: filledSlot("dg-ex-doc-7", "deck", "FY 2025-26", DECK_FILE) },
         { name: "Filled slot, file dragged over", width: 380, pin: "is-dragover", note: "Dropping a file here replaces it.", html: filledSlot("dg-ex-doc-8", "mis", "FY 2025-26", MIS_FILE) },
+        { name: "Uploading", width: 380, html: filledSlot("dg-ex-doc-12", "mis", "FY 2026-27", { name: "MIS-FY26-27.xlsx", size: "312 KB" }, { fresh: true, state: "uploading", progress: 64 }) },
+        { name: "Reading", width: 380, html: filledSlot("dg-ex-doc-13", "mis", "FY 2026-27", { name: "MIS-FY26-27.xlsx", size: "312 KB" }, { fresh: true, state: "reading" }) },
+        { name: "Couldn't read", width: 380, note: "The reason, then what to do next.", html: emptySlot("dg-ex-doc-14", "filing", { failed: true }) },
         {
           name: "Added on this visit",
           width: 380,
-          note: "Not uploaded yet, so it can still be removed.",
+          note: "A file added on this visit can still be removed.",
           html: filledSlot("dg-ex-doc-9", "mis", "FY 2026-27", { name: "MIS-FY26-27.xlsx", size: "312 KB" }, { fresh: true }),
         },
         { name: "Wrong file type", width: 380, html: emptySlot("dg-ex-doc-10", "deck", { error: "That’s a .docx file. The pitch deck needs to be PDF, PPT or PPTX." }) },

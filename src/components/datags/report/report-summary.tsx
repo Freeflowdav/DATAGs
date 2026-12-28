@@ -1,5 +1,5 @@
 /*
-  Review switch (v2), 4.12: the report on one screen. Each report's finding, its first step and the figures behind it,
+  The report on one screen. Each report's finding, its first step and the figures behind it,
   then the controls for the sections below. Everything is read from the same data as the sections.
 */
 import { ArrowDownIcon, PrinterIcon } from "@phosphor-icons/react";
@@ -59,7 +59,7 @@ export function ReportSummary({ report, foldIds, onSelect }: { report: KpiReport
   ];
 
   return (
-    <Card aria-labelledby="report-summary-title" className="p-5 sm:p-8">
+    <Card data-tour="report-summary" aria-labelledby="report-summary-title" className="p-5 sm:p-8">
       <h2 id="report-summary-title" className="text-[13px] font-medium text-ink-2">
         Summary
       </h2>

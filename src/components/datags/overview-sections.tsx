@@ -1,7 +1,7 @@
 import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowClockwiseIcon, ArrowDownIcon, ArrowUpRightIcon, CheckIcon, CopySimpleIcon, InfoIcon, ListIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowUpRightIcon, CheckIcon, CopySimpleIcon, ListIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Gauge } from "@/components/charts/gauge";
@@ -17,17 +17,15 @@ import {
 } from "@/data/overview";
 import { Button, Card, CardTitle, IconButton, Pill, RankBadge, ScoreNumber, TextLink } from "./primitives";
 import { Logo } from "./nav";
-import { NotificationsMenu } from "./notifications";
-import { NotificationsMenuV2 } from "./v2/notifications";
-import { FilingCheckControl } from "./v2/filing-check";
+import { NotificationsMenu } from "@/components/datags/notifications";
+import { FilingCheckControl } from "@/components/datags/filing-check";
 import { EmptyState, ErrorState, LoadingLabel, Skeleton, type DataState } from "./states";
 import { GaugeIcon } from "@phosphor-icons/react";
 import { getKpiReport, reportAnchors } from "@/data/report";
 import { KPIS, kpiLabel, metricPath, type Kpi } from "@/config/kpis";
 import { PAGE_FRAME } from "@/lib/page-frame";
-import { useV2 } from "@/lib/v2";
-import { SampleDataLabel } from "./v2/sample-data-label";
-import { HowWorkedOut } from "./v2/how-worked-out";
+import { SampleDataLabel } from "@/components/datags/sample-data-label";
+import { HowWorkedOut } from "@/components/datags/how-worked-out";
 
 const RFH = KPIS[0] as Kpi;
 
@@ -112,12 +110,6 @@ function CinChip() {
 }
 
 export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
-  const v2 = useV2();
-  const [checking, setChecking] = useState(false);
-  const check = () => {
-    setChecking(true);
-    setTimeout(() => setChecking(false), 1400);
-  };
   return (
     <header className="sticky top-0 z-30 border-b border-raise/60 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--color-raise)_62%,transparent),color-mix(in_oklab,var(--color-raise)_32%,transparent))] shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-raise)_90%,transparent),0_1px_0_rgb(18_17_24/0.04),0_8px_24px_-16px_rgb(18_17_24/0.15)] backdrop-blur-2xl backdrop-saturate-150 lg:rounded-t-[11px]">
       <div className={cn(PAGE_FRAME, "flex h-[72px] items-center justify-between gap-4")}>
@@ -136,23 +128,9 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
           <span className="hidden md:block"><CinChip /></span>
           <SampleDataLabel />
         </div>
-        <div className="flex items-center gap-2">
-          {v2 ? (
-            <>
-              <FilingCheckControl />
-              <NotificationsMenuV2 />
-            </>
-          ) : (
-            <>
-              <p className="mr-2 hidden text-[13px] text-ink-3 whitespace-nowrap lg:block" aria-live="polite">
-                {checking ? "Checking MCA for new filings…" : `Last checked ${company.lastChecked}`}
-              </p>
-              <IconButton label="Check for new filings" onClick={check} className="glass-control">
-                <ArrowClockwiseIcon className={cn("block size-4", checking && "animate-spin")} aria-hidden />
-              </IconButton>
-              <NotificationsMenu />
-            </>
-          )}
+        <div data-tour="alerts" className="flex items-center gap-2">
+          <FilingCheckControl />
+          <NotificationsMenu />
         </div>
       </div>
     </header>
@@ -175,7 +153,6 @@ const zonesFor = (colors: Record<string, string>) =>
 const ZONES = zonesFor(ZONE_COLOR);
 
 function BandLegend({ band }: { band: Band }) {
-  const v2 = useV2();
   const colors = ZONE_COLOR;
   return (
     <ol className="flex flex-col divide-y divide-line text-[13px]" aria-label="Score bands">
@@ -189,7 +166,7 @@ function BandLegend({ band }: { band: Band }) {
             aria-current={current ? "true" : undefined}
             className={cn("flex items-center gap-2.5 py-[7px]", current ? "font-medium text-ink" : "text-ink-3")}
           >
-            <span aria-hidden className={cn("rounded-full", v2 ? "size-2.5" : "size-2")} style={{ backgroundColor: colors[b.id] }} />
+            <span aria-hidden className={"size-2.5 rounded-full"} style={{ backgroundColor: colors[b.id] }} />
             <span className="flex-1">{b.label}</span>
             <span className="tabular">{b.from}–{to}</span>
             {current ? <span className="sr-only">(your band)</span> : null}
@@ -326,16 +303,15 @@ export function SubmetricExtremes({ summary = rfhSummary() }: { summary?: ScoreS
 }
 
 export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary }) {
-  const v2 = useV2();
   return (
-    <Card className="@container p-6 sm:p-8" aria-labelledby="health-title">
+    <Card data-tour="breakdown" className="@container p-6 sm:p-8" aria-labelledby="health-title">
       <CardTitle
         id="health-title"
         title="Score breakdown"
         sub={summary.basis}
         action={
-          // v2: the method button sits here, in the score it explains.
-          v2 ? <HowWorkedOut kpiName={summary.kpi.name} /> : <TextLink href="#how" className="hidden sm:inline">How it’s worked out</TextLink>
+          // The method button sits here, in the score it explains.
+          <HowWorkedOut kpiName={summary.kpi.name} hideWeights={summary.kpi.id === "compliance"} />
         }
       />
 
@@ -348,15 +324,7 @@ export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary 
         </div>
       </div>
 
-      {/* v2 (Stage 3): the header already says how you compare, so this second line goes. */}
-      {v2 ? null : (
-      <p className="mt-7 flex flex-wrap items-center gap-x-1.5 border-t border-line pt-5 text-sm text-ink-2">
-        Ahead of <b className="font-medium text-ink">{Math.round(summary.peerShare * 100)}%</b> of {summary.peerCount} similar companies
-        <button type="button" aria-label="About comparable companies" className="grid place-items-center opacity-70 hover:opacity-100">
-          <InfoIcon className="size-3.5" aria-hidden />
-        </button>
-      </p>
-      )}
+      {/* The header already says how you compare, so this second line goes. */}
     </Card>
   );
 }

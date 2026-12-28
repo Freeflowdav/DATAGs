@@ -8,8 +8,8 @@
                   A metric with no target (Talent Pool's) is an observation: no health badge, and the cohort
                   median where the target would be. Its notes show under the chart, as on the KPI page.
 
-  The icon tile takes the group's hue (violet, sky, peach or rose) so groups are easy to tell apart. Everything
-  that shows data (sparkline, score bar, chart) is in the primary violet, the same as the KPI pages.
+  Every card has the same faint violet wash in its corner and a violet icon tile, like the KPI pages; groups
+  are told apart by icon and name. Everything that shows data (sparkline, score bar, chart) is in the primary violet, the same as the KPI pages.
 */
 import { useId } from "react";
 import { Link } from "react-router-dom";
@@ -22,7 +22,6 @@ import type { GroupAccent } from "@/config/group-accents";
 import type { MetricDTO } from "@/data/mock/kpi-api";
 import { ChangeIndicator, HealthBadge } from "../kpi/change";
 import { MetricChart } from "../kpi/metric-chart";
-import { useV2 } from "@/lib/v2";
 import { SOURCE_MEANING, SourceLabel } from "../report/financial-gap/shared";
 import { describeTrend } from "../kpi/chart-a11y";
 import { MedianFact, MetricNotes } from "../kpi/metric-section";
@@ -76,7 +75,6 @@ export function MetricCard({
   query: string;
 }) {
   const reduce = useReducedMotion();
-  const v2 = useV2();
   const bodyId = useId();
   const titleId = `${metricAnchor(metric)}-title`;
   const scored = metric.value.raw !== null;
@@ -90,8 +88,8 @@ export function MetricCard({
     ) : metric.breakdown?.length ? (
       <MiniBars slices={metric.breakdown} />
     ) : null;
-  // v2: the mini chart says its trend to screen readers; the full chart and its table open with the card.
-  const trendText = v2 && graphic ? describeTrend(metric, {}) : null;
+  // The mini chart says its trend to screen readers; the full chart and its table open with the card.
+  const trendText = graphic ? describeTrend(metric, {}) : null;
   const trend = graphic ? (
     <span className="flex flex-col items-end gap-1" title={metric.isSample ? `${span} · sample data` : span}>
       {trendText ? <span className="sr-only">{trendText}</span> : null}
@@ -110,7 +108,9 @@ export function MetricCard({
       className={cn(
         "card relative isolate scroll-mt-[176px] overflow-hidden transition-shadow",
         !open && "shadow-none",
+        "corner-wash",
       )}
+      style={({ "--wash": hue.aura } as React.CSSProperties)}
     >
       {/* Summary row: always visible */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_minmax(120px,auto)_auto] sm:gap-x-6 sm:px-6 sm:py-5">
@@ -123,7 +123,7 @@ export function MetricCard({
               <Highlight text={metric.name} query={query} />
             </h3>
             {observed && scored ? null : <HealthBadge tone={scored ? metric.status.tone : "not_scored"} label={scored ? metric.status.label : "Not scored"} />}
-            {v2 && metric.source ? <SourceLabel source={metric.source} /> : null}
+            {metric.source ? <SourceLabel source={metric.source} /> : null}
           </div>
           <p className="mt-1 max-w-[64ch] text-sm leading-[1.6] text-ink-2">
             <Highlight text={metric.definition} query={query} />
@@ -133,7 +133,7 @@ export function MetricCard({
         <div className="max-sm:hidden">{trend}</div>
 
         <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 items-center justify-between gap-3 nest rounded-[14px] bg-surface/70 px-3 py-2 ring-1 ring-ink/[0.05] sm:col-span-1 sm:rounded-none sm:bg-transparent sm:p-0 sm:ring-0 sm:col-start-auto sm:row-start-auto sm:flex-col sm:items-end sm:justify-center sm:gap-1">
-          <span className="flex items-baseline gap-3 sm:flex-col sm:items-end sm:gap-1">
+          <span className={"flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 sm:flex-col sm:items-end sm:gap-1"}>
           <span className="tabular whitespace-nowrap text-[22px] font-medium leading-none tracking-[-0.03em] text-ink">{metric.value.display}</span>
           {metric.change ? <ChangeIndicator change={metric.change} showComparison={false} /> : null}
           </span>
@@ -166,7 +166,7 @@ export function MetricCard({
           >
             <div className="flex flex-col gap-4 border-t border-line/70 px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
               <dl className="flex flex-wrap gap-x-8 gap-y-3">
-                {observed ? (
+                {metric.partOf ? null : observed ? (
                   <Fact label="Cohort median">
                     <MedianFact metric={metric} />
                   </Fact>
@@ -180,6 +180,7 @@ export function MetricCard({
                     ) : null}
                   </Fact>
                 )}
+                {metric.partOf ? <Fact label="Explains">{metric.partOf}</Fact> : (
                 <Fact label="Score">
                   {metric.score !== null ? (
                     <span className="flex items-center gap-2.5">
@@ -192,8 +193,9 @@ export function MetricCard({
                     "Not scored"
                   )}
                 </Fact>
+                )}
                 {metric.change ? <Fact label="Compared with">{metric.change.comparedTo}</Fact> : null}
-                {v2 && metric.source ? <Fact label="Source">{SOURCE_MEANING[metric.source]}</Fact> : null}
+                {metric.source ? <Fact label="Source">{SOURCE_MEANING[metric.source]}</Fact> : null}
               </dl>
 
               <MetricChart metric={metric} />

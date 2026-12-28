@@ -11,7 +11,6 @@ import { Link } from "react-router-dom";
 import { CaretDownIcon, CheckCircleIcon, CircleDashedIcon, LockOpenIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { DataSourceRow, FinancialGap } from "@/data/report";
-import { useV2 } from "@/lib/v2";
 import { checkFilings } from "@/lib/filing-check";
 import { BlockTitle } from "./shared";
 
@@ -49,7 +48,6 @@ const COLS = "sm:grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_176px]";
 
 function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
   const hasAction = !investor && !row.complete;
-  const v2 = useV2();
   return (
     <li className={cn("grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 rounded-[14px] bg-surface p-4 ring-1 ring-ink/[0.05] sm:gap-x-5 sm:p-5", COLS)}>
       <span
@@ -100,8 +98,8 @@ function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
             {row.action.label}
             {/^https?:/.test(row.action.to) ? <span className="sr-only"> (opens in a new tab)</span> : null}
           </Link>
-          {row.followUp && v2 ? (
-            // v2 (4.9): checks here; the result opens in the top bar. The link only led to Ask me.
+          {row.followUp ? (
+            // Checks here; the result opens in the top bar. The link only led to Ask me.
             <button
               type="button"
               onClick={() => void checkFilings()}
@@ -109,14 +107,7 @@ function Row({ row, investor }: { row: DataSourceRow; investor: boolean }) {
             >
               Then: {row.followUp.label}
             </button>
-          ) : row.followUp ? (
-            <Link
-              to={row.followUp.to}
-              className="inline-flex items-center gap-1 self-center text-xs font-medium text-ink-2 underline decoration-line-2 underline-offset-4 hover:text-ink hover:decoration-ink sm:self-end"
-            >
-              Then: {row.followUp.label}
-            </Link>
-          ) : null}
+                    ) : null}
         </div>
       ) : (
         <span className="hidden sm:block" />

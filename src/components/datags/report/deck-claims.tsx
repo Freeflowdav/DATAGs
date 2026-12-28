@@ -22,7 +22,6 @@ import { claimRows, outcomeFor, type ClaimRow } from "@/components/datags/kpi/ch
 import { Chip, Emph, Verdict } from "@/components/datags/kpi/claim-charts";
 import { Tag } from "@/components/datags/kpi/chart-panels";
 import { revealFold } from "@/lib/report-folds";
-import { useV2 } from "@/lib/v2";
 import { EASE } from "./financial-gap/motion";
 
 /** Who-buys and where claims set what we compare against; they're never scored. */
@@ -244,7 +243,6 @@ function ClaimEntry({
 
 export function DeckClaims({ report }: { report: KpiReport }) {
   const reduce = Boolean(useReducedMotion());
-  const v2 = useV2();
   const [open, setOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [stuck, setStuck] = useState(false);
@@ -352,8 +350,8 @@ export function DeckClaims({ report }: { report: KpiReport }) {
   const shown = "inset(-25% -25% -25% -25% round 20px)";
 
   return (
-    // v2 (4.13): stays on the title's line instead of riding along over the charts.
-    <div ref={stickyRef} data-print-hide className={cn("pointer-events-none z-10 flex h-9 items-start justify-end", v2 ? "relative" : "sticky top-[138px] xl:top-[88px]")}>
+    // Stays on the title's line instead of riding along over the charts.
+    <div ref={stickyRef} data-print-hide className={"pointer-events-none relative z-10 flex h-9 items-start justify-end"}>
       <div ref={wrapRef} className="pointer-events-auto relative -mt-[3px] sm:mt-0">
         <button
           ref={buttonRef}

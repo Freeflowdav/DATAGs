@@ -23,10 +23,9 @@
                             fix: a large green check bursts open, green flows into the pill (28 → 64, orange → green),
                             then on into the ring, which grows a green arc from 72 to 78, with "+6".
 
-  Three layers, back to front: a purple haze (register-haze.webp) filling the panel as its background, centred; the
-  DottedWaves field, so the dots under the pointer lift and trail a wake; and the motion graphics. A caption and a
-  four-part progress bar sit at the top left in white, on a soft shade of the haze's own violet that evens out its
-  pale corner; the dots clear out under them. The story itself is centred in the panel.
+  Two layers, back to front: a purple haze (register-haze.webp) filling the panel as its background, centred; and the
+  motion graphics. A caption and a four-part progress bar sit at the top left in white, on a soft shade of the haze's
+  own violet that evens out its pale corner. The story itself is centred in the panel.
 
   Colour follows the haze: what is drawn on it is white; the adaptive paint (one radial gradient centred on the haze,
   white inside it and deep indigo beyond) covers anything that could reach its pale edges.
@@ -57,10 +56,8 @@ import {
   type Transition,
 } from "motion/react";
 import { MapPin } from "lucide-react";
-import { DottedWaves } from "@/components/backgrounds/DottedWaves";
 import hazeImage from "@/assets/register-haze.webp";
 import { cn } from "@/lib/utils";
-import { useV2 } from "@/lib/v2";
 
 const C = {
   sky: "#F8F7FC",
@@ -404,7 +401,6 @@ const BEAT = {
 export function LoginStory({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.2 });
-  const v2 = useV2();
   const reduce = useReducedMotion() ?? false;
   const [step, setStep] = useState(READ);
   /** Counts loops, so the progress bar restarts when step 1 comes round again. */
@@ -666,8 +662,7 @@ export function LoginStory({ className }: { className?: string }) {
           WebkitMaskImage: "radial-gradient(62% 34% at 0% 0%, transparent 55%, #000 100%)",
         }}
       >
-        {/* v2 (5.2): the background pattern belongs to Ask me. */}
-        {v2 ? null : <DottedWaves background="transparent" speed={0.3} paused={!inView} />}
+        {/* The background pattern belongs to Ask me. */}
       </div>
 
       <motion.svg

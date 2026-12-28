@@ -1,5 +1,5 @@
 /*
-  Ask me while it loads (v2): grey shapes where Dot, the greeting, the three cards, the suggestions and the chat box
+  Ask me while it loads: grey shapes where Dot, the greeting, the three cards, the suggestions and the chat box
   will be, so nothing moves when they arrive. The words are only there to give each shape its size, and are hidden
   from screen readers. Keep the spacing in step with AskMePage's greeting and with AskDatags.
 */

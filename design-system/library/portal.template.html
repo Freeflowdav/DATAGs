@@ -307,7 +307,7 @@ try { savedTheme = localStorage.getItem("dg-library-theme"); } catch { /* storag
 setTheme(savedTheme || document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 document.querySelectorAll("[data-set-theme]").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.setTheme, true)));
 
-const previewHtml = (html) => Object.entries(DATA.assets || {}).reduce((h, [file, uri]) => h.replaceAll(`src="${file}"`, `src="${uri}"`), html.replaceAll('src="datags-logo.png"', `src="${DATA.logo}"`).replaceAll('src="datags-logo-dark.png"', `src="${DATA.logoDark}"`));
+const previewHtml = (html) => Object.entries(DATA.assets || {}).reduce((h, [file, uri]) => h.replaceAll(`src="${file}"`, `src="${uri}"`).replaceAll(`href="${file}"`, `href="${uri}"`), html.replaceAll('src="datags-logo.png"', `src="${DATA.logo}"`).replaceAll('src="datags-logo-dark.png"', `src="${DATA.logoDark}"`));
 
 /* ---------- Index ---------- */
 const COMPONENTS = DATA.categories.flatMap((cat) => cat.components.map((c) => ({ ...c, cat })));
@@ -436,7 +436,7 @@ document.addEventListener("click", async (e) => {
   }
 });
 const jsName = (c) => "init" + c.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
-const jsSnippet = (c) => `// ${c.name}: run once after the markup is on the page.\nfunction ${jsName(c)}(root = document) {\n${c.js.split("\n").map((l) => (l ? "  " + l : l)).join("\n")}\n}\n${jsName(c)}();`;
+const jsSnippet = (c) => `// ${c.name}: run once after the markup is on the page.\n${c.motion ? `// Load the animation first: <script src="datags-motion.js"><\/script>\n` : ""}function ${jsName(c)}(root = document) {\n${c.js.split("\n").map((l) => (l ? "  " + l : l)).join("\n")}\n}\n${jsName(c)}();`;
 const cssWithDeps = (c) => [c, ...depsOf(c)].map((x) => `/* ${x.name} */\n${x.css}`).join("\n\n");
 const bundleCss = () => [`@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");`, DATA.tokens.trim(), ...COMPONENTS.map((c) => `/* ${c.cat.name} · ${c.name} */\n${c.css}`)].join("\n\n") + "\n";
 
@@ -667,6 +667,7 @@ function renderComponent(c) {
       <button class="p-btn" type="button" data-clip="${clip(standaloneCss(c, analyse(c)), `${c.name} standalone CSS`)}">${ICON.copy}Copy standalone CSS</button>
       <button class="p-btn p-btn--ghost" type="button" data-clip="${clip(c.css, `${c.name} CSS`)}">${ICON.copy}Copy CSS only</button>
       ${c.js ? `<button class="p-btn p-btn--ghost" type="button" data-clip="${clip(jsSnippet(c), `${c.name} JS`)}">${ICON.copy}Copy JS</button>` : ""}
+      ${c.motion ? `<button class="p-btn p-btn--ghost" type="button" data-motion>${ICON.code}Download datags-motion.js</button>` : ""}
 
     </div>
     ${deps.length ? `<p class="p-deps">Also uses ${deps.map((d) => `<a href="#${d.id}">${esc(d.name)}</a>`).join(", ")}. Standalone CSS includes them and the tokens.</p>` : `<p class="p-deps">Needs only the tokens. Standalone CSS includes them.</p>`}
@@ -692,7 +693,7 @@ function renderComponent(c) {
     ${renderDetail(c)}
     <h2 class="p-h2" id="code-${c.id}">Code</h2>
     <div class="p-code"><div class="p-code-head"><p>CSS<small>needs tokens.css</small></p><button class="p-btn p-btn--sm" type="button" data-clip="${clip(c.css, `${c.name} CSS`)}">${ICON.copy}Copy CSS</button></div><pre><code>${esc(c.css)}</code></pre></div>
-    ${c.js ? `<div class="p-code"><div class="p-code-head"><p>JS<small>vanilla, no dependencies</small></p><button class="p-btn p-btn--sm" type="button" data-clip="${clip(jsSnippet(c), `${c.name} JS`)}">${ICON.copy}Copy JS</button></div><pre><code>${esc(jsSnippet(c))}</code></pre></div>` : ""}
+    ${c.js ? `<div class="p-code"><div class="p-code-head"><p>JS<small>${c.motion ? "needs datags-motion.js" : "vanilla, no dependencies"}</small></p><button class="p-btn p-btn--sm" type="button" data-clip="${clip(jsSnippet(c), `${c.name} JS`)}">${ICON.copy}Copy JS</button></div><pre><code>${esc(jsSnippet(c))}</code></pre></div>` : ""}
     <div class="p-code"><div class="p-code-head"><p>HTML<small>${esc(c.examples[0].name)}</small></p><button class="p-btn p-btn--sm" type="button" data-clip="${clip(c.examples[0].html, `${c.name}: ${c.examples[0].name} HTML`)}">${ICON.copy}Copy HTML</button></div><pre><code>${esc(c.examples[0].html)}</code></pre></div>`;
   // Live previews: the real markup, a pinned state on the first element, then the component's behaviour.
   view.querySelectorAll(".p-box").forEach((box) => {
@@ -705,6 +706,11 @@ function renderComponent(c) {
     if (c.js && JS[c.id]) {
       try { JS[c.id](box); } catch (err) { console.warn(`${c.id} behaviour failed`, err); }
     }
+  });
+  view.querySelector("[data-motion]")?.addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([document.getElementById("datags-motion").textContent.trim()], { type: "text/javascript" }));
+    Object.assign(document.createElement("a"), { href: url, download: "datags-motion.js" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   view.querySelectorAll("[data-jump]").forEach((a) => {
     const target = document.getElementById(a.getAttribute("href").slice(1));

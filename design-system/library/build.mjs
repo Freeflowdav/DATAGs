@@ -9,8 +9,9 @@
   Reads tokens.css and components/<category>.mjs, inlines Phosphor icons from node_modules, and writes
     design-system/components.html        the portal (one file, works offline)
     design-system/library/dist/datags.css tokens + every component's CSS
+    design-system/library/dist/datags-motion.js the app's animations (motion/index.tsx), for components with motion
 */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -21,7 +22,7 @@ const OUT_PORTAL = join(HERE, "..", "components.html");
 const OUT_CSS = join(HERE, "dist", "datags.css");
 
 /** Category files, in portal order. Add a new one here. */
-const CATEGORIES = ["actions", "forms", "feedback", "navigation", "layout", "data", "charts", "insights", "report", "guide"];
+const CATEGORIES = ["actions", "forms", "feedback", "navigation", "layout", "data", "charts", "insights", "report", "compliance", "assessments", "guide"];
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
@@ -164,6 +165,7 @@ for (const cat of CATEGORIES) {
       stage: c.stage || "canvas",
       css: (c.css || "").trim(),
       js: (c.js || "").trim(),
+      motion: Boolean(c.motion),
       icons: [...new Set((c.examples || []).flatMap((ex) => [...(ex.html || "").matchAll(/\{\{icon:([A-Za-z0-9]+)/g)].map((m) => m[1])))],
       examples,
     });
@@ -181,6 +183,38 @@ const count = categories.reduce((n, c) => n + c.components.length, 0);
 const exampleCount = categories.reduce((n, c) => n + c.components.reduce((m, x) => m + x.examples.length, 0), 0);
 console.log(`ok    ${count} components, ${exampleCount} examples, ${usedIcons.size} icons, in ${categories.length} categories`);
 if (checkOnly) process.exit(0);
+
+/* ---------- Bundle the app's animations ---------- */
+const OUT_MOTION = join(HERE, "dist", "datags-motion.js");
+{
+  const { build } = await import("vite");
+  const { default: react } = await import("@vitejs/plugin-react");
+  const { default: tailwind } = await import("@tailwindcss/vite");
+  await build({
+    configFile: false,
+    root: APP,
+    publicDir: false,
+    logLevel: "warn",
+    plugins: [react(), tailwind()],
+    define: { "process.env.NODE_ENV": '"production"' },
+    resolve: {
+      alias: [
+        { find: "@/lib/theme", replacement: join(HERE, "motion", "theme.ts") },
+        { find: "@", replacement: join(APP, "src") },
+      ],
+      dedupe: ["react", "react-dom"],
+    },
+    build: {
+      outDir: join(HERE, "dist"),
+      emptyOutDir: false,
+      minify: true,
+      lib: { entry: join(HERE, "motion", "index.tsx"), name: "DatagsMotion", formats: ["iife"], fileName: () => "datags-motion.js" },
+    },
+  });
+}
+// Vite also writes the styles as a file; motion.css already holds them, inside the script.
+for (const f of readdirSync(join(HERE, "dist"))) if (f.endsWith(".css") && f !== "datags.css") rmSync(join(HERE, "dist", f));
+const motionJs = readFileSync(OUT_MOTION, "utf8");
 
 /* ---------- Write ---------- */
 const banner = (s) => `/* ${"=".repeat(90)}\n   ${s}\n   ${"=".repeat(90)} */`;
@@ -210,10 +244,11 @@ const componentJs = withJs.length
       .map((x) => `${JSON.stringify(x.id)}: function (root) {\n${x.js.replace(/<\/script/gi, "<\\/script")}\n}`)
       .join(",\n")}\n};\n</script>`
   : "";
+const motionTag = `<script id="datags-motion">\n${motionJs.replace(/<\/script/gi, "<\\/script")}\n</script>\n`;
 const portal = template
   .replace("/*__TOKENS__*/", () => tokens)
   .replace("/*__COMPONENT_CSS__*/", () => componentCss)
-  .replace("<!--__COMPONENT_JS__-->", () => componentJs)
+  .replace("<!--__COMPONENT_JS__-->", () => motionTag + componentJs)
   .replace("__DATA__", () => json);
 writeFileSync(OUT_PORTAL, portal);
 console.log(`wrote ${relative(APP, OUT_PORTAL)} (${Math.round(portal.length / 1024)} KB) and ${relative(APP, OUT_CSS)} (${Math.round(bundle.length / 1024)} KB)`);
@@ -223,4 +258,5 @@ const OUT_SITE = join(APP, "public", "library");
 mkdirSync(OUT_SITE, { recursive: true });
 writeFileSync(join(OUT_SITE, "index.html"), portal);
 writeFileSync(join(OUT_SITE, "datags.css"), bundle);
-console.log(`wrote ${relative(APP, OUT_SITE)}/ (index.html and datags.css), served at /library/ on the deployed site`);
+writeFileSync(join(OUT_SITE, "datags-motion.js"), motionJs);
+console.log(`wrote ${relative(APP, OUT_SITE)}/ (index.html, datags.css and datags-motion.js), served at /library/ on the deployed site`);

@@ -37,7 +37,6 @@ const chapter = (i, uid, compact = false) => {
 const story = ({ uid, chapters, current = 4, play = false, compact = false, height = 640 }) => `<div class="dg-login-story${compact ? " dg-login-story--compact" : ""}" data-chapter="${current}"${play ? " data-play" : ""} aria-hidden="true" style="height: ${height}px">
   <img class="dg-login-story__haze" src="{{asset:register-haze.webp}}" alt="">
   <div class="dg-login-story__shade"></div>
-  <div class="dg-login-story__waves"><div class="dg-login-story__dots"></div></div>
   <div class="dg-login-story__stage">
 ${chapters.map((i) => chapter(i, uid, compact)).join("\n")}
   </div>
@@ -56,12 +55,13 @@ export default {
   id: "login-story",
   name: "Login story",
   summary: "The animated panel beside the sign-in form: in four chapters it shows how DATAGs reads a startup's numbers, compares it with similar startups, scores it, and helps the score rise.",
+  motion: true,
   source: "src/components/register/login-story.tsx · src/pages/RegisterPage.tsx",
   guidelines: [
-    "Each chapter's picture is the app's own SVG, captured as the chapter ends. Inside a chapter the app also moves things (pills fly out of the mark, the sphere turns, the ring fills); this version cross-fades from one finished picture to the next. For the full motion, use the React component the page names.",
-    "The frames live in design-system/library/components/login-story.frames.mjs. When the story changes in the app, run design-system/library/capture-login-story.mjs with the dev server up, then build again, rather than editing the SVG by hand.",
+    "Playing runs the app's own animation from datags-motion.js: the mark's orbits swing in and its dots pop, the pills fly out, the sphere turns, the ring fills and the score rises.",
+    "Without that script it cross-fades between four still pictures, one for each chapter. They are the app's own SVG, in design-system/library/components/login-story.frames.mjs. When the story changes, run design-system/library/capture-login-story.mjs with the dev server up, then build again.",
     "Ids inside the SVG start with ls- and a name for the panel (ls-play-, ls-c1-). Two panels on one page need different names, or the second one's gradients and filters point at the first.",
-    "Three layers sit behind the story: the haze photo (src/assets/register-haze.webp, cover, centred), a violet shade in the top left so the white caption reads, and the dot field. The dots here are a still stand-in; in the app, mount DottedWaves (src/components/backgrounds/DottedWaves.tsx, transparent background, speed 0.3) inside the waves layer.",
+    "Two layers sit behind the story: the haze photo (src/assets/register-haze.webp, cover, centred) and a violet shade in the top left so the white caption reads. Dot never appears here.",
     "On wide screens the panel fills the left 60% of the page, sticky at full height. On narrow screens it is a 320 to 520px tall panel under the logo, on the first step only.",
     "A panel under 600px tall crops the empty sky and floor so the story draws larger. The script switches every frame's view box to 0 -20 480 580 and adds the compact class; a static copy can do the same by hand.",
   ],
@@ -103,30 +103,6 @@ export default {
   inset: 0;
   pointer-events: none;
   background-image: radial-gradient(75% 42% at 0% 0%, rgb(var(--dg-ls-violet) / 0.78) 0%, rgb(var(--dg-ls-violet) / 0.62) 32%, rgb(var(--dg-ls-violet) / 0.3) 62%, rgb(var(--dg-ls-violet) / 0) 100%);
-}
-/* The dot field clears out under the caption. */
-.dg-login-story__waves {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: plus-lighter;
-  -webkit-mask-image: radial-gradient(62% 34% at 0% 0%, transparent 55%, #000 100%);
-  mask-image: radial-gradient(62% 34% at 0% 0%, transparent 55%, #000 100%);
-}
-/* A still stand-in for DottedWaves: its 24px grid and its violet to red colouring, fading towards the edges. */
-.dg-login-story__dots {
-  position: absolute;
-  inset: 0;
-  opacity: 0.4;
-  background: linear-gradient(206deg, #5b48ef, #fa3141);
-  -webkit-mask-image: radial-gradient(circle, #000 0 1.4px, transparent 2.4px), radial-gradient(closest-side, #000 35%, transparent 100%);
-  mask-image: radial-gradient(circle, #000 0 1.4px, transparent 2.4px), radial-gradient(closest-side, #000 35%, transparent 100%);
-  -webkit-mask-size: 24px 24px, 100% 100%;
-  mask-size: 24px 24px, 100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat;
-  mask-repeat: repeat, no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
 }
 /* The stage: the view box fitted into the panel (meet, centred). Its children measure in stage units. */
 .dg-login-story__stage {
@@ -180,7 +156,7 @@ export default {
   border-radius: calc(9 * var(--u));
   background: rgb(255 255 255 / 0.15);
   font-size: calc(11 * var(--u));
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 .dg-login-story__who { min-width: 0; white-space: nowrap; }
@@ -215,6 +191,11 @@ const COMPACT = "0 -20 480 580";
 root.querySelectorAll(".dg-login-story").forEach((story) => {
   if (story.dataset.ready) return;
   story.dataset.ready = "true";
+  // The app's own animation. It covers the still pictures below, which are for pages without the script.
+  if (story.hasAttribute("data-play") && window.DatagsMotion) {
+    window.DatagsMotion.loginStory(story);
+    return;
+  }
   const frames = story.querySelectorAll(".dg-login-story__frame");
   // A short panel crops the empty sky and floor so the story draws larger, as the app does under 600px.
   const fit = () => {
@@ -270,13 +251,13 @@ root.querySelectorAll(".dg-login-story").forEach((story) => {
     {
       name: "Playing",
       width: 560,
-      note: "All four chapters in one panel. The script plays them in 11.7 seconds and loops; the progress bar fills as each chapter runs.",
+      note: "The full animation, as on the register page: 11.7 seconds, then it loops. It follows the pointer a little.",
       html: story({ uid: "play", chapters: [0, 1, 2, 3], current: 1, play: true }),
     },
     { name: "Chapter 1, read", width: 560, note: "The DATAGs mark reads the filings; the five live KPIs show one healthy measure each, the rest are blurred.", html: story({ uid: "c1", chapters: [0], current: 1 }) },
     { name: "Chapter 2, compare", width: 560, note: "The cohort sphere, with three similar startups on glass cards and You linked to its nearest peers.", html: story({ uid: "c2", chapters: [1], current: 2 }) },
     { name: "Chapter 3, score", width: 560, note: "The sphere settles onto a ring that fills to 72.", html: story({ uid: "c3", chapters: [2], current: 3 }) },
     { name: "Chapter 4, improve", width: 560, note: "A weak measure is fixed and the score rises to 78. This is also the still shown under reduced motion.", html: story({ uid: "c4", chapters: [3], current: 4 }) },
-    { name: "Phone", width: 360, note: "A panel under 600px tall: the view box is cropped so the story draws larger.", html: story({ uid: "phone", chapters: [3], current: 4, compact: true, height: 420 }) },
+    { name: "Playing, phone", width: 360, note: "A panel under 600px tall: the view box is cropped so the story draws larger, and the caption is smaller.", html: story({ uid: "phone", chapters: [0, 1, 2, 3], current: 1, play: true, compact: true, height: 420 }) },
   ],
 };

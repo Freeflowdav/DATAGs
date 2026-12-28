@@ -1,0 +1,10 @@
+/* Only the classes the bundled animations use. */
+@import "tailwindcss" source(none);
+@source "./index.tsx";
+@source "../../../src/components/register/login-story.tsx";
+@source "../../../src/components/guide/guide-avatar.tsx";
+@import "../../../src/components/GradientASCII.css";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}

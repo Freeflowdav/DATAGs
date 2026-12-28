@@ -92,19 +92,6 @@ const RING_LABEL = "Customer concentration, sample data: the largest customer br
 /* Gauge: 44 notches over 270 degrees, drawn as a dashed arc (3.24 degree notch, 2.945 degree gap). */
 const GAUGE_TRACK = String.raw`<path class="dg-gauge__track" d="M83.5 179.9 A93.4 93.4 0 1 1 216.5 179.9" pathLength="269.19"/>`;
 
-/* Score donut markup: r=15.9155 makes the circumference 100, so the dash offset is 100 minus the score. */
-function donutHtml(score, name) {
-  const empty = score == null;
-  const label = empty ? `${name}, not scored` : `${name}, ${score} out of 100`;
-  return `<div class="dg-donut-tile">
-  <span class="dg-donut${empty ? " dg-donut--empty" : ""}" role="img" aria-label="${label}">
-    <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="dg-donut__track" cx="18" cy="18" r="15.9155"/>${empty ? "" : `<circle class="dg-donut__fill" cx="18" cy="18" r="15.9155" style="stroke-dashoffset:${100 - score}"/>`}</svg>
-    <span class="dg-donut__value">${empty ? "–" : score}</span>
-  </span>
-  <span><span class="dg-donut-tile__name">${name}</span>${empty ? `<br><span class="dg-donut-tile__note">Not scored</span>` : ""}</span>
-</div>`;
-}
-
 export default {
   id: "charts",
   name: "Charts",
@@ -388,111 +375,6 @@ export default {
     <span class="dg-score-bar dg-score-bar--none" aria-hidden="true"></span>
     <span style="font-size:11px;color:var(--color-text-tertiary)">1 metric waiting for data</span>
   </span>
-</div>`,
-        },
-      ],
-    },
-
-    /* -------------------------------------------------------------------------------------------- Score gauge */
-    {
-      id: "score-gauge",
-      name: "Score gauge",
-      summary: "A KPI's score on a half ring, 0 on the left and 100 on the right, with a short ink tick at the target.",
-      source: "src/components/datags/metrics/graphics.tsx (ScoreGauge) · pages/MetricsLibrary.tsx",
-      guidelines: [
-        "For the KPI score at the top of the Metrics page. The overview's notched dial is a different component (Score dial).",
-        "The arc fills from pale to full violet; a white knob marks the score and the target tick sits just outside the ring so the knob never hides it.",
-        "The target tick is ink, not coral: on this gauge the target is a reference point, and the arc carries the colour.",
-        "Write the score under the arc, with /100 in small grey type, and the target in words beside it.",
-      ],
-      a11y: [
-        "The SVG is aria-hidden; the score in text under it and the facts beside it carry the meaning.",
-        "The arc sweeps in for 1.1 seconds and the knob follows; both hold still with reduced motion.",
-      ],
-      stage: "surface",
-      css: String.raw`.dg-score-gauge { position: relative; display: inline-block; width: 164px; font-family: var(--font-sans); }
-.dg-score-gauge__svg { display: block; width: 164px; height: auto; overflow: visible; }
-.dg-score-gauge__track,
-.dg-score-gauge__dots,
-.dg-score-gauge__value { fill: none; stroke-width: 11; stroke-linecap: round; }
-.dg-score-gauge__track { stroke: var(--color-primary-wash); }
-.dg-score-gauge__dots { stroke: color-mix(in oklab, var(--color-primary) 10%, transparent); stroke-dasharray: 0.6 4.6; }
-.dg-score-gauge__value { animation: dg-score-gauge-sweep 1.1s var(--ease-out) 0.2s both; }
-@keyframes dg-score-gauge-sweep { from { stroke-dasharray: 0 100; } }
-.dg-score-gauge__target { stroke: var(--color-text); stroke-width: 2; stroke-linecap: round; }
-.dg-score-gauge__knob {
-  fill: var(--color-bg-surface);
-  stroke: var(--color-primary);
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dg-score-gauge-knob 0.35s var(--ease-out) 1.1s both;
-}
-@keyframes dg-score-gauge-knob { from { opacity: 0; transform: scale(0.4); } }
-.dg-score-gauge__figure {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin: 0;
-  color: var(--color-text);
-  font-size: 34px; /* no 34px text token */
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.dg-score-gauge__unit { color: var(--color-text-tertiary); font-size: var(--text-base); font-weight: 400; letter-spacing: 0; }
-.dg-score-gauge--none .dg-score-gauge__figure { color: var(--color-text-tertiary); font-size: var(--text-lg); letter-spacing: 0; line-height: 22px; }`,
-      examples: [
-        {
-          name: "Below target",
-          note: "Revenue & Financial Health: 77, target 80.",
-          width: 220,
-          html: String.raw`<div class="dg-score-gauge">
-  <svg class="dg-score-gauge__svg" viewBox="0 0 120 64" aria-hidden="true">
-    <defs>
-      <linearGradient id="dg-ex-sg-77" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="dg-stop--light"/><stop offset="1" class="dg-stop--primary"/></linearGradient>
-    </defs>
-    <path class="dg-score-gauge__track" d="M10,60 A50,50 0 0 1 110,60"/>
-    <path class="dg-score-gauge__dots" d="M10,60 A50,50 0 0 1 110,60"/>
-    <path class="dg-score-gauge__value" d="M10,60 A50,50 0 0 1 110,60" pathLength="100" stroke-dasharray="77 100" stroke="url(#dg-ex-sg-77)"/>
-    <line class="dg-score-gauge__target" x1="106.9" y1="25.9" x2="111.8" y2="22.4"/>
-    <circle class="dg-score-gauge__knob" cx="97.5" cy="26.9" r="6.5"/>
-  </svg>
-  <p class="dg-score-gauge__figure">77<span class="dg-score-gauge__unit">/100</span></p>
-</div>`,
-        },
-        {
-          name: "Over target",
-          note: "Adjusted revenue's 92 against a target of 80: the knob has passed the tick.",
-          width: 220,
-          html: String.raw`<div class="dg-score-gauge">
-  <svg class="dg-score-gauge__svg" viewBox="0 0 120 64" aria-hidden="true">
-    <defs>
-      <linearGradient id="dg-ex-sg-92" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="dg-stop--light"/><stop offset="1" class="dg-stop--primary"/></linearGradient>
-    </defs>
-    <path class="dg-score-gauge__track" d="M10,60 A50,50 0 0 1 110,60"/>
-    <path class="dg-score-gauge__dots" d="M10,60 A50,50 0 0 1 110,60"/>
-    <path class="dg-score-gauge__value" d="M10,60 A50,50 0 0 1 110,60" pathLength="100" stroke-dasharray="92 100" stroke="url(#dg-ex-sg-92)"/>
-    <line class="dg-score-gauge__target" x1="106.9" y1="25.9" x2="111.8" y2="22.4"/>
-    <circle class="dg-score-gauge__knob" cx="108.4" cy="47.6" r="6.5"/>
-  </svg>
-  <p class="dg-score-gauge__figure">92<span class="dg-score-gauge__unit">/100</span></p>
-</div>`,
-        },
-        {
-          name: "Not scored yet",
-          note: "Track and target only, and the words in place of a number.",
-          width: 220,
-          html: String.raw`<div class="dg-score-gauge dg-score-gauge--none">
-  <svg class="dg-score-gauge__svg" viewBox="0 0 120 64" aria-hidden="true">
-    <path class="dg-score-gauge__track" d="M10,60 A50,50 0 0 1 110,60"/>
-    <path class="dg-score-gauge__dots" d="M10,60 A50,50 0 0 1 110,60"/>
-    <line class="dg-score-gauge__target" x1="106.9" y1="25.9" x2="111.8" y2="22.4"/>
-  </svg>
-  <p class="dg-score-gauge__figure">Not scored</p>
 </div>`,
         },
       ],
@@ -1273,71 +1155,6 @@ root.querySelectorAll(".dg-line-chart[data-points]").forEach((plot) => {
     </div>
   </div>
 </figure>`,
-        },
-      ],
-    },
-
-    /* -------------------------------------------------------------------------------------------- Score donut */
-    {
-      id: "score-donut",
-      name: "Score donut",
-      summary: "A ring that fills to a score out of 100, with the number in the middle, for each group on a KPI summary.",
-      source: "src/components/datags/metrics/graphics.tsx (ScoreDonut)",
-      guidelines: [
-        "One donut per group (Revenue, Profitability, Cash, Liquidity, Customers), with the group name beside it.",
-        "The number is the label: no Score or KPI score title next to it.",
-        "A group with no score yet draws a dashed ring and a dash, and says Not scored beside it.",
-      ],
-      a11y: [
-        "The svg is aria-hidden; the wrapper carries role=\"img\" and an aria-label such as Revenue, 92 out of 100.",
-      ],
-      stage: "surface",
-      css: String.raw`.dg-donut {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 56px;
-  height: 56px;
-}
-.dg-donut svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.dg-donut__track { fill: none; stroke: var(--color-border); stroke-width: 3.2; }  /* 5px at 56px */
-.dg-donut__fill {
-  fill: none;
-  stroke: var(--color-primary);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-dasharray: 100 100;
-  transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
-}
-.dg-donut__value {
-  position: relative;
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.dg-donut--empty .dg-donut__track { stroke-dasharray: 3 3; }
-.dg-donut--empty .dg-donut__value { color: var(--color-text-tertiary); }
-
-.dg-donut-tile { display: flex; align-items: center; gap: var(--space-3); }
-.dg-donut-tile__name { color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); font-weight: 500; }
-.dg-donut-tile__note { color: var(--color-text-tertiary); font-family: var(--font-sans); font-size: var(--text-sm); }`,
-      examples: [
-        { name: "Scored", html: donutHtml(92, "Revenue") },
-        { name: "Low score", html: donutHtml(38, "Liquidity") },
-        { name: "Not scored", html: donutHtml(null, "Customers") },
-        {
-          name: "Group row on the KPI summary",
-          width: 640,
-          html: `<div style="display:flex;flex-wrap:wrap;gap:24px">
-  ${donutHtml(92, "Revenue")}
-  ${donutHtml(91, "Profitability")}
-  ${donutHtml(74, "Cash")}
-  ${donutHtml(null, "Customers")}
-</div>`,
         },
       ],
     },

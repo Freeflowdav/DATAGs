@@ -1,5 +1,5 @@
 /*
-  Review switch (v2), 4.10 and 4.11: files the founder uploads, what is happening to each one, and which
+  Files the founder uploads, what is happening to each one, and which
   notifications they resolve. One store, so the Company page and the bell always agree.
 
     uploading   on its way, with a percentage; can be cancelled

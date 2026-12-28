@@ -1,13 +1,12 @@
 import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useV2 } from "@/lib/v2";
 import { Link } from "react-router-dom";
-import { CalendarBlankIcon, CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { ENABLED_KPIS, KPIS, kpiLabel, kpiPath, type Kpi } from "@/config/kpis";
+import { ENABLED_KPIS, kpiLabel, kpiPath, type Kpi } from "@/config/kpis";
 import type { KpiDetailDTO } from "@/data/mock/kpi-api";
 import { Card, Pill } from "../primitives";
-import { MoreComing, SoonPill } from "../nav";
+import { MoreComing } from "../nav";
 import { ChangeIndicator, HealthBadge } from "./change";
 import { ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 
@@ -17,13 +16,12 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const listId = useId();
-  const v2 = useV2();
   const menu = useRef<HTMLDivElement>(null);
-  // v2: the menu renders in a layer above the header card (which clips its overflow), placed under the button.
+  // The menu renders in a layer above the header card (which clips its overflow), placed under the button.
   const [pos, setPos] = useState<{ top: number; left: number; maxHeight: number } | null>(null);
 
   useLayoutEffect(() => {
-    if (!open || !v2) return;
+    if (!open) return;
     const place = () => {
       const r = button.current?.getBoundingClientRect();
       if (!r) return;
@@ -39,7 +37,7 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, v2]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,39 +72,8 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
         Switch KPI
         <CaretDownIcon className={cn("size-4 text-ink-3 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
-      {open && !v2 ? (
-        <div id={listId} className="absolute left-0 top-[calc(100%+8px)] z-40 w-[288px] rounded-2xl border border-line bg-raise p-1.5 shadow-float">
-          <p className="px-3 pb-1 pt-2 text-xs text-ink-3">KPIs</p>
-          <ul className="flex flex-col gap-0.5">
-            {KPIS.filter((k) => !k.sample).map((k) =>
-              k.enabled ? (
-                <li key={k.id}>
-                  <Link
-                    to={kpiPath(k)}
-                    onClick={() => setOpen(false)}
-                    aria-current={k.id === current.id ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-10 items-center gap-2 rounded-xl px-3 py-2 text-sm",
-                      k.id === current.id ? "bg-action-50 font-medium text-action" : "text-ink hover:bg-sunk",
-                    )}
-                  >
-                    <span className="flex-1">{k.name}</span>
-                    {k.id === current.id ? <CheckIcon className="size-4" aria-hidden /> : null}
-                  </Link>
-                </li>
-              ) : (
-                <li key={k.id}>
-                  <span aria-disabled="true" className="flex min-h-10 cursor-not-allowed items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-3">
-                    <span className="flex-1">{k.name}</span>
-                    <SoonPill />
-                  </span>
-                </li>
-              ),
-            )}
-          </ul>
-        </div>
-      ) : null}
-      {open && v2 && pos
+      
+      {open && pos
         ? createPortal(
             <div
               ref={menu}
@@ -123,7 +90,7 @@ export function KpiSwitcher({ current }: { current: Kpi }) {
   );
 }
 
-/** The KPI list inside the switcher menu (v2 layer): the live KPIs, then one line for the rest (4.2). */
+/** The KPI list inside the switcher menu (its own layer): the live KPIs, then one line for the rest. */
 function SwitcherList({ current, onPick }: { current: Kpi; onPick: () => void }) {
   return (
     <>
@@ -153,30 +120,14 @@ function SwitcherList({ current, onPick }: { current: Kpi; onPick: () => void })
 
 /** Placeholder until custom periods are supported: shows the period being viewed. */
 export function DateRangeSelector({ period }: { period: KpiDetailDTO["period"] }) {
-  // v2 (4.3): plain text until custom periods work, so it doesn't look like a control.
-  if (useV2()) {
-    return (
+  // Plain text until custom periods work, so it doesn't look like a control.
+  return (
       <p className="px-1 text-[13px] text-ink-2">
         <span className="sr-only">Period: </span>
         <span className="font-medium text-ink">{period.label}</span>
         {period.comparedTo ? ` compared with ${period.comparedTo}` : null}
       </p>
     );
-  }
-  return (
-    <button
-      type="button"
-      disabled
-      title="Custom date ranges are coming soon"
-      className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-2 text-[13px] text-ink-2"
-    >
-      <CalendarBlankIcon className="size-4 text-ink-3" aria-hidden />
-      <span className="font-medium text-ink">{period.label}</span>
-      {/* Nothing to compare with on a KPI's first run. */}
-      {period.comparedTo ? <span className="text-ink-3">vs {period.comparedTo}</span> : null}
-      <SoonPill />
-    </button>
-  );
 }
 
 function HeadStat({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
@@ -201,16 +152,19 @@ export function KpiHeader({
   onRetry?: () => void;
 }) {
   const h = state === "empty" ? null : detail.headline;
-  const v2 = useV2();
-  // v2: a <dl> may hold a <div> around each dt/dd pair, but not a div inside a div, so the column padding moves
+  // A <dl> may hold a <div> around each dt/dd pair, but not a div inside a div, so the column padding moves
   // onto the pair's own div.
   const Col = ({ children }: { children: React.ReactElement<{ className?: string }> }) =>
-    v2 ? cloneElement(children, { className: "lg:pl-6" }) : <div className="lg:pl-6">{children}</div>;
+    cloneElement(children, { className: "lg:pl-6" });
   return (
-    <Card className="relative overflow-hidden p-6 sm:p-8">
+    <Card data-tour="kpi-head" className="relative overflow-hidden p-6 sm:p-8">
       {/* Aurora wash + light beams behind the title — decorative only. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(60%_90%_at_0%_0%,color-mix(in_oklab,var(--color-aura-violet)_75%,transparent),transparent_70%)]" />
+        {/* Talent Pool adds rose and peach on the far side, the start of its groups' colours. */}
+        {(kpi.id === "talent-pool") ? (
+          <div className="absolute inset-0 bg-[radial-gradient(48%_85%_at_100%_0%,color-mix(in_oklab,var(--color-aura-rose)_50%,transparent),transparent_72%),radial-gradient(42%_70%_at_74%_0%,color-mix(in_oklab,var(--color-aura-peach)_38%,transparent),transparent_75%)]" />
+        ) : null}
         <div className="beams absolute inset-x-0 top-0 h-[70%] opacity-70" />
       </div>
       <div className="relative flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -248,14 +202,14 @@ export function KpiHeader({
           </div>
         </div>
       ) : (
-        <dl className="relative mt-7 grid gap-6 rounded-2xl border border-raise/90 bg-raise/75 p-5 shadow-[inset_0_1px_0_var(--color-raise)] backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
+        <dl data-tour="kpi-figures" className="relative mt-7 grid gap-6 rounded-2xl border border-raise/90 bg-raise/75 p-5 shadow-[inset_0_1px_0_var(--color-raise)] backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
           <HeadStat label="Score">
             <span className="inline-flex items-baseline gap-1">
               <span className="tabular text-[44px] leading-none tracking-[-0.03em] text-ink">{h.value.display}</span>
               <span className="text-sm text-ink-3">{h.value.unit}</span>
             </span>
             <span className="mt-1.5 block text-xs text-ink-3">
-              Target {h.target.display} · {h.target.met ? "met" : `${h.target.value - (h.value.raw ?? 0)} points to go`}
+              Target {h.target.display} · {h.target.met ? "met" : `${h.target.value - (h.value.raw ?? 0)} ${h.target.value - (h.value.raw ?? 0) === 1 ? "point" : "points"} to go`}
             </span>
           </HeadStat>
           <Col>

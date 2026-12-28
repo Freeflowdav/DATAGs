@@ -6,7 +6,7 @@ import { findKpi, hasMetricPage, kpiLabel, kpiPath, metricPath } from "@/config/
 import { bandLabel, measures, peerLabel } from "@/data/overview";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { Card, PeerBar, Pill, ScoreNumber, TextLink } from "@/components/datags/primitives";
-import { PageTitle } from "@/components/datags/kpi-section";
+import { PageTitle } from "@/components/datags/page-title";
 import { MeasureDetail, Reveal } from "@/components/datags/overview-sections";
 import NotBuilt from "./NotBuilt";
 import { PageContainer } from "@/components/datags/page-container";

@@ -1,19 +1,21 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { metricAnchor } from "@/config/kpis";
-import { groupAccent } from "@/config/group-accents";
+import { groupAccent, groupHue } from "@/config/group-accents";
 import type { MetricGroupDTO } from "@/data/mock/kpi-api";
 
 export const SUMMARY_ID = "summary";
 
 interface Props {
   groups: MetricGroupDTO[];
+  /** Colours the group dots on a KPI whose groups have their own hue (Talent Pool). */
+  hueFor?: string;
   activeId: string | undefined;
   onSelect: (id: string) => void;
 }
 
 /** Desktop: sticky vertical list — Summary, then each metric group with its metrics nested. */
-export function OnThisPage({ groups, activeId, onSelect }: Props) {
+export function OnThisPage({ groups, hueFor, activeId, onSelect }: Props) {
   const link = (id: string, label: string, level: 1 | 2, active: boolean, groupActive = false, dot?: string) => (
     <a
       href={`#${id}`}
@@ -49,7 +51,7 @@ export function OnThisPage({ groups, activeId, onSelect }: Props) {
           const groupActive = g.metrics.some((m) => metricAnchor(m) === activeId);
           return (
             <li key={g.id} className="mt-2">
-              {link(`group-${g.id}`, g.name, 1, activeId === `group-${g.id}`, groupActive, groupAccent(g.id).dot)}
+              {link(`group-${g.id}`, g.name, 1, activeId === `group-${g.id}`, groupActive, (hueFor && groupHue(hueFor, g.id)?.swatch) || groupAccent(g.id).dot)}
               <ul className="mt-0.5 flex flex-col gap-0.5">
                 {g.metrics.map((m) => (
                   <li key={m.id}>{link(metricAnchor(m), m.name, 2, activeId === metricAnchor(m))}</li>

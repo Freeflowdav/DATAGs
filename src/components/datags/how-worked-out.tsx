@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
-import { SidePanel } from "./side-panel";
+import { SidePanel } from "@/components/datags/side-panel";
 
 /** The four parts of the method, as placeholders until the scoring team signs off the wording. */
 const SECTIONS = [
@@ -19,8 +19,8 @@ function ToBeConfirmed() {
   );
 }
 
-/** "How it's worked out": a button that opens the method in a side panel (v2). */
-export function HowWorkedOut({ kpiName, className }: { kpiName: string; className?: string }) {
+/** "How it's worked out": a button that opens the method in a side panel. */
+export function HowWorkedOut({ kpiName, hideWeights, className }: { kpiName: string; /** Compliance never shows its weights. */ hideWeights?: boolean; className?: string }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
@@ -40,7 +40,7 @@ export function HowWorkedOut({ kpiName, className }: { kpiName: string; classNam
         description={`The method behind the ${kpiName} score. The details below are still being written.`}
       >
         <ol className="flex flex-col gap-6">
-          {SECTIONS.map((s) => (
+          {SECTIONS.filter((s) => !(hideWeights && s.id === "weights")).map((s) => (
             <li key={s.id} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[15px] font-medium text-ink">{s.title}</h3>

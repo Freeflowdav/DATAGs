@@ -1,5 +1,5 @@
 /*
-  Review switch (v2), 4.12: which report sections are open. One store, so the index, deep links, the claims panel and
+  Which report sections are open. One store, so the index, deep links, the claims panel and
   "Open all" can open a section before scrolling into it. Kept until the page reloads. Closed sections stay in the
   document (with `hidden`), and the print rules in index.css show them all.
 */

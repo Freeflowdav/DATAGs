@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
 import { DatabaseIcon } from "@phosphor-icons/react";
 import { SAMPLE_DATA } from "@/config/app";
-import { useV2 } from "@/lib/v2";
 
 /** The persistent "Sample data" label in the top bar. Controlled by SAMPLE_DATA in src/config/app.ts. */
 export function SampleDataLabel() {
-  const v2 = useV2();
-  if (!v2 || !SAMPLE_DATA) return null;
+  if (!SAMPLE_DATA) return null;
   return (
     <Link
       to="/help#sample"

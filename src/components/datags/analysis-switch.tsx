@@ -3,7 +3,7 @@ import { company } from "@/data/overview";
 import { cn } from "@/lib/utils";
 
 /**
- * The floating analysis switch (v2), for demos: on plays the first assessment again (the globe, the bar graph, then
+ * The floating analysis switch, for demos: on plays the first assessment again (the globe, the bar graph, then
  * Dot); off goes straight to Ask me. It is on while an assessment is running, so it follows the page.
  *
  * Bottom left of the page on wide screens. It has no `left` there, so it starts at the page's own edge and moves with

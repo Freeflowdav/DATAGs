@@ -1,5 +1,5 @@
 /*
-  Mock for the top of Ask me (v2): the line under the greeting and the Compliance card.
+  Mock for the top of Ask me: the line under the greeting, and which annual filings are due.
 
   Proposed routes, neither exists yet:
 
@@ -9,7 +9,8 @@
       most significant event (a filing due, a new filing read, a director or shareholding change).
 
     GET /api/compliance → ComplianceDTO
-      Compliance has no score, KPI page or measures yet, so the card shows which annual filings are due.
+      Which annual filings are due. The Compliance KPI (compliance.ts) and Ask me's answer both read it. Its score and
+      measures are in the KPI response, like any other KPI.
 
   The highlight texts are placeholders. They are kept general on purpose, and agree with the sample scores
   (Revenue & Financial Health up, Talent Pool down by less) and with the latest filing in the report (FY 2024-25).

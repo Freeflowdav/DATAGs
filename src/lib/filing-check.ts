@@ -1,5 +1,5 @@
 /*
-  Review switch (v2), 4.9: "Check for new filings" and its results.
+  "Check for new filings" and its results.
 
     checking   asking MCA
     new        a filing we don't have yet

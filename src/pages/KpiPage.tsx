@@ -32,13 +32,14 @@ function summaryFor(kpi: Kpi, detail: KpiDetailDTO): { score?: ScoreSummary; mov
       basis: sample ? `Sample figures for ${detail.period.label}` : `Up to ${detail.period.label}`,
       peerShare: detail.peers.aheadOfShare,
       peerCount: detail.peers.groupSize,
-      measures: metrics.filter(isScored).map((m) => ({
-        id: m.id,
-        name: m.name,
-        score: m.score,
-        band: m.status.tone,
-        href: `#${metricAnchor(m)}`,
-      })),
+      // A group scored as one measure counts once; its metrics have no score.
+      measures: detail.metricGroups.flatMap((g) =>
+        g.measure
+          ? g.measure.score !== null && g.measure.health.tone !== "not_scored"
+            ? [{ id: g.id, name: g.name, score: g.measure.score, band: g.measure.health.tone, href: `#group-${g.id}` }]
+            : []
+          : g.metrics.filter(isScored).map((m) => ({ id: m.id, name: m.name, score: m.score, band: m.status.tone, href: `#${metricAnchor(m)}` })),
+      ),
     },
     moves: {
       sub: `Ranked by how much each lifts your ${kpi.name} score`,
@@ -65,7 +66,7 @@ export default function KpiPage() {
   const kpi = findKpi(kpiId);
   const detail = kpi?.enabled ? getKpiDetail(kpi.id)?.data : undefined;
   const groups = useMemo(() => detail?.metricGroups ?? [], [detail]);
-  const spyIds = useMemo(() => [SUMMARY_ID, ...groups.flatMap((g) => g.metrics.map(metricAnchor))], [groups]);
+  const spyIds = useMemo(() => [SUMMARY_ID, ...groups.flatMap((g) => (g.measure ? [`group-${g.id}`] : g.metrics.map(metricAnchor)))], [groups]);
   const { activeId, scrollTo } = useScrollSpy(spyIds);
   const summary = useMemo(() => (kpi && detail ? summaryFor(kpi, detail) : {}), [kpi, detail]);
   useHashScroll();
@@ -91,7 +92,7 @@ export default function KpiPage() {
         {/* Desktop: sticky metric navigation, to the left of the main content */}
         <aside className="hidden xl:block">
           <div className="sticky top-[96px] max-h-[calc(100dvh-120px)] overflow-y-auto pb-6 [scrollbar-width:thin]">
-            <OnThisPage groups={groups} activeId={activeId} onSelect={scrollTo} />
+            <OnThisPage groups={groups} hueFor={kpi.id} activeId={activeId} onSelect={scrollTo} />
           </div>
         </aside>
 

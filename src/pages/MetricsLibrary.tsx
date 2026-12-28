@@ -10,32 +10,32 @@
   While searching, tabs, card and chips step aside and results from every KPI are listed, grouped by KPI.
   The selected KPI, search and group live in the URL (?kpi=rfh&q=cash&group=cash).
 */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useV2 } from "@/lib/v2";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRightIcon, ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, FlaskIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { KPIS, kpiPath, type Kpi } from "@/config/kpis";
-import { groupAccent } from "@/config/group-accents";
+import { groupAccent, HUES } from "@/config/group-accents";
 import { getKpiDetail, type KpiDetailDTO, type MetricDTO, type MetricGroupDTO } from "@/data/mock/kpi-api";
 import { Card } from "@/components/datags/primitives";
-import { PageTitle } from "@/components/datags/kpi-section";
+import { PageTitle } from "@/components/datags/page-title";
 import { EmptyState } from "@/components/datags/states";
 import { Reveal } from "@/components/datags/overview-sections";
 import { HealthBadge } from "@/components/datags/kpi/change";
 import { KpiTabs } from "@/components/datags/metrics/kpi-tabs";
 import { panelId, tabId } from "@/components/datags/metrics/ids";
 import { MetricCard } from "@/components/datags/metrics/metric-card";
-import { HueTile, ScoreDonut, ScoreGauge } from "@/components/datags/metrics/graphics";
+import { HueTile } from "@/components/datags/metrics/graphics";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { PageContainer } from "@/components/datags/page-container";
 
 /* Tabs: live first, then the example. KPIs not live yet are only named, as "N more soon". */
-const TABS: Kpi[] = [...KPIS.filter((k) => k.enabled), ...KPIS.filter((k) => k.sample)];
+const tabsOf = (kpis: Kpi[]) => [...kpis.filter((k) => k.enabled), ...kpis.filter((k) => k.sample)];
+const TABS = tabsOf(KPIS);
 const SOON: Kpi[] = KPIS.filter((k) => !k.enabled && !k.sample);
 const DETAILS: Record<string, KpiDetailDTO | undefined> = Object.fromEntries(
-  TABS.filter((k) => k.enabled || k.sample).map((k) => [k.id, getKpiDetail(k.id)?.data]),
+  TABS.map((k) => [k.id, getKpiDetail(k.id)?.data]),
 );
 const NO_GROUPS: MetricGroupDTO[] = [];
 const COUNTS = Object.fromEntries(Object.entries(DETAILS).map(([id, d]) => [id, d?.metricGroups.reduce((n, g) => n + g.metrics.length, 0) ?? 0]));
@@ -50,33 +50,7 @@ const matches = (groups: MetricGroupDTO[], q: string) =>
     }))
     .filter((g) => g.metrics.length > 0);
 
-/* Minimised cards, remembered per browser. Storage can be unavailable (private mode); then it's per visit. */
-const STORE = "datags.metrics.minimised";
-function readMinimised(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(STORE) ?? "[]") as string[]);
-  } catch {
-    return new Set();
-  }
-}
-function useMinimised() {
-  const [set, setSet] = useState<Set<string>>(readMinimised);
-  const update = useCallback((fn: (prev: Set<string>) => Set<string>) => {
-    setSet((prev) => {
-      const next = fn(new Set(prev));
-      try {
-        localStorage.setItem(STORE, JSON.stringify([...next]));
-      } catch {
-        /* storage unavailable: keep it for this visit only */
-      }
-      return next;
-    });
-  }, []);
-  return [set, update] as const;
-}
-
 export default function MetricsLibrary() {
-  const v2 = useV2();
   useHashScroll();
   const [params, setParams] = useSearchParams();
   const kpiId = TABS.some((k) => k.id === params.get("kpi")) ? params.get("kpi")! : TABS[0].id;
@@ -87,8 +61,7 @@ export default function MetricsLibrary() {
 
   const kpi = TABS.find((k) => k.id === kpiId)!;
   const detail = DETAILS[kpiId];
-  const [minimised, setMinimised] = useMinimised();
-  // v2 (Stage 3): rows start closed and open one at a time; the rows opened stay open for this visit only.
+  // Rows start closed and open one at a time; the rows opened stay open for this visit only.
   const [opened, setOpened] = useState<Set<string>>(() => new Set());
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -130,17 +103,13 @@ export default function MetricsLibrary() {
   const visible: { kId: string; m: MetricDTO }[] = searching
     ? results.flatMap((r) => r.groups.flatMap((g) => g.metrics.map((m) => ({ kId: r.kpi.id, m }))))
     : shown.flatMap((g) => g.metrics.map((m) => ({ kId: kpiId, m })));
-  const allMinimised = visible.length > 0 && visible.every((v) => minimised.has(key(v.kId, v.m.id)));
-  const toggleAll = () =>
-    setMinimised((s) => {
-      visible.forEach((v) => (allMinimised ? s.delete(key(v.kId, v.m.id)) : s.add(key(v.kId, v.m.id))));
-      return s;
-    });
 
   const renderGroups = (k: Kpi, groups: MetricGroupDTO[]) => (
     <div className="flex flex-col gap-10">
       {groups.map((g) => {
-        const accent = groupAccent(g.id);
+        const base = groupAccent(g.id);
+        // One violet for every group, on its icons and in the corner of its cards.
+        const accent = { ...base, hue: HUES.violet };
         return (
           <section key={g.id} id={searching ? undefined : `group-${g.id}`} aria-labelledby={`mg-${k.id}-${g.id}`} className="flex scroll-mt-[150px] flex-col gap-4">
             <div className="flex items-center gap-3">
@@ -148,12 +117,22 @@ export default function MetricsLibrary() {
               <h2 id={`mg-${k.id}-${g.id}`} className="text-[20px] font-medium tracking-[-0.02em] text-ink">
                 {g.name}
                 <span className="tabular ml-2 text-[13px] font-normal tracking-normal text-ink-3">
-                  {/* v2: said as "Revenue, 2 metrics", not "Revenue2". */}
-                  {v2 ? <span className="sr-only">, </span> : null}
+                  {/* Said as "Revenue, 2 metrics", not "Revenue2". */}
+                  <span className="sr-only">, </span>
                   {g.metrics.length}
-                  {v2 ? <span className="sr-only">{g.metrics.length === 1 ? " metric" : " metrics"}</span> : null}
+                  <span className="sr-only">{g.metrics.length === 1 ? " metric" : " metrics"}</span>
                 </span>
               </h2>
+              {g.measure ? (
+                <p className="ml-auto flex shrink-0 items-center gap-3">
+                  <span className="tabular text-[20px] tracking-[-0.02em] text-ink">
+                    <span className="sr-only">Score: </span>
+                    {g.measure.score ?? "—"}
+                    {g.measure.score === null ? null : <span className="text-xs tracking-normal text-ink-3"> /100</span>}
+                  </span>
+                  <span className="hidden sm:inline-flex"><HealthBadge tone={g.measure.health.tone} label={g.measure.health.label} /></span>
+                </p>
+              ) : null}
             </div>
             <div className="flex flex-col gap-3">
               {g.metrics.map((m) => (
@@ -163,21 +142,14 @@ export default function MetricsLibrary() {
                   metric={m}
                   accent={accent}
                   query={query}
-                  open={v2 ? opened.has(key(k.id, m.id)) : !minimised.has(key(k.id, m.id))}
+                  open={opened.has(key(k.id, m.id))}
                   onToggle={() =>
-                    v2
-                      ? setOpened((prev) => {
+                    setOpened((prev) => {
                           const next = new Set(prev);
                           const id = key(k.id, m.id);
                           if (next.has(id)) next.delete(id);
                           else next.add(id);
                           return next;
-                        })
-                      : setMinimised((s) => {
-                          const id = key(k.id, m.id);
-                          if (s.has(id)) s.delete(id);
-                          else s.add(id);
-                          return s;
                         })
                   }
                 />
@@ -207,7 +179,7 @@ export default function MetricsLibrary() {
                 if (e.key === "Escape") setParam({ q: null });
               }}
               placeholder="Search metrics"
-              className={cn(v2 ? "rounded-[10px]" : "rounded-full", "h-10 w-full border border-line-2 bg-surface pl-10 pr-11 text-sm text-ink placeholder:text-ink-3 focus:border-ink/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-action/30 [&::-webkit-search-cancel-button]:hidden")}
+              className={cn("rounded-[10px]", "h-10 w-full border border-line-2 bg-surface pl-10 pr-11 text-sm text-ink placeholder:text-ink-3 focus:border-ink/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-action/30 [&::-webkit-search-cancel-button]:hidden")}
             />
             {query ? (
               <button
@@ -227,20 +199,6 @@ export default function MetricsLibrary() {
               </kbd>
             )}
           </label>
-          {/* v2 (Stage 3): rows start closed, so "Minimise all" isn't needed. */}
-          {v2 ? null : (
-          <button
-            type="button"
-            onClick={toggleAll}
-            disabled={visible.length === 0}
-            aria-label={allMinimised ? "Open all charts" : "Minimise all charts"}
-            title={allMinimised ? "Open all charts" : "Minimise all charts"}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line-2 bg-surface px-3.5 text-[13px] font-medium text-ink transition-colors hover:border-ink/30 disabled:opacity-40"
-          >
-            {allMinimised ? <ArrowsOutLineVerticalIcon aria-hidden className="size-4" /> : <ArrowsInLineVerticalIcon aria-hidden className="size-4" />}
-            <span className="hidden sm:inline">{allMinimised ? "Open all" : "Minimise all"}</span>
-          </button>
-          )}
         </div>
       </Reveal>
 
@@ -282,27 +240,19 @@ export default function MetricsLibrary() {
             <KpiTabs kpis={TABS} soon={SOON} selected={kpiId} counts={COUNTS} onSelect={(id) => setParam({ kpi: id, group: null })} />
           </Reveal>
 
-          <div role="tabpanel" id={panelId(kpiId)} aria-labelledby={tabId(kpiId)} className="mt-8 flex flex-col gap-8 outline-none">
+          <div data-tour="metrics" role="tabpanel" id={panelId(kpiId)} aria-labelledby={tabId(kpiId)} className="mt-8 flex flex-col gap-8 outline-none">
             {detail ? (
               <>
-                {/* v2 (Stage 3): the score lives on the KPI page; this page links there instead of repeating it. */}
-                {v2 ? (
-                  <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-4">
-                    <span className="text-[15px] font-medium text-ink">{kpi.name}</span>
+                {/* The score lives on the KPI page; this page links there instead of repeating it. */}
+                <div className="corner-wash flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[24px] border border-line bg-surface p-6" style={{ "--wash": "var(--color-aura-violet)" } as React.CSSProperties}>
+                    <div className="min-w-0">
+                      <h2 className="text-[20px] font-medium leading-7 tracking-[-0.02em] text-ink">{kpi.name}</h2>
+                      <p className="mt-1 max-w-[64ch] text-sm leading-[1.55] text-ink-2">{detail.description}</p>
+                    </div>
                     <Link to={kpiPath(kpi)} className={cn(skiperUnderline, "inline-flex items-center gap-1 text-[13px] font-medium text-ink")}>
                       Open KPI page <ArrowRightIcon aria-hidden className="size-3.5" />
                     </Link>
-                  </p>
-                ) : (
-                <KpiSummary
-                  kpi={kpi}
-                  detail={detail}
-                  onGroup={(id) => {
-                    setParam({ group: null });
-                    requestAnimationFrame(() => document.getElementById(`group-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                  }}
-                />
-                )}
+                  </div>
 
                 {/* Group filter */}
                 <div role="group" aria-label="Filter by group" className="-mx-1 -mb-2 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -316,13 +266,11 @@ export default function MetricsLibrary() {
                         onClick={() => setParam({ group: g.id })}
                         className={cn(
                           "inline-flex h-8 shrink-0 items-center gap-1.5 border px-3 text-[13px] font-medium transition-colors",
-                          v2
-                            ? cn("rounded-lg", on ? "border-action bg-action-50 text-action" : "border-transparent bg-ink/[0.05] text-ink-2 hover:bg-ink/[0.09] hover:text-ink")
-                            : cn("rounded-full", on ? "btn-ink-selected" : "border-line-2 bg-surface text-ink-2 hover:border-ink/30 hover:text-ink"),
+                          cn("rounded-lg", on ? "border-action bg-action-50 text-action" : "border-transparent bg-ink/[0.05] text-ink-2 hover:bg-ink/[0.09] hover:text-ink"),
                         )}
                       >
                         {g.name}
-                        <span className={cn("tabular text-xs", on ? (v2 ? "text-action" : "text-on-ink/70") : v2 ? "text-ink-2" : "text-ink-3")}>{g.n}</span>
+                        <span className={cn("tabular text-xs", on ? "text-action" : "text-ink-2")}>{g.n}</span>
                       </button>
                     );
                   })}
@@ -338,91 +286,3 @@ export default function MetricsLibrary() {
   );
 }
 
-/**
-  The selected KPI's headline card: name, score on a half-ring gauge with health, change and target beside it,
-  then one donut per metric group (average score). A group jumps to its section. Example KPIs carry a note.
-*/
-function KpiSummary({ kpi, detail, onGroup }: { kpi: Kpi; detail: KpiDetailDTO; onGroup: (groupId: string) => void }) {
-  const h = detail.headline;
-  return (
-    <div className="flex flex-col gap-4">
-      {kpi.sample ? (
-        <p className="flex items-center gap-2.5 rounded-[12px] border border-dashed border-line-2 bg-surface px-4 py-3 text-[13px] text-ink-2">
-          <FlaskIcon aria-hidden className="size-4 shrink-0 text-ink-3" />
-          <span>
-            <span className="font-medium text-ink">Example data.</span> Not live yet.
-          </span>
-        </p>
-      ) : null}
-
-      <div className="card p-5 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
-          <div className="min-w-0">
-            <p className="tabular text-xs text-ink-3">{detail.period.label}</p>
-            <h2 className="mt-1 text-[26px] font-medium leading-[1.15] tracking-[-0.03em] text-ink sm:text-[30px]">{kpi.name}</h2>
-            {kpi.enabled ? (
-              <Link to={kpiPath(kpi)} className={cn(skiperUnderline, "mt-4 gap-1 text-[13px] font-medium text-ink")}>
-                Open KPI page
-                <ArrowRightIcon aria-hidden className="size-3" />
-              </Link>
-            ) : null}
-          </div>
-
-          {h ? (
-            <div className="flex items-center gap-6">
-              <div className="relative">
-                <ScoreGauge score={h.value.raw ?? 0} target={h.target.value} />
-                <p className="tabular absolute inset-x-0 bottom-0 text-center text-[34px] font-medium leading-none tracking-[-0.03em] text-ink">
-                  {h.value.display}
-                  <span className="text-sm font-normal tracking-normal text-ink-3">{h.value.unit}</span>
-                </p>
-              </div>
-              <div className="flex flex-col items-start gap-2 text-[13px]">
-                <HealthBadge tone={h.health.tone} label={h.health.label} />
-                <p className="tabular font-medium text-ink">
-                  {h.change ? (
-                    <>
-                      {h.change.display} <span className="font-normal text-ink-3">vs {h.change.comparedTo}</span>
-                    </>
-                  ) : (
-                    // A KPI's first run has nothing earlier to compare with.
-                    <span className="font-normal text-ink-3">First run</span>
-                  )}
-                </p>
-                <p className="tabular flex items-center gap-1.5 text-ink-3">
-                  <span aria-hidden className="h-2.5 w-[1.5px] rounded-full bg-ink" />
-                  Target <span className="font-medium text-ink">{h.target.display}</span>
-                </p>
-              </div>
-            </div>
-          ) : null}
-        </div>
-
-        {/* One donut per group */}
-        <ul className="mt-7 grid grid-cols-1 gap-px overflow-hidden rounded-[12px] bg-line/80 ring-1 ring-line/80 min-[480px]:grid-cols-2 lg:grid-cols-4">
-          {detail.metricGroups.map((g) => {
-            const scores = g.metrics.map((m) => m.score).filter((n): n is number => n !== null);
-            const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-            return (
-              <li key={g.id} className="bg-surface">
-                <button
-                  type="button"
-                  onClick={() => onGroup(g.id)}
-                  aria-label={`${g.name}: ${avg === null ? "not scored" : `${avg} out of 100`}`}
-                  className="group flex h-full w-full items-center gap-4 p-4 text-left transition-colors hover:bg-canvas"
-                >
-                  <ScoreDonut score={avg} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-ink">{g.name}</span>
-                    {avg === null ? <span className="mt-0.5 block text-xs text-ink-3">Not scored</span> : null}
-                  </span>
-                  <ArrowRightIcon aria-hidden className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-[opacity,transform] group-hover:translate-x-0.5 group-hover:opacity-100" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </div>
-  );
-}

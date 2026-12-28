@@ -1,16 +1,16 @@
 # DATAGs web app: what's new
 
-23 December 2026
+28 December 2026
 
 **In short:** The app has a dark theme, a new logo, a guide called Dot and a new first-assessment animation. It is easier to read, easier to use with a keyboard or screen reader, and clearer about what it knows and what is missing. Figma and the component library match it, in light and dark.
 
-**Status:** Everything here is on the `main` branch and ready to review. Two floating switches stay in for reviews and demos:
+**Status:** Everything here is on the `main` branch. The new design is now the only one: the Review changes switch and the old screens behind it were removed on 28 December. One floating switch stays in for demos:
 
-- **Review changes** (bottom right) shows sections 1 to 7 on or off, so old and new can be compared side by side. The logo, the tab icon and the theme do not change with it
-- **Analysis** (bottom left on wide screens, top right on smaller ones) plays the first-assessment animation again. It shows on Ask me while Review changes is on
+- **Analysis** (bottom left on wide screens, top right on smaller ones) plays the first-assessment animation again. It shows on Ask me
 
 ## 1. New things that did not exist before
 
+- **Assessment history page**: every run, with its status, whether it was event-driven or scheduled, what triggered it, the KPI or measure recalculated, the result and the change since the previous run. Failed runs say why and what to do next. Measures that need something from the founder sit in one bar above the scores, which opens over the page. Three dropdowns filter the runs by KPI, by what started them and by status, and show how many runs each choice leaves. Full reassessment is marked "Soon" and has no button
 - **Help page**, with common questions and a contact section
 - **"How it's worked out" panel** on both KPI pages, inside Score breakdown. The link was there before but went nowhere
 - **"View as table"** on the charts on the KPI and Metrics pages
@@ -19,16 +19,19 @@
 - **Upload slot for the FY 2021-22 MCA filing**, so the filing we could not read can be replaced
 - **"Sample data" label** in the top bar of every page
 - **"New chat" button** in Ask me
-- **Review changes switch**, for comparing old and new
-- **Dot, a guide character** (an orb with two eyes, turning layers and a pixel orbit in the portal's violet and rose), who greets people on Ask me and offers a short tour of the score cards, the chat box, the KPIs and the Company page. It can be skipped, and replayed from Dot or the profile menu
-- **First assessment screen**: pixels stream into the card from eight directions. They build a globe while filings are fetched, then a bar graph while they are analysed, then collapse into Dot, who says "Your assessment is ready". Ask me then opens by itself after about three seconds, with a grey outline of the page showing while it loads
+- **Dot, a guide character** (an orb with two eyes, turning layers and a pixel orbit in the portal's violet and rose), who greets people on Ask me and offers a tour. It can be skipped, and replayed from Dot or the profile menu
+- **First assessment screen**: pixels stream into the card from eight directions. They build a globe while filings are fetched, then stop coming. The globe unrolls and its own pixels become a bar graph while the filings are analysed, then collapse into Dot, who says "Your assessment is ready". Ask me then opens by itself after about three seconds, with a grey outline of the page showing while it loads
+- **Compliance KPI, with sample data**: two scored measures, each explained by two metrics. Statutory filings covers Filings up to date and Filed on time; Governance covers Board meetings and Governance records (who attended). Each measure is one card, and its details open in a window with a tab for each metric. Each filing shows its deadline and how late it was, and overdue ones are flagged in red. Each form is listed once, with its years under it. Under Filed on time, each form has a graph of how many days before or after the deadline it was filed. Board meetings has a switch between Dates, which opens first, and Heat map. Both show the four quarters of each calendar year, who came, how many days apart the two meetings were, and the earliest date that would have been far enough apart. Filings that don't apply, aren't due or couldn't be checked say so. A missing annual return counts as overdue and leaves Governance unscored. It is in the sidebar, Switch KPI, Metrics, Assessment history and Ask me
+- **Tests**: `npm test` checks the Compliance rules and what the screens say
+- **Colour on Metrics**: the KPI card and every measure card have the same faint purple tint as the KPI pages, with purple icons. Chart colours are unchanged
+- **Tour of every page**: 18 stops across Ask me, both KPI pages, Metrics, Assessment history, Company and Report. Each stop says what the page does and what to pay attention to. A progress bar jumps between pages
 - **Tour card with Dot built in**: Dot sits half in and half out of the card, and the card's edge wraps around it
 - **Welcome overlay** on the first visit to Ask me: the page goes grey, and Dot asks whether to show the person around or not now
 - **A note on the first register screen** saying what to have ready before starting
 
 ## 2. Ask me (the chat)
 
-- The three cards now sum up the whole company: Revenue & Financial Health, Talent Pool and Compliance. Compliance has no score yet, so its card shows which annual filing is due
+- The three cards now sum up the whole company: Revenue & Financial Health, Talent Pool and Compliance. All three show a score; the Compliance one is a sample
 - The line under the greeting covers the whole company: good news in green, and what needs attention in amber. The wording is a placeholder until the backend can pick the biggest mover or most significant event
 - Suggested questions send with one click
 - When it can't answer, it says what is missing and links to the right page or upload
@@ -73,6 +76,7 @@
 
 ## 7. Visual clean-up
 
+- **Talent Pool colour**: a soft rose and peach wash in the header, and one quiet colour for each group of measures. The layout is the same
 - Charts have a value scale, and are taller on phones
 - "Filed" or "Inferred" labels show where a figure comes from on the Revenue & Financial Health and Metrics pages
 - Fewer boxes inside boxes
@@ -91,7 +95,7 @@
 
 ## 9. Motion
 
-- **First assessment:** fine particles arrive from eight directions and build a globe, then a bar graph, then Dot. Each stage takes about six seconds. A violet and rose shadow keeps moving behind the card, over a very faint layer of characters
+- **First assessment:** fine particles arrive from eight directions and build a globe, then stop. The globe turns with a faint band of light, unrolls, and the same particles become a bar graph, then Dot. Each stage takes about six seconds. A violet and rose shadow keeps moving behind the card, over a very faint layer of characters
 - **Dot** blinks, looks around and waves. The pixel ring turns only when Dot is full size and centred. On the first visit Dot floats from the greeting to the middle of the screen
 - **Tour card** moves to each thing it describes, with Skip, Back and Next, the arrow keys, or Escape
 - With reduced motion turned on, stages swap without moving
@@ -110,10 +114,11 @@
 - **Light and Dark buttons** in the library switch every preview. Each colour lists its light and dark value
 - **New section, "Dot and Ask me":** Dot, Dot's welcome, summary card (up, down, filing due, loading), theme switch and floating switch
 - New logo in both themes, at the app's sizes
+- **First assessment and login animations** play in the library as they do in the app, from one script other pages can use, `datags-motion.js`. The analysis animation is also there on its own, under Dot and Ask me, with a control for each stage
 
 ## 12. Released earlier, on 18 December
 
-These are already in the shared code and are not behind the switch.
+These are already in the shared code.
 
 - New button style from the Figma component, with all its states
 - Better readability: line spacing, larger small text and a clear keyboard focus ring
@@ -124,7 +129,9 @@ These are already in the shared code and are not behind the switch.
 ## What to know before a demo
 
 - All company figures are sample data
-- The line under the greeting and the Compliance card are fixed sample text. Two backend routes are proposed for them: `/api/highlights` and `/api/compliance`
+- The line under the greeting is fixed sample text, and so are the Compliance figures. Two backend routes are proposed: `/api/highlights`, and `/api/compliance` for the annual filings that are due. Compliance’s weights and scoring method are placeholders in `src/config/compliance-scoring.ts` until the real ones are agreed
+- Compliance still needs decisions: whether loans and charges use DPT-3 or CHG-1, how the calendar-year meeting rule lines up with annual returns that run April to March, and a legal check of every filing rule
+- The runs on Assessment history are sample data. How often scheduled runs happen, and which events start one, still need confirming with the backend team
 - Filing checks and uploads are simulated. They are not connected to MCA, and uploads reset on reload
 - The scoring method in "How it's worked out" and the support email are placeholders marked "to be confirmed"
 
@@ -137,5 +144,4 @@ These are already in the shared code and are not behind the switch.
 ## Not included yet
 
 - Figma holds still pictures of the animations. The moving versions are in the app
-- The first assessment entry in the component library still shows the version from before the animation
 - Talent Pool measures, Growth on track and Customer concentration have no source label, because they are sample data, have no value yet, or are not in MCA filings

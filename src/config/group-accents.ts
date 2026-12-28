@@ -1,10 +1,10 @@
 /*
   Metric-group styling.
   On KPI pages every group uses the same primary (violet) so the page reads as one system; groups are told
-  apart by their icon and heading. The Metrics page uses the same neutral tile for every group (HUES stays for one-off use). The chart palette
+  apart by their icon and heading. The Metrics page uses one tile for every group: violet. The chart palette
   (primary + coral secondary) lives in metric-chart.tsx and stays the same everywhere.
 */
-import { ArrowsClockwiseIcon, BriefcaseIcon, ChartLineIcon, HandshakeIcon, PercentIcon, TrendUpIcon, UsersIcon, UsersThreeIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, BriefcaseIcon, ChartLineIcon, FileTextIcon, HandshakeIcon, PercentIcon, ScalesIcon, TrendUpIcon, UsersIcon, UsersThreeIcon, WalletIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 export interface GroupAccent {
   /** Tailwind classes, spelled out so the compiler keeps them. */
@@ -54,7 +54,19 @@ const ICONS: Record<string, PhosphorIcon> = {
   strength: UsersThreeIcon,
   hiring: BriefcaseIcon,
   retention: ArrowsClockwiseIcon,
+  filings: FileTextIcon,
+  governance: ScalesIcon,
 };
+
+/**
+ * Talent Pool is the KPI about people, so its page carries colour. Each group has one of the four soft hues, on
+ * its icon tile, its dot in "On this page" and a faint wash in the corner of its cards. Charts stay violet and coral.
+ */
+const TALENT_HUES: Record<string, Hue> = { founders: HUES.violet, strength: HUES.sky, hiring: HUES.peach, retention: HUES.rose };
+
+export function groupHue(kpiId: string, groupId: string): Hue | undefined {
+  return kpiId === "talent-pool" ? TALENT_HUES[groupId] : undefined;
+}
 
 export function groupAccent(groupId: string): GroupAccent {
   return { ...PRIMARY, icon: ICONS[groupId] ?? ChartLineIcon, hue: NEUTRAL };

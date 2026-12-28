@@ -11,12 +11,11 @@ import { AnalysisSwitch } from "@/components/datags/analysis-switch";
 import { useFirstAssessment } from "@/lib/first-assessment";
 import { useDarkTheme } from "@/lib/theme";
 import { AskSkeleton } from "@/components/datags/ask-skeleton";
-import { useV2 } from "@/lib/v2";
 import { cn } from "@/lib/utils";
 import { getHighlights } from "@/data/mock/highlights";
 import { GuideAvatar } from "@/components/guide/guide-avatar";
-import { GuideTour, type TourPhase } from "@/components/guide/guide-tour";
-import { startTour } from "@/lib/tour";
+import { TourOffer } from "@/components/guide/guide-tour";
+import { startTour, useTourPhase } from "@/lib/tour";
 
 /* The ASCII field's colours: violet, the ground it fades into, and the violet and rose auras. WebGL reads them as
    values, so the dark theme passes its own set instead of the tokens. */
@@ -36,12 +35,11 @@ export default function AskMePage() {
   // Straight after registration: the first assessment is still being prepared.
   const first = useFirstAssessment();
   const dark = useDarkTheme();
-  const v2 = useV2();
   // Dot stands in the greeting, and leaves it while showing someone around.
-  const [tour, setTour] = useState<TourPhase>("closed");
-  // v2: under the greeting, what matters most right now across the whole company.
-  const highlights = v2 ? getHighlights() : null;
-  // After the assessment hands over, the page's skeleton shows before Ask me (v2).
+  const tour = useTourPhase();
+  // Under the greeting, what matters most right now across the whole company.
+  const highlights = getHighlights();
+  // After the assessment hands over, the page's skeleton shows before Ask me.
   const hadRecord = useRef(!!first.record);
   const [opening, setOpening] = useState(false);
   useEffect(() => {
@@ -56,10 +54,10 @@ export default function AskMePage() {
     return (
       <>
         <FirstAssessmentView record={first.record} stage={first.stage} onOpen={first.finish} />
-        {v2 ? <AnalysisSwitch on onOff={first.finish} /> : null}
+        <AnalysisSwitch on onOff={first.finish} />
       </>
     );
-  const loading = v2 && opening;
+  const loading = opening;
   // Starts 73px up (header + its hairline), behind the glass page header, so the gradient shows through its blur.
   return (
     <div className="relative isolate -mt-[73px] h-dvh w-full overflow-hidden lg:h-[calc(100dvh-26px)] lg:rounded-[31px]">
@@ -109,8 +107,7 @@ export default function AskMePage() {
               (a quarter of the band height, via container units), so the greeting stays close to it. */}
           <div className="relative -mx-4 min-h-[64px] flex-1 [container-type:size] sm:-mx-6 lg:-mx-10">
           <div className="absolute inset-0 grid translate-y-[max(0px,calc(25cqh-16px))] place-items-center">
-          {v2 ? (
-            <button
+          <button
               type="button"
               data-tour="dot"
               onClick={startTour}
@@ -122,9 +119,6 @@ export default function AskMePage() {
             >
               <GuideAvatar mood="wave" beat={tour} className="size-16 [@media(min-height:800px)]:size-24" />
             </button>
-          ) : (
-          <div aria-hidden className="orb size-12 [@media(min-height:800px)]:size-20 [@media(min-height:900px)]:size-24" />
-          )}
           </div>
           </div>
           {highlights ? (
@@ -156,8 +150,8 @@ export default function AskMePage() {
       </Reveal>
         }
       />
-      {v2 ? <GuideTour onPhase={setTour} /> : null}
-      {v2 ? <AnalysisSwitch on={false} onOff={() => undefined} /> : null}
+      <TourOffer />
+      <AnalysisSwitch on={false} onOff={() => undefined} />
       </PageContainer>
       )}
     </div>

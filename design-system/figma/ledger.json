@@ -1,6 +1,6 @@
 {
   "file": "TtC9uhXzx3T1jUMG2owdFO",
-  "session": "73aa82d5-d459-4638-ad9e-3feeb51ee477",
+  "session": "c2ab513f-ff94-4f1c-a616-66ed31ef4b01",
   "section": "13825:11044",
   "page": "13753:703",
   "collections": {
@@ -32,14 +32,20 @@
     "border/strong": "VariableID:13827:62",
     "border/hover": "VariableID:13827:63",
     "border/focus": "VariableID:13827:64",
-    "border/danger": "VariableID:13827:65"
+    "border/danger": "VariableID:13827:65",
+    "heat/absent": "VariableID:14339:2233",
+    "heat/between": "VariableID:14339:2234",
+    "bg/action-subtle": "VariableID:14339:2235",
+    "border/rim": "VariableID:14339:2236",
+    "border/action-rim": "VariableID:14339:2237"
   },
   "completed": [
     "variables (39 primitives incl. neutral/1100, 37 semantic incl. bg/inverse-hover)",
     "colour board",
     "4 component sets, 36 variants",
     "2026-12-04: Design system page with 8 boards, 16 text styles, 3 effect styles, Dimensions collection, 66 icon components",
-    "2026-12-23: Dark mode on Color (61 variables), dark copies of the Design system boards at y=4400, board \"Ask me, Dot and switches\", App screens · Dec 2026 page with 36 screens, new logo"
+    "2026-12-23: Dark mode on Color (61 variables), dark copies of the Design system boards at y=4400, board \"Ask me, Dot and switches\", App screens · Dec 2026 page with 36 screens, new logo",
+    "2026-12-28: App screens refreshed for the reviewed design, with Compliance, its four windows and phone views added; board \"Compliance and assessments\" with 16 components, light and dark; 5 new Color variables; Floating switch now labelled Analysis"
   ],
   "boards": {
     "Foundations / Colour": "13828:1000",
@@ -76,7 +82,23 @@
     "Ask me summary card": "14315:2184",
     "Dot welcome": "14315:2198",
     "Tour card": "14315:2214",
-    "First assessment card": "14315:2288"
+    "First assessment card": "14315:2288",
+    "Measure card": "14339:2250",
+    "Records window": "14339:2257",
+    "Filing status": "14339:2265",
+    "Delay graph": "14339:2272",
+    "Segmented switch": "14339:2280",
+    "Board meetings": "14339:2290",
+    "Meeting attendance": "14339:2295",
+    "Failure note": "14339:2302",
+    "Assessment run": "14339:2313",
+    "Filter menu": "14339:2321",
+    "Needs you bar": "14339:2329",
+    "Side panel": "14339:2334",
+    "Filing check result": "14339:2342",
+    "Sample data label": "14339:2350",
+    "Notifications": "14339:2366",
+    "Document slots": "14339:2383"
   },
   "icons": {
     "WarningCircle": "13829:1008",
@@ -87,7 +109,8 @@
   "pending": [
     "Hue tile shows regular-weight icons; code uses duotone",
     "Patterns KPI summary card layout differs from the live app (gauge position)",
-    "Notification email templates not built"
+    "Notification email templates not built",
+    "Score gauge is not in the app any more; kept because the KPI summary card pattern uses it"
   ],
   "designSystemPage": {
     "page": "13850:83",
@@ -100,7 +123,8 @@
       "Components / Core": "13854:2",
       "Components / Data and DATAGS": "13855:37",
       "Patterns": "13857:55",
-      "Components / Ask me, Dot and switches": "14315:2054"
+      "Components / Ask me, Dot and switches": "14315:2054",
+      "Components / Compliance and assessments": "14339:2238"
     },
     "darkBoards": {
       "Cover / Read me": "14298:515",
@@ -111,7 +135,8 @@
       "Foundations / Icons": "14298:1207",
       "Components / Core": "14298:1478",
       "Components / Data and DATAGS": "14298:1759",
-      "Patterns": "14298:2660"
+      "Patterns": "14298:2660",
+      "Components / Compliance and assessments": "14339:2384"
     },
     "removedPages": [
       "founderScreens",
@@ -224,82 +249,115 @@
       "Metrics": "14311:28",
       "Company, report, assessments, help": "14311:34",
       "Register": "14311:44",
-      "Phone": "14311:48"
+      "Phone": "14311:48",
+      "Compliance windows": "14337:10"
     },
     "screens": {
       "ask": {
-        "light": "14308:11755",
-        "dark": "14308:11458"
+        "light": "14336:38500",
+        "dark": "14336:36860"
       },
       "ask-phone": {
-        "light": "14308:12052",
-        "dark": "14308:2"
+        "light": "14336:2",
+        "dark": "14336:12867"
       },
       "assessments": {
-        "light": "14308:6931",
-        "dark": "14308:6489"
+        "light": "14336:29778",
+        "dark": "14336:35342"
       },
       "bars": {
-        "light": "14308:12467",
-        "dark": "14308:12235"
+        "light": "14336:39022",
+        "dark": "14336:37382"
       },
       "company": {
-        "light": "14308:7168",
-        "dark": "14308:5853"
+        "light": "14336:9353",
+        "dark": "14336:17112"
       },
       "globe": {
-        "light": "14308:12929",
-        "dark": "14308:12699"
+        "light": "14336:38798",
+        "dark": "14336:37158"
       },
       "help": {
-        "light": "14308:8099",
-        "dark": "14308:6726"
+        "light": "14336:12433",
+        "dark": "14336:20192"
       },
       "kpi": {
-        "light": "14308:1948",
-        "dark": "14308:13711"
+        "light": "14336:25732",
+        "dark": "14336:31296"
       },
       "kpi-phone": {
-        "light": "14308:8304",
-        "dark": "14308:9866"
+        "light": "14336:15854",
+        "dark": "14336:8095"
       },
       "metric": {
-        "light": "14308:7804",
-        "dark": "14308:9571"
+        "light": "14336:28936",
+        "dark": "14336:34500"
       },
       "metrics": {
-        "light": "14308:15158",
-        "dark": "14308:13159"
+        "light": "14336:29224",
+        "dark": "14336:34788"
       },
       "ready": {
-        "light": "14308:15941",
-        "dark": "14308:15710"
+        "light": "14336:39248",
+        "dark": "14336:37608"
       },
       "report": {
-        "light": "14313:2",
-        "dark": "14313:515"
+        "light": "14336:9982",
+        "dark": "14336:17741"
       },
       "skeleton": {
-        "light": "14308:22586",
-        "dark": "14308:22342"
+        "light": "14336:12630",
+        "dark": "14336:20389"
       },
       "talent": {
-        "light": "14308:24599",
-        "dark": "14308:22830"
+        "light": "14336:27172",
+        "dark": "14336:32736"
       },
       "tour": {
-        "light": "14308:11133",
-        "dark": "14308:26368"
+        "light": "14336:39790",
+        "dark": "14336:38150"
       },
       "welcome": {
-        "light": "14308:26693",
-        "dark": "14308:1632"
+        "light": "14336:39473",
+        "dark": "14336:37833"
       },
       "register": {
         "light": "14308:16172"
       },
       "register-phone": {
         "light": "14308:19258"
+      },
+      "compliance": {
+        "light": "14336:185",
+        "dark": "14336:20626"
+      },
+      "board-dates": {
+        "light": "14336:897",
+        "dark": "14336:21338"
+      },
+      "board-heat": {
+        "light": "14336:1752",
+        "dark": "14336:22193"
+      },
+      "filings": {
+        "light": "14336:3416",
+        "dark": "14336:23857"
+      },
+      "delays": {
+        "light": "14336:4271",
+        "dark": "14336:24712"
+      },
+      "compliance-phone": {
+        "light": "14336:13050",
+        "dark": "14336:5291"
+      },
+      "board-dates-phone": {
+        "light": "14336:13619",
+        "dark": "14336:5860"
+      },
+      "board-heat-phone": {
+        "light": "14336:14332",
+        "dark": "14336:6573"
       }
     }
   }

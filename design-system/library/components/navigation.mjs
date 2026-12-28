@@ -1,3 +1,4 @@
+import { uploadState } from "./upload-state.mjs";
 // Navigation: the side rail, the page header, notifications, tabs, the page outline and menus.
 
 /* ---------- Markup helpers (they only build example HTML; the output is plain markup) ---------- */
@@ -72,8 +73,8 @@ const copyChip = `<button class="dg-copy-chip" type="button" data-copy="U80100KA
           <span class="dg-copy-chip__done">{{icon:Check}}</span>
           <span class="dg-sr-only" aria-live="polite"></span>
         </button>`;
-const bell = (unread, extra = "") =>
-  `<button class="dg-icon-btn dg-icon-btn--glass dg-notifications__bell" type="button"${extra} aria-label="${unread ? `Notifications, ${unread} new` : "Notifications"}">{{icon:Bell}}${unread ? `<span class="dg-tag dg-tag--count dg-notifications__count" aria-hidden="true">${unread}</span>` : ""}</button>`;
+const bell = (toFix, extra = "", { seen = false } = {}) =>
+  `<button class="dg-icon-btn dg-icon-btn--glass dg-notifications__bell" type="button"${extra} aria-label="${["Notifications", toFix && !seen ? `${toFix} new` : "", toFix ? `${toFix} to fix` : ""].filter(Boolean).join(", ")}">{{icon:Bell}}${toFix ? `<span class="dg-tag dg-tag--count dg-notifications__count${seen ? " dg-notifications__count--seen" : ""}" aria-hidden="true">${toFix}</span>` : ""}</button>`;
 
 function header({ phone = false, checking = false, unread = 1 } = {}) {
   return `<header class="dg-page-header${phone ? " dg-page-header--phone" : ""}">
@@ -98,23 +99,36 @@ function header({ phone = false, checking = false, unread = 1 } = {}) {
 }
 
 const ALERT = "We couldn't read your FY 2021-22 filing";
-const alertItem = (extra = "") => `<li class="dg-notifications__item${extra}">
+const alertItem = ({ fresh = false, state = "", action = "Upload filing" } = {}) => `<li class="dg-notifications__item">
       <span class="dg-notifications__tile" aria-hidden="true">{{icon:FileX}}</span>
       <div class="dg-notifications__body">
-        <p class="dg-notifications__title">${ALERT}</p>
-        <p class="dg-notifications__text">Left out of your score until a clearer copy is uploaded.</p>
-        <button class="dg-notifications__action" type="button">{{icon:UploadSimple}}Upload filing</button>
+        <p class="dg-notifications__title">${ALERT}${fresh ? ` <span class="dg-notifications__new">New</span>` : ""}</p>
+        ${state || `<p class="dg-notifications__text">Left out of your score until you upload a clearer copy.</p>`}
+        <a class="dg-notifications__action" href="/company#documents">{{icon:UploadSimple}}${action}</a>
       </div>
-      <button class="dg-notifications__dismiss" type="button" aria-label="Dismiss: ${ALERT}">{{icon:X}}</button>
     </li>`;
-const caughtUp = (hidden = false) => `<div class="dg-empty dg-empty--compact"${hidden ? " hidden" : ""}>
+const resolvedItem = `<li class="dg-notifications__item dg-notifications__item--resolved">
+      {{icon:CheckCircle:fill}}
+      <div class="dg-notifications__body">
+        <p class="dg-notifications__title">${ALERT}</p>
+        <p class="dg-notifications__text">Resolved. The new copy is used in your score.</p>
+      </div>
+    </li>`;
+const list = (items) => `<ul class="dg-notifications__list">
+    ${items}
+  </ul>`;
+const nothingToFix = `<div class="dg-empty dg-empty--compact">
     <span class="dg-empty__icon" aria-hidden="true">{{icon:BellSimpleSlash}}</span>
-    <p class="dg-empty__title">You’re all caught up</p>
-    <p class="dg-empty__body">Filing alerts and score changes will show up here.</p>
+    <p class="dg-empty__title">Nothing to fix</p>
+    <p class="dg-empty__body">Filing problems and score changes will show up here.</p>
   </div>`;
-const panel = (body, attrs = "") => `<div class="dg-notifications__panel" role="region" aria-label="Notifications"${attrs}>
-  <p class="dg-notifications__heading">Notifications</p>
-  ${body}
+const panel = (body, resolved = "", heading = true) => `<div class="dg-notifications__panel" role="region" aria-label="Notifications">${heading ? `
+  <h2 class="dg-notifications__heading">To fix</h2>` : ""}
+  ${body}${resolved ? `
+  <div class="dg-notifications__resolved">
+    <h2 class="dg-notifications__heading">Resolved</h2>
+    ${list(resolved)}
+  </div>` : ""}
 </div>`;
 const ghostRow = `<div class="dg-notifications__ghost">
       <span class="dg-skeleton" aria-hidden="true" style="flex:none;width:28px;height:28px;border-radius:8px"></span>
@@ -865,19 +879,21 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
       source: "src/components/datags/notifications.tsx · src/data/overview.ts (alerts)",
       guidelines: [
         "Filing alerts and score changes live here instead of taking a card on Overview.",
-        "The count shows unread alerts until the panel is opened once, then it goes.",
-        "Each alert says what happened, what it means for the score, and offers one action as a small black pill. People can dismiss it.",
-        "Composes the glass icon button (Actions), .dg-tag--count, .dg-skeleton, .dg-empty and .dg-error (Feedback).",
+        "The count is what's still to fix. Filled means new; opening the panel outlines it. It goes only when the problem is fixed.",
+        "Each alert says what happened, what it means for the score, and offers one action as a small black pill. There is no way to dismiss an open problem.",
+        "Once fixed, an alert moves to Resolved and says what changed. While a new copy is on its way the alert shows its upload state.",
+        "Composes the glass icon button (Actions), .dg-tag--count, .dg-upload-state (Document slots), .dg-skeleton, .dg-empty and .dg-error (Feedback).",
       ],
       a11y: [
-        "The bell's aria-label carries the count (Notifications, 1 new) and it has aria-expanded and aria-controls; the panel is a region labelled Notifications.",
-        "Escape or a click outside closes it and Escape returns focus to the bell. Each Dismiss button names its alert.",
+        "The bell's aria-label carries the count (Notifications, 1 new, 1 to fix) and it has aria-expanded and aria-controls; the panel is a region labelled Notifications.",
+        "Escape or a click outside closes it and Escape returns focus to the bell.",
       ],
       stage: "glass",
       css: String.raw`.dg-notifications { position: relative; display: inline-block; font-family: var(--font-sans); }
 .dg-notifications__bell { position: relative; }
 .dg-notifications__bell[aria-expanded="true"] { border-color: var(--color-border-hover); }
 .dg-notifications__bell .dg-notifications__count { position: absolute; top: -2px; right: -2px; box-sizing: border-box; }   /* 16px wide for one digit */
+.dg-notifications__count--seen { background: var(--color-bg-raise); box-shadow: 0 0 0 1.5px var(--color-warning); color: var(--color-warning); }
 
 /* ---------- Panel ---------- */
 .dg-notifications__panel {
@@ -905,22 +921,23 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
 .dg-notifications__heading {
   margin: 0;
   padding: var(--space-2) var(--space-3) var(--space-1);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   font-size: var(--text-sm);
+  font-weight: 500;
   line-height: 16px;
 }
 
 /* ---------- Alerts ---------- */
 .dg-notifications__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .dg-notifications__item {
-  position: relative;
   display: flex;
   gap: var(--space-3);
   padding: var(--space-2-5) var(--space-3);
-  border-radius: var(--radius-md);
-  transition: background-color var(--dur-fast) ease;
 }
-.dg-notifications__item:hover, .dg-notifications__item.is-hover { background: var(--color-bg-sunken); }
+.dg-notifications__item--resolved > .dg-icon { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--color-positive); }
+.dg-notifications__item--resolved .dg-notifications__title { font-weight: 400; }
+.dg-notifications__resolved { margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--color-border); }
+.dg-notifications__new { margin-left: var(--space-1); color: var(--color-accent); font-size: var(--text-sm); }
 .dg-notifications__tile {
   display: grid;
   flex: none;
@@ -933,16 +950,16 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   color: var(--color-warning);
 }
 .dg-notifications__tile .dg-icon { width: 14px; height: 14px; }
-.dg-notifications__body { flex: 1; min-width: 0; padding-right: var(--space-5); }
+.dg-notifications__body { flex: 1; min-width: 0; }
 .dg-notifications__title { margin: 0; color: var(--color-text); font-size: var(--text-md); font-weight: 500; line-height: 1.375; }
-.dg-notifications__text { margin: 2px 0 0; color: var(--color-text-tertiary); font-size: var(--text-sm); line-height: 1.375; }
+.dg-notifications__text { margin: 2px 0 0; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.375; }
 .dg-notifications__action {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  height: 28px;
-  margin-top: var(--space-2);
-  padding: 0 var(--space-3);
+  height: 32px;
+  margin-top: var(--space-2-5);
+  padding: 0 var(--space-3-5);
   border: 0;
   border-radius: var(--radius-full);
   background: var(--color-action);
@@ -952,33 +969,14 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color var(--dur-fast) ease;
 }
-.dg-notifications__action .dg-icon { width: 12px; height: 12px; }
+.dg-notifications__action .dg-icon { width: 14px; height: 14px; }
+.dg-notifications__body .dg-upload-state { margin-top: var(--space-1-5); }
 .dg-notifications__action:hover, .dg-notifications__action.is-hover { background: color-mix(in srgb, var(--color-action) 85%, transparent); }
 .dg-notifications__action:focus-visible, .dg-notifications__action.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.dg-notifications__dismiss {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-tertiary);
-  opacity: 0.6;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease;
-}
-.dg-notifications__dismiss .dg-icon { width: 14px; height: 14px; }
-.dg-notifications__dismiss:hover, .dg-notifications__dismiss.is-hover { background: var(--color-bg-surface); color: var(--color-text); opacity: 1; }
-.dg-notifications__dismiss:focus-visible, .dg-notifications__dismiss.is-focus { opacity: 1; outline: 2px solid var(--color-focus); outline-offset: 1px; }
-
 /* ---------- Loading: two ghost alerts ---------- */
 .dg-notifications__loading { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-2-5) var(--space-3); }
 .dg-notifications__ghost { display: flex; gap: var(--space-3); }
@@ -995,10 +993,10 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
   };
   bell.addEventListener("click", () => {
     setOpen(panel.hidden);
-    // Opening marks the alerts as seen: the count goes and the label drops "new".
+    // Opening marks the alerts as seen: the count turns from filled to outlined and the label drops "new".
     const count = bell.querySelector(".dg-notifications__count");
-    if (count) count.remove();
-    bell.setAttribute("aria-label", "Notifications");
+    if (count) count.classList.add("dg-notifications__count--seen");
+    bell.setAttribute("aria-label", count ? "Notifications, " + count.textContent + " to fix" : "Notifications");
   });
   doc.addEventListener("mousedown", (e) => {
     if (!panel.hidden && !wrap.contains(e.target)) setOpen(false);
@@ -1009,66 +1007,42 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
       bell.focus();
     }
   });
-  panel.addEventListener("click", (e) => {
-    const dismiss = e.target.closest(".dg-notifications__dismiss");
-    if (!dismiss) return;
-    const list = dismiss.closest(".dg-notifications__list");
-    dismiss.closest(".dg-notifications__item").remove();
-    if (list && !list.children.length) {
-      list.hidden = true;
-      const empty = panel.querySelector(".dg-empty");
-      if (empty) empty.hidden = false;
-    }
-    bell.focus();
-  });
 });`,
       examples: [
-        { name: "Bell, unread", note: "One unread alert: the warning count sits 2px out from the corner.", html: bell(1, ' aria-expanded="false"') },
+        { name: "Bell, new", note: "One new problem: the filled count sits 2px out from the corner.", html: bell(1, ' aria-expanded="false"') },
+        { name: "Bell, seen", note: "Opened once, not fixed yet: outlined.", html: bell(1, ' aria-expanded="false"', { seen: true }) },
         { name: "Bell, hover", pin: "is-hover", html: bell(1, ' aria-expanded="false"') },
         { name: "Bell, focus", pin: "is-focus", html: bell(1, ' aria-expanded="false"') },
-        { name: "Bell, nothing unread", html: bell(0, ' aria-expanded="false"') },
+        { name: "Bell, nothing to fix", html: bell(0, ' aria-expanded="false"') },
         {
           name: "Open",
-          note: "Dropped from the bell, right-aligned, 8px below. Dismiss the alert to see the empty state; Escape or a click outside closes it.",
+          note: "Dropped from the bell, right-aligned, 8px below. Escape or a click outside closes it.",
           width: 400,
-          html: String.raw`<div style="display:flex;align-items:flex-start;justify-content:flex-end;height:250px">
+          html: `<div style="display:flex;align-items:flex-start;justify-content:flex-end;height:220px">
   <div class="dg-notifications">
-    ${bell(0, ' aria-expanded="true" aria-controls="dg-ex-notif-open-panel"')}
-    <div class="dg-notifications__panel" id="dg-ex-notif-open-panel" role="region" aria-label="Notifications">
-      <p class="dg-notifications__heading">Notifications</p>
-      <ul class="dg-notifications__list">
-        ${alertItem()}
-      </ul>
-      ${caughtUp(true)}
-    </div>
+    ${bell(1, ' aria-expanded="true"', { seen: true })}
+    ${panel(list(alertItem({ fresh: true })))}
   </div>
 </div>`,
         },
-        {
-          name: "Alert, hover",
-          stage: "canvas",
-          note: "The row sinks; is-hover holds it here.",
-          width: 360,
-          html: panel(`<ul class="dg-notifications__list">
-    ${alertItem(" is-hover")}
-  </ul>`),
-        },
+        { name: "New copy uploading", stage: "canvas", width: 360, html: panel(list(alertItem({ action: "Open the file", state: uploadState("uploading", 64) }))) },
+        { name: "Resolved", stage: "canvas", width: 360, html: panel(nothingToFix, resolvedItem) },
         {
           name: "Loading",
           stage: "canvas",
-          note: "Two ghost alerts in the real layout; the heading stays real.",
+          note: "Two ghost alerts in the real layout.",
           width: 360,
           html: panel(`<div class="dg-notifications__loading" aria-busy="true">
     <span class="dg-sr-only" role="status">Loading notifications</span>
     ${ghostRow}
     ${ghostRow}
-  </div>`),
+  </div>`, "", false),
         },
         {
           name: "Empty",
           stage: "canvas",
           width: 360,
-          html: panel(caughtUp()),
+          html: panel(nothingToFix),
         },
         {
           name: "Error",
@@ -1082,7 +1056,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
     <div class="dg-error__action">
       <button class="dg-retry" type="button">{{icon:ArrowClockwise}}Retry</button>
     </div>
-  </div>`),
+  </div>`, "", false),
         },
       ],
     },

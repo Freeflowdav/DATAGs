@@ -52,6 +52,7 @@
 import { useId, useMemo, useState } from "react";
 import { curveMonotoneX } from "d3-shape";
 import { cn } from "@/lib/utils";
+import { ComplianceRecords } from "./compliance-records";
 import type { BreakdownSlice, CriticalSkillDTO, DepartmentDTO, FounderFitDTO, MetricDTO, SeriesPoint, TeamFlowDTO } from "@/data/mock/kpi-api";
 import { formatMonths, RELEVANT_MONTHS } from "@/lib/skill-fit";
 import type { GroupAccent } from "@/config/group-accents";
@@ -76,7 +77,6 @@ import { EASE, useDrawn } from "../report/financial-gap/motion";
 import { EmptyState, ErrorState, LoadingLabel, Skeleton, type DataState } from "../states";
 import { ListPanel, PANEL, Tag } from "./chart-panels";
 import { pop } from "./chart-utils";
-import { useV2 } from "@/lib/v2";
 import { chartTable, describeTrend, type ChartTable } from "./chart-a11y";
 import { TableIcon } from "@phosphor-icons/react";
 
@@ -119,10 +119,11 @@ const SPECS: Record<string, ChartSpec> = {
   // The median is hires a year; the bars are quarters.
   hv: { kind: "bar", median: (m) => (m.peer ? { value: m.peer.value / 4, label: `Cohort median: ${m.peer.display}` } : null) },
   ret: { kind: "flow" },
+  // Compliance: no targets either.
 };
 
 const ASPECT = "4.2 / 1";
-/** v2 (5.6): the plot's shape comes from the screen: close to square-ish on a phone, wide on a desktop. */
+/** The plot's shape comes from the screen: close to square-ish on a phone, wide on a desktop. */
 const ASPECT_V2 = "var(--plot-aspect)";
 const PLOT_V2 = "[--plot-aspect:1.5/1] sm:[--plot-aspect:3.4/1]";
 
@@ -138,7 +139,7 @@ const LINE_GLOW = { blur: 5, opacity: 0.35 };
 /** Quarter labels on the x-axis: three on a phone-width chart (they collided at six), six from 640px up. */
 const AXIS_LABELS = { base: 3, sm: 6 };
 const MARGIN = { top: 14, right: 10, bottom: 28, left: 10 };
-/** v2 (5.6): room for the value axis, and a gap so its lowest number clears the first quarter's label. */
+/** Room for the value axis, and a gap so its lowest number clears the first quarter's label. */
 const MARGIN_V2 = { ...MARGIN, left: 40, right: 24, bottom: 40 };
 
 /** A breakdown slice's value: a percentage, or "2 of 2" when it counts out of something other than 100. */
@@ -260,13 +261,12 @@ function Frame({
   /** No caption line and no grey ground: a list chart that carries its own headings and boxes. */
   bare?: boolean;
 }) {
-  const v2 = useV2();
   const [asTable, setAsTable] = useState(false);
   const tableId = useId();
   // A second chart of the same metric (its caption set, e.g. hires by department) tabulates its breakdown only.
-  const table = v2 ? chartTable(caption && metric.breakdown?.length && !metric.flow?.length ? { ...metric, series: [], forecast: [], flow: undefined } : metric) : null;
+  const table = chartTable(caption && metric.breakdown?.length && !metric.flow?.length ? { ...metric, series: [], forecast: [], flow: undefined } : metric);
   const spec = SPECS[metric.id] ?? { kind: "line" };
-  const srLabel = label ?? (v2 ? (describeTrend(metric, spec) ?? describe(metric)) : describe(metric));
+  const srLabel = label ?? ((describeTrend(metric, spec) ?? describe(metric)));
   const toggle = table ? (
     <button
       type="button"
@@ -282,9 +282,9 @@ function Frame({
   ) : null;
   return (
     <figure className={cn("relative flex flex-col", !bare && "chart-ground chart-glow-marks rounded-[20px] p-4 sm:p-6")}>
-      {/* v2 (2.10): the gradients are drawn once per chart, outside the chart/table toggle. A second chart of the same
+      {/* The gradients are drawn once per chart, outside the chart/table toggle. A second chart of the same
           metric (it has a caption) shares the first one's paints, so it doesn't draw them again. */}
-      {v2 && paints && !caption ? <PaintDefs id={paints.id} /> : null}
+      {paints && !caption ? <PaintDefs id={paints.id} /> : null}
       {bare ? (
         toggle ? <div className="mb-3 flex justify-end">{toggle}</div> : null
       ) : (
@@ -311,7 +311,7 @@ function Frame({
         <div id={table ? tableId : undefined}>{children}</div>
       ) : (
         <div id={table ? tableId : undefined} role="img" aria-label={srLabel}>
-          {paints && !v2 ? <PaintDefs id={paints.id} /> : null}
+          
           <div aria-hidden>{children}</div>
         </div>
       )}
@@ -320,7 +320,7 @@ function Frame({
   );
 }
 
-/** The chart's numbers as a real table (v2, "View as table"). Scrolls sideways on its own when it's wider than the card. */
+/** The chart's numbers as a real table ("View as table"). Scrolls sideways on its own when it's wider than the card. */
 function DataTable({ table }: { table: ChartTable }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-line bg-surface" tabIndex={0} role="region" aria-label={table.caption}>
@@ -419,7 +419,7 @@ function TargetLine(props: { value: number }) {
 TargetLine.__isPostOverlay = true;
 
 /**
- * v2 (5.6): a light value axis. Three or four round values with a hairline each, and a firmer line at zero when the
+ * A light value axis. Three or four round values with a hairline each, and a firmer line at zero when the
  * chart goes below it. The unit is in the chart's caption, so the ticks are bare numbers.
  */
 function ValueGrid() {
@@ -603,15 +603,22 @@ export function MetricChart({
   const rows = useMemo(() => toTimeRows(metric.series), [metric.series]);
   const labels = useMemo(() => metric.series.map((p) => p.period), [metric.series]);
   const paints = usePaints();
-  const v2 = useV2();
-  const aspect = v2 ? ASPECT_V2 : ASPECT;
-  const plot = v2 ? PLOT_V2 : undefined;
-  const margin = v2 ? MARGIN_V2 : MARGIN;
+  const aspect = ASPECT_V2;
+  const plot = PLOT_V2;
+  const margin = MARGIN_V2;
   const glow = LINE_GLOW;
-  const axis = v2 ? VALUE_AXIS : null;
+  const axis = VALUE_AXIS;
 
   const hasData =
     metric.series.length > 0 || (metric.breakdown?.length ?? 0) > 0 || !!metric.founderFit || !!metric.criticalSkills?.length || !!metric.departments?.length || !!metric.flow?.length;
+  // Compliance lists its filings and meetings instead of drawing a chart. With no value, the card says why.
+  if (state === "ready" && metric.records) {
+    return (
+      <div role="region" aria-label={`${metric.name}: records`} tabIndex={0} className="h-[360px] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-4 sm:p-5">
+        <ComplianceRecords records={metric.records} />
+      </div>
+    );
+  }
   if (state !== "ready" || !hasData) {
     return <ChartStatus metric={metric} kind={spec.kind} state={state === "ready" ? "empty" : state} onRetry={onRetry} />;
   }
@@ -700,7 +707,7 @@ export function MetricChart({
           data={barRows}
           xDataKey="name"
           aspectRatio={byCategory.length ? "var(--plot-aspect)" : aspect}
-          className={byCategory.length ? (v2 ? "[--plot-aspect:1.5/1] sm:[--plot-aspect:3.4/1] lg:[--plot-aspect:2.2/1]" : "[--plot-aspect:2.2/1] sm:[--plot-aspect:4.2/1] lg:[--plot-aspect:2.6/1]") : plot}
+          className={byCategory.length ? "[--plot-aspect:1.5/1] sm:[--plot-aspect:3.4/1] lg:[--plot-aspect:2.2/1]" : plot}
           margin={margin}
           barGap={0.4}
           valueDomainInclude={spec.target?.value ?? median?.value}
@@ -721,7 +728,7 @@ export function MetricChart({
     const categoryRows = [...byCategory].sort((x, y) => y.value - x.value).map((b) => ({ name: b.label, value: b.value }));
     const title = metric.breakdownTitle ?? "By category";
     return (
-      <div className={cn("grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", v2 ? "gap-8" : "gap-3")}>
+      <div className={"grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"}>
         {quarterly}
         <Frame
           metric={metric}
@@ -872,7 +879,6 @@ function FounderMark({ size = "sm", drawn = true, instant = true, delay = 0 }: {
 }
 const firstName = (name: string) => name.split(" ")[0];
 
-
 /** "Edtech" → "edtech" mid-sentence; names like "CSR funding" or "SaaS" keep their capitals. */
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 const joinList = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -1021,7 +1027,7 @@ function SkillRow({ part, fit, open, onToggle, drawn, instant, delay }: { part: 
   const holders = fit.founders.map((f, i) => ({ f, months: part.months[i] })).filter((h) => h.months > 0);
   const none = holders.length === 0;
   return (
-    <li>
+    <li data-tour={none ? "no-founder" : undefined}>
       <button
         type="button"
         aria-expanded={open}
@@ -1172,7 +1178,6 @@ function FounderFitChart({ metric, fit }: { metric: MetricDTO; fit: FounderFitDT
 
 /* ---------- Expert density: the critical skills, covered or not yet ---------- */
 
-
 /**
  * Expert density. The critical skills in two boxes: the ones no founder has two years in yet, then the ones a
  * founder does, each with who and how long. Core skills first in each box.
@@ -1254,20 +1259,22 @@ function CoverageChart({ metric, departments }: { metric: MetricDTO; departments
     <Frame metric={metric} interactive bare>
       <div ref={ref} className="flex flex-col gap-4">
         {empty.length ? (
-          <ListPanel title="Needs someone" count={`${empty.length} of ${total}`} open>
-            {empty.map((d) => (
-              <li key={d.id} className="grid items-baseline gap-x-4 gap-y-1.5 px-2 py-3 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
-                {name(d, true)}
-                <div className="min-w-0">
-                  <p className="text-xs leading-[1.5] text-ink-2">
-                    {d.since ? `No one since ${d.since}` : "No one yet"}
-                    {d.lastChange?.kind === "left" ? `, when the ${d.lastChange.role.toLowerCase()} left` : ""}
-                  </p>
-                  {d.critical ? <p className="mt-1 text-[11px] leading-[1.5] text-ink-3">{d.cover}</p> : null}
-                </div>
-              </li>
-            ))}
-          </ListPanel>
+          <div data-tour="needs-someone">
+            <ListPanel title="Needs someone" count={`${empty.length} of ${total}`} open>
+              {empty.map((d) => (
+                <li key={d.id} className="grid items-baseline gap-x-4 gap-y-1.5 px-2 py-3 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+                  {name(d, true)}
+                  <div className="min-w-0">
+                    <p className="text-xs leading-[1.5] text-ink-2">
+                      {d.since ? `No one since ${d.since}` : "No one yet"}
+                      {d.lastChange?.kind === "left" ? `, when the ${d.lastChange.role.toLowerCase()} left` : ""}
+                    </p>
+                    {d.critical ? <p className="mt-1 text-[11px] leading-[1.5] text-ink-3">{d.cover}</p> : null}
+                  </div>
+                </li>
+              ))}
+            </ListPanel>
+          </div>
         ) : null}
         {covered.length ? (
           <ListPanel title="Covered" count={`${covered.length} of ${total}`}>
@@ -1324,7 +1331,7 @@ function FlowChart({ metric, flow }: { metric: MetricDTO; flow: TeamFlowDTO[] })
         </>
       }
     >
-      <div ref={ref} className="pt-1">
+      <div ref={ref} data-tour="who-left" className="pt-1">
         <div className="grid items-end gap-x-[3px] border-b border-ink/20 pb-[3px] sm:gap-x-1" style={grid}>
           {flow.map((f, qi) => (
             <div key={f.period} className="flex flex-col-reverse items-center gap-[2px]">

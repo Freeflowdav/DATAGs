@@ -31,7 +31,7 @@ function metric(id: string) {
   return allMetrics().find((m) => m.id === id)!;
 }
 
-/** `strict` replaces `test` in v2, where a loose match would answer a question nobody asked ("why is the sky blue"). */
+/** `strict` replaces `test` where a loose match would answer a question nobody asked ("why is the sky blue"). */
 const TOPICS: { test: RegExp; strict?: RegExp; answer: () => AskAnswer }[] = [
   {
     test: /cash conversion|ccc|days|collect|invoice|working capital/i,
@@ -94,12 +94,8 @@ const TOPICS: { test: RegExp; strict?: RegExp; answer: () => AskAnswer }[] = [
   },
 ];
 
-const FALLBACK = (): AskAnswer => ({
-  text: "I can answer questions about your Revenue & Financial Health score, its metrics and how you compare with similar companies. Try asking why your score changed, or how to improve cash conversion.",
-});
-
 /**
- * v2 (4.6): questions we can't answer, tested before the topics above so a near match doesn't answer something else.
+ * Questions we can't answer, tested before the topics above so a near match doesn't answer something else.
  * Each says what is missing and links to the page that has it, or to where it can be uploaded.
  */
 const UPLOAD = "/company#documents";
@@ -122,12 +118,13 @@ const GAPS: { test: RegExp; answer: () => AskAnswer }[] = [
     test: /complian|aoc-?4|need to file|filings? (is |are )?(due|pending)/i,
     answer: () => {
       const { due, latest } = getCompliance();
+      const h = getKpiDetail("compliance")!.data.headline!;
+      const score = `Your Compliance score is ${h.value.display}${h.value.unit}.`;
       return {
         text: due.length
-          ? `Your ${due.map((f) => `${f.period} ${f.what} (${f.form})`).join(" and ")} ${due.length > 1 || due[0].what.endsWith("s") ? "are" : "is"} still to be filed with MCA. The latest we have is ${latest}. Once it’s filed, check for new filings at the top of this page and your scores will use the new year.`
-          : `Nothing is due. Your annual filings are in up to ${latest}.`,
-        missing: "A Compliance score. For now I only follow your annual filings.",
-        link: { label: "See what’s missing in the report", to: "/report#rfh-financial-gap" },
+          ? `Your ${due.map((f) => `${f.period} ${f.what} (${f.form})`).join(" and ")} ${due.length > 1 || due[0].what.endsWith("s") ? "are" : "is"} still to be filed with MCA. The latest we have is ${latest}. Once it’s filed, check for new filings at the top of this page and your scores will use the new year. ${score}`
+          : `Nothing is due. Your annual filings are in up to ${latest}. ${score}`,
+        link: { label: "Open Compliance", to: "/kpi/compliance" },
       };
     },
   },
@@ -200,8 +197,7 @@ const wait = (ms: number, signal: AbortSignal) =>
     );
   });
 
-export async function askDatags(question: string, signal: AbortSignal, { gaps = false } = {}): Promise<AskAnswer> {
+export async function askDatags(question: string, signal: AbortSignal): Promise<AskAnswer> {
   await wait(1400, signal);
-  if (gaps) return (GAPS.find((t) => t.test.test(question)) ?? TOPICS.find((t) => (t.strict ?? t.test).test(question)))?.answer() ?? CANT_ANSWER();
-  return (TOPICS.find((t) => t.test.test(question))?.answer ?? FALLBACK)();
+  return (GAPS.find((t) => t.test.test(question)) ?? TOPICS.find((t) => (t.strict ?? t.test).test(question)))?.answer() ?? CANT_ANSWER();
 }

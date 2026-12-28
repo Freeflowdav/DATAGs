@@ -1,4 +1,6 @@
 // Guide: the pieces added in December 2026. Dot, the Ask me cards and their loading shapes, and the switches.
+import analysisAnimation from "./analysis-animation.mjs";
+
 const track = `<span class="dg-switch__track" aria-hidden="true"></span>`;
 const flip = (label, on) => `<button class="dg-switch" type="button" role="switch" aria-checked="${on}">${track}<span>${label}</span><span class="dg-switch__state" aria-hidden="true">${on ? "On" : "Off"}</span></button>`;
 const card = (name, value, unit, note, ask) => `<article class="dg-ask-card">
@@ -19,7 +21,7 @@ const theme = (pick) => `<fieldset class="dg-theme">
 export default {
   id: "guide",
   name: "Dot and Ask me",
-  intro: "Dot the guide, the three cards on Ask me and the shapes that stand in while it loads, and the switches for theme, review and demos.",
+  intro: "Dot the guide, the analysis animation, the three cards on Ask me and the shapes that stand in while it loads, and the switches for theme and demos.",
   components: [
     {
       id: "dot",
@@ -39,6 +41,7 @@ export default {
         { name: "In the greeting", note: "96 px.", html: dot(96) },
       ],
     },
+    analysisAnimation,
     {
       id: "dot-welcome",
       name: "Dot's welcome",
@@ -46,7 +49,7 @@ export default {
       source: "src/components/guide/dot-welcome.tsx",
       guidelines: [
         "The page behind goes grey and blurs, and Dot floats from the greeting to the middle of the screen.",
-        "Say how many stops the tour has on this screen; phones have fewer.",
+        "Say how many pages the tour covers, and that the person can stop at any point.",
         "Uses Button and Dot.",
       ],
       a11y: ["role=\"dialog\" with aria-modal, labelled by the heading. Focus starts on Show me around and stays inside.", "Escape means Not now."],
@@ -67,7 +70,7 @@ export default {
   ${dot()}
   <div class="dg-welcome__card" role="dialog" aria-modal="true" aria-labelledby="dg-welcome-title" aria-describedby="dg-welcome-text">
     <h2 class="dg-welcome__title" id="dg-welcome-title">Hi, I’m Dot</h2>
-    <p class="dg-welcome__text" id="dg-welcome-text">New here? I can show you around in four quick stops.</p>
+    <p class="dg-welcome__text" id="dg-welcome-text">New here? I can take you through the 7 main pages and point out what to look for. You can stop at any point.</p>
     <div class="dg-welcome__actions">
       <button class="dg-btn dg-btn--primary dg-btn--block" type="button">Show me around</button>
       <button class="dg-welcome__skip" type="button">Not now</button>
@@ -153,11 +156,11 @@ export default {
     {
       id: "floating-switch",
       name: "Floating switch",
-      summary: "The pill for reviews and demos: Review changes shows the screens before and after, Analysis plays the first assessment again.",
-      source: "src/components/datags/v2/v2-switch.tsx · src/components/datags/analysis-switch.tsx",
+      summary: "The Analysis pill, for demos: it plays the first assessment again.",
+      source: "src/components/datags/analysis-switch.tsx",
       guidelines: [
-        "For reviews and demos only. Take them out before launch.",
-        "Wide screens: Review changes bottom right, Analysis bottom left of the page. Phones: both under the top bar, 36 px tall.",
+        "For demos only. Take it out before launch.",
+        "On Ask me. Wide screens: bottom left of the page. Narrower screens: top right, under the top bar, 36 px tall.",
       ],
       a11y: ["A button with role=\"switch\" and aria-checked. On and Off are hidden from screen readers, which say it themselves."],
       stage: "canvas",
@@ -178,8 +181,7 @@ export default {
   });
 });`,
       examples: [
-        { name: "Review changes, on", html: flip("Review changes", true) },
-        { name: "Review changes, off", html: flip("Review changes", false) },
+        { name: "Analysis, on", html: flip("Analysis", true) },
         { name: "Analysis, off", html: flip("Analysis", false) },
         { name: "Focus", pin: "is-focus", html: flip("Analysis", true) },
       ],

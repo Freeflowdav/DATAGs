@@ -31,7 +31,6 @@ import { PhaseStepper } from "@/components/register/stepper";
 import { AccountStep, CodeStep, CompanyStep, DirectorStep, SUPPORT_HREF, type ReportCopy, type StepCopy } from "@/components/register/steps-verify";
 import { BusinessStep, ConfirmStep, DocumentsStep } from "@/components/register/steps-setup";
 import { INLINE_LINK } from "@/components/register/fields";
-import { useV2 } from "@/lib/v2";
 import { EMPTY, clearState, loadState, phaseOf, resolveStep, saveState, type RegState, type StepId } from "@/components/register/flow";
 import { wait } from "@/data/mock/registry";
 import { startFirstAssessment } from "@/lib/first-assessment";
@@ -77,7 +76,7 @@ const ASIDE: Record<"verify" | "setup", { title: string; body: string }> = {
   },
 };
 
-/** v2: a note on the first screen, so people know what to have ready before they start. */
+/** A note on the first screen, so people know what to have ready before they start. */
 const WELCOME = {
   title: "What to have ready",
   body: "New here? Have your company’s CIN ready, and the email or mobile number you filed with MCA, where we send a code. You can add your pitch deck and MIS now or later.",
@@ -89,7 +88,6 @@ export default function RegisterPage() {
   const [state, setState] = useState<RegState>(loadState);
   const [override, setOverride] = useState<{ step: StepId; copy: StepCopy } | null>(null);
   const reduce = useReducedMotion();
-  const v2 = useV2();
   // Registration is drawn for the light theme only (its login story frames are fixed light images), so it stays
   // light whatever the person picked.
   useLightOnly();
@@ -148,7 +146,7 @@ export default function RegisterPage() {
   const own = override?.step === step ? override.copy : null;
   const title = own?.title ?? base.title;
   const sub = own && "sub" in own ? own.sub : base.sub;
-  const aside = at ? ASIDE[at.phase.id] : v2 ? WELCOME : null;
+  const aside = at ? ASIDE[at.phase.id] : WELCOME;
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_auto_1fr] bg-white text-ink lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">

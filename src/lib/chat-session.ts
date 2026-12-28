@@ -1,7 +1,7 @@
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 /**
- * Keeps the Ask me conversation for the browser session (v2), so it survives a change of page.
+ * Keeps the Ask me conversation for the browser session, so it survives a change of page.
  * Lives in module memory and sessionStorage: a reload keeps it, closing the tab ends it. An answer still
  * loading when the page reloads can't finish, so it comes back as stopped.
  */
@@ -39,15 +39,11 @@ const subscribe = (l: () => void) => {
 
 type Update<T> = T[] | ((prev: T[]) => T[]);
 
-/**
- * The conversation's turns. With `persist` on they live in the session store; off, in the component (the
- * pre-v2 behaviour, lost on leaving the page).
- */
-export function useChatTurns<T extends Stored>(persist: boolean): [T[], (u: Update<T>) => void] {
-  const [local, setLocal] = useState<T[]>([]);
+/** The conversation's turns, kept in the session store. */
+export function useChatTurns<T extends Stored>(): [T[], (u: Update<T>) => void] {
   const shared = useSyncExternalStore(subscribe, () => turns as T[], () => [] as T[]);
   const setShared = useCallback((u: Update<T>) => write(typeof u === "function" ? u(turns as T[]) : u), []);
-  return persist ? [shared, setShared] : [local, setLocal];
+  return [shared, setShared];
 }
 
 /** The next free turn id across the stored conversation. */

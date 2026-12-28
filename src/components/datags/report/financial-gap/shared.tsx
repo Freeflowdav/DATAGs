@@ -11,7 +11,7 @@ import { DRAW, EASE } from "./motion";
 
 const SOURCE_LABEL: Record<SourceKind, string> = { filed: "Filed", inferred: "Inferred", deck: "Deck" };
 const CONFIDENCE_LABEL: Record<Confidence, string> = { high: "high confidence", medium: "medium confidence", low: "low confidence" };
-/** v2 (5.8): each source on its own, in a few words. */
+/** Each source on its own, in a few words. */
 export const SOURCE_MEANING: Record<SourceKind, string> = {
   filed: "Your MCA filings",
   inferred: "Calculated from your filings",
@@ -48,7 +48,7 @@ export function SourceTag({ source, align = "start" }: { source: SourceKind; ali
   );
 }
 
-/** v2 (5.8): the same word as a plain tag, for rows where a tooltip would be cut off or repeat down the page. */
+/** The same word as a plain tag, for rows where a tooltip would be cut off or repeat down the page. */
 export function SourceLabel({ source }: { source: SourceKind }) {
   return (
     <span data-tag title={SOURCE_DEFINITION} className="whitespace-nowrap text-xs">

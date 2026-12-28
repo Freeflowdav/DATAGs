@@ -3,6 +3,7 @@
 // dg-status, dg-change, dg-tag, dg-skeleton, dg-empty, dg-error, dg-retry (Feedback).
 // Blocks that change with width use a container query on themselves, so a phone layout shows in any narrow box.
 // Their breakpoints are the app's, measured inside the page frame: 592px is sm, 720px md, 834px lg.
+import firstAssessment from "./first-assessment.mjs";
 import loginStory from "./login-story.mjs";
 
 export default {
@@ -182,7 +183,7 @@ export default {
       id: "page-title",
       name: "Page title",
       summary: "The large headline that opens a top-level page, with an optional line above it and one sentence under it.",
-      source: "src/components/datags/kpi-section.tsx (PageTitle) · src/pages/MetricView.tsx · src/pages/AskMePage.tsx",
+      source: "src/components/datags/page-title.tsx (PageTitle) · src/pages/MetricView.tsx · src/pages/AskMePage.tsx",
       guidelines: [
         "One per page, as the page's only <h1>. The name is short and plain: Metrics, Report, Assessments.",
         "The sub line says what the page holds in one sentence, under 62 characters a line.",
@@ -1735,9 +1736,9 @@ export default {
       id: "kpi-section",
       name: "KPI sections",
       summary: "How a page is divided by KPI and by metric group, and the card each metric gets: index, name, facts, chart and notes.",
-      source: "src/components/datags/kpi-section.tsx (KpiSection, ComingSoonKpis) · kpi/metric-section.tsx (MetricSection, MetricGroupSection, MedianFact, MetricNotes)",
+      source: "src/components/datags/kpi/metric-section.tsx (MetricSection, MetricGroupSection, MedianFact, MetricNotes)",
       guidelines: [
-        "One section per KPI, headed by its pill (KPI RFH) and name. A KPI that isn't live keeps its place with a dashed Coming soon card.",
+        "One section per KPI, headed by its pill (KPI RFH) and name.",
         "Only the KPI pages are divided this way. The Report page isn't: its reports cover the whole company, so they carry no KPI pill or heading.",
         "On KPI pages every group uses the same violet; groups differ by icon and heading, never by shade.",
         "A metric leads with its current value, the largest figure. With no target it is an observation: no health pill, the cohort median instead.",
@@ -1754,15 +1755,9 @@ export default {
 .dg-kpi-section__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
 .dg-kpi-section__title { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: var(--tracking-tight); } /* 22px: no token */
 .dg-kpi-section__body { display: flex; flex-direction: column; gap: var(--space-4); }
-.dg-kpi-section__soon { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-6); border: 1px dashed var(--color-border); border-radius: var(--radius-2xl); background: var(--color-bg-surface); color: var(--color-text-tertiary); }
-.dg-kpi-section__soon-title { margin: 0; color: var(--color-text-secondary); font-size: var(--text-base); font-weight: 500; }
-.dg-kpi-section__soon-body { margin: 0; font-size: var(--text-md); }
 @container (min-width: 592px) { .dg-kpi-section__body { gap: var(--space-5); } }
 
 /* One line for every KPI that isn't live yet */
-.dg-soon-kpis { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-5); border: 1px dashed var(--color-border); border-radius: var(--radius-2xl); background: var(--color-bg-surface); font-family: var(--font-sans); }
-.dg-soon-kpis__title { flex: none; margin: 0; color: var(--color-text-secondary); font-size: var(--text-base); font-weight: 500; }
-.dg-soon-kpis__body { flex: 1 1 320px; margin: 0; color: var(--color-text-tertiary); font-size: var(--text-md); }
 
 /* Metric group heading */
 .dg-metric-group { display: flex; align-items: center; gap: var(--space-3-5); padding-top: var(--space-2); scroll-margin-top: 156px; font-family: var(--font-sans); }
@@ -1970,29 +1965,6 @@ export default {
           name: "Median fact",
           note: "On the Metrics page: the cohort median where a target would be, never coloured as met or missed.",
           html: String.raw`<div class="dg-median"><span class="dg-median__value">83% <span class="dg-median__note">of needed departments</span></span><span class="dg-median__cohort">Median of 64 similar startups</span></div>`,
-        },
-        {
-          name: "KPI coming soon",
-          width: 1000,
-          html: String.raw`<section class="dg-kpi-section" id="customer-growth-section" aria-labelledby="dg-ex-ks6-title">
-  <div class="dg-kpi-section__head">
-    <span class="dg-status dg-status--na"><span class="dg-status__dot" aria-hidden="true"></span>KPI CG</span>
-    <h2 class="dg-kpi-section__title" id="dg-ex-ks6-title">Customer Growth</h2>
-  </div>
-  <div class="dg-kpi-section__soon">
-    <p class="dg-kpi-section__soon-title">Coming soon</p>
-    <p class="dg-kpi-section__soon-body">This KPI isn’t available yet. Its content will appear here when it launches.</p>
-  </div>
-</section>`,
-        },
-        {
-          name: "Every KPI still to come",
-          note: "One line at the end of a page instead of an empty section each. Wraps under 592px.",
-          width: 1000,
-          html: String.raw`<div class="dg-soon-kpis">
-  <p class="dg-soon-kpis__title">Coming soon</p>
-  <p class="dg-soon-kpis__body">Assessments for Customer Growth, Retention, Unit Economics, Operational Efficiency, Product Engagement will appear here when each KPI launches.</p>
-</div>`,
         },
       ],
     },
@@ -2279,140 +2251,7 @@ root.querySelectorAll(".dg-report-select__control").forEach((sel) => sel.addEven
     },
 
     /* ------------------------------------------------------------------------------------------------ First assessment */
-    {
-      id: "first-assessment",
-      name: "First assessment",
-      summary: "Ask me straight after registration: one card that shows the first assessment being prepared, stage by stage, until it is ready.",
-      source: "src/components/datags/first-assessment.tsx (FirstAssessmentView) · src/lib/first-assessment.ts",
-      guidelines: [
-        "Three stages: Fetching filings, Analysing, Ready. The headline and the line under it change with each.",
-        "While it works, promise an email so the founder can leave. When it's ready, one black pill opens Ask me: See where you stand.",
-        "In the app the sphere is a canvas animation that gathers, links up and settles. This is its still frame, which reduced motion also shows; the links fade with the stage.",
-        "The error state isn't in the prototype yet; it follows the shared one (dg-error with dg-retry).",
-      ],
-      a11y: [
-        "The headline sits in an aria-live=\"polite\" region, so each stage is announced.",
-        "The steps are an <ol> labelled Progress, the current one aria-current=\"step\" with hidden words (in progress) or (done).",
-        "The sphere is decorative. The Ready button takes focus when it appears.",
-      ],
-      stage: "canvas",
-      css: String.raw`.dg-first { container-type: inline-size; color: var(--color-text); font-family: var(--font-sans); }
-.dg-first__h1 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: var(--tracking-tighter); } /* 28px and 34px: no tokens */
-.dg-first__card {
-  width: 100%; max-width: 600px; margin: var(--space-6) auto 0; padding: var(--space-8) var(--space-6); text-align: center;
-  border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-bg-surface); box-shadow: var(--shadow-card);
-}
-/* The still sphere: links and dots drawn from the app's 96 points; the app's canvas paints them in the primary violet */
-.dg-first__sphere { position: relative; width: 240px; height: 240px; margin: 0 auto; background: radial-gradient(circle closest-side, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent); }
-.dg-first__sphere::before, .dg-first__sphere::after { content: ""; position: absolute; inset: 0; background-position: center; background-repeat: no-repeat; background-size: contain; }
-.dg-first__sphere::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%235546e0' stroke-width='.9'%3E%3Cpath stroke-opacity='0.2' d='M120 186L117 201M120 186L109 187M109 187L86 181M91 184L94 173M94 173L69 156M163 149L142 127M163 149L181 127M115 108L135 88M50 118L66 93M86 98L103 71M135 88L149 72M66 93L83 71M103 71L123 56M149 72L156 61M83 71L71 70M156 61L132 53M124 62L120 53'/%3E%3Cpath stroke-opacity='0.1' d='M120 186L149 191M120 186L91 184M117 201L149 191M117 201L91 184M117 201L140 182M109 187L130 192M149 191L140 182M149 191L158 182M149 191L172 177M91 184L86 181M91 184L71 169M130 192L108 194M130 192L153 189M140 182L172 177M140 182L127 162M86 181L71 169M86 181L83 177M158 182L186 174M158 182L170 169M94 173L127 162M94 173L97 140M108 194L125 179M172 177L163 149M172 177L182 146M71 169L69 156M71 169L55 168M71 169L54 146M153 189L170 169M127 162L97 140M127 162L142 127M83 177L95 169M83 177L69 155M186 174L182 146M186 174L185 151M69 156L54 146M69 156L61 127M125 179L144 167M125 179L112 164M55 168L69 155M55 168L48 140M170 169L185 151M170 169L162 152M97 140L61 127M97 140L115 108M95 169L112 164M95 169L76 156M182 146L181 127M182 146L204 134M54 146L48 140M54 146L50 118M144 167L162 152M144 167L134 154M142 127L115 108M142 127L168 103M142 127L135 88M69 155L47 138M185 151L204 134M185 151L181 138M61 127L50 118M61 127L86 98M112 164L99 146M181 127L168 103M181 127L201 109M48 140L47 138M48 140L48 115M162 152L181 138M162 152L154 140M115 108L86 98M204 134L201 109M204 134L189 119M50 118L48 115M134 154L120 138M168 103L135 88M168 103L180 86M47 138L51 113M181 138L189 119M181 138L175 125M86 98L66 93M86 98L83 71M99 146L90 127M201 109L180 86M201 109L189 98M48 115L51 113M48 115L56 91M154 140L139 125M135 88L103 71M73 132L90 127M73 132L59 111M189 119L189 98M189 119L174 108M66 93L56 91M180 86L149 72M180 86L183 73M51 113L59 111M51 113L58 91M175 125L155 111M103 71L83 71M90 127L109 120M90 127L83 107M189 98L183 73M189 98L182 86M56 91L58 91M56 91L71 70M139 125L155 111M139 125L126 110M149 72L123 56M59 111L83 107M59 111L65 88M174 108L182 86M174 108L162 95M83 71L98 44M109 120L126 110M109 120L102 101M183 73L156 61M183 73L166 72M58 91L65 88M58 91L66 63M155 111L162 95M155 111L140 95M123 56L98 44M123 56L132 53M83 107L102 101M83 107L86 86M182 86L166 72M182 86L159 79M71 70L66 63M71 70L92 51M126 110L140 95M156 61L166 72M156 61L149 54M65 88L86 86M162 95L159 79M98 44L92 51M102 101L117 87M166 72L159 79M166 72L149 54M66 63L92 51M66 63L85 66M140 95L145 72M132 53L149 54M132 53L116 38M86 86L85 66M86 86L106 77M159 79L144 58M92 51L116 38M92 51L102 50M117 87L106 77M149 54L144 58M85 66L102 50M145 72L124 62M116 38L102 50M106 77L124 62M144 58L120 53M102 50L120 53'/%3E%3C/svg%3E"); transition: opacity var(--dur-slow) ease; }
-.dg-first__sphere::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='%235546e0'%3E%3Cg fill-opacity='0.2'%3E%3Ccircle cx='120' cy='138' r='1.2'/%3E%3C/g%3E%3Cg fill-opacity='0.3'%3E%3Ccircle cx='99' cy='146' r='1.8'/%3E%3Ccircle cx='134' cy='154' r='1.8'/%3E%3Ccircle cx='109' cy='120' r='0.8'/%3E%3Ccircle cx='126' cy='110' r='1.5'/%3E%3Ccircle cx='139' cy='125' r='0.8'/%3E%3Ccircle cx='117' cy='87' r='1.1'/%3E%3Ccircle cx='140' cy='95' r='1.1'/%3E%3Ccircle cx='102' cy='101' r='1.6'/%3E%3Ccircle cx='90' cy='127' r='1.3'/%3E%3Ccircle cx='154' cy='140' r='1.3'/%3E%3Ccircle cx='155' cy='111' r='1.6'/%3E%3Ccircle cx='112' cy='164' r='1.1'/%3E%3Ccircle cx='83' cy='107' r='0.9'/%3E%3C/g%3E%3Cg fill-opacity='0.4'%3E%3Ccircle cx='145' cy='72' r='1.9'/%3E%3Ccircle cx='76' cy='156' r='1.2'/%3E%3Ccircle cx='175' cy='125' r='0.9'/%3E%3Ccircle cx='124' cy='62' r='2'/%3E%3Ccircle cx='106' cy='77' r='1.2'/%3E%3Ccircle cx='144' cy='167' r='1.2'/%3E%3Ccircle cx='86' cy='86' r='1.7'/%3E%3Ccircle cx='162' cy='95' r='1.3'/%3E%3Ccircle cx='59' cy='111' r='1.5'/%3E%3Ccircle cx='73' cy='132' r='2'/%3E%3Ccircle cx='125' cy='179' r='1.8'/%3E%3Ccircle cx='95' cy='169' r='1.8'/%3E%3Ccircle cx='162' cy='152' r='2.1'/%3E%3Ccircle cx='120' cy='53' r='1.1'/%3E%3Ccircle cx='65' cy='88' r='1.1'/%3E%3C/g%3E%3Cg fill-opacity='0.5'%3E%3Ccircle cx='159' cy='79' r='2.2'/%3E%3Ccircle cx='181' cy='138' r='1.7'/%3E%3Ccircle cx='174' cy='108' r='1.9'/%3E%3Ccircle cx='85' cy='66' r='1.9'/%3E%3Ccircle cx='144' cy='58' r='1.7'/%3E%3Ccircle cx='108' cy='194' r='1.2'/%3E%3Ccircle cx='153' cy='189' r='2'/%3E%3Ccircle cx='47' cy='138' r='1.5'/%3E%3Ccircle cx='69' cy='155' r='2'/%3E%3Ccircle cx='102' cy='50' r='2'/%3E%3Ccircle cx='170' cy='169' r='1.5'/%3E%3Ccircle cx='83' cy='177' r='1.3'/%3E%3Ccircle cx='182' cy='86' r='1.5'/%3E%3Ccircle cx='51' cy='113' r='2.3'/%3E%3Ccircle cx='189' cy='119' r='1.3'/%3E%3C/g%3E%3Cg fill-opacity='0.6'%3E%3Ccircle cx='130' cy='192' r='1.4'/%3E%3Ccircle cx='58' cy='91' r='1.9'/%3E%3Ccircle cx='185' cy='151' r='2.4'/%3E%3Ccircle cx='66' cy='63' r='1.4'/%3E%3Ccircle cx='166' cy='72' r='2.4'/%3E%3Ccircle cx='149' cy='54' r='1.9'/%3E%3Ccircle cx='116' cy='38' r='1.5'/%3E%3Ccircle cx='55' cy='168' r='1.5'/%3E%3Ccircle cx='86' cy='181' r='2'/%3E%3Ccircle cx='109' cy='187' r='2'/%3E%3Ccircle cx='158' cy='182' r='2.2'/%3E%3Ccircle cx='48' cy='140' r='2.3'/%3E%3Ccircle cx='189' cy='98' r='2.3'/%3E%3Ccircle cx='92' cy='51' r='1.5'/%3E%3Ccircle cx='204' cy='134' r='2.1'/%3E%3Ccircle cx='48' cy='115' r='1.8'/%3E%3C/g%3E%3Cg fill-opacity='0.7'%3E%3Ccircle cx='186' cy='174' r='1.8'/%3E%3Ccircle cx='71' cy='70' r='2.1'/%3E%3Ccircle cx='56' cy='91' r='2.6'/%3E%3Ccircle cx='132' cy='53' r='2.1'/%3E%3Ccircle cx='120' cy='186' r='1.6'/%3E%3Ccircle cx='71' cy='169' r='2.2'/%3E%3Ccircle cx='183' cy='73' r='1.9'/%3E%3Ccircle cx='156' cy='61' r='2.7'/%3E%3Ccircle cx='182' cy='146' r='2.7'/%3E%3Ccircle cx='149' cy='191' r='2.5'/%3E%3Ccircle cx='54' cy='146' r='1.7'/%3E%3Ccircle cx='98' cy='44' r='2.2'/%3E%3Ccircle cx='201' cy='109' r='1.7'/%3E%3Ccircle cx='91' cy='184' r='2.8'/%3E%3Ccircle cx='83' cy='71' r='2.8'/%3E%3C/g%3E%3Cg fill-opacity='0.8'%3E%3Ccircle cx='50' cy='118' r='2.6'/%3E%3Ccircle cx='66' cy='93' r='2.1'/%3E%3Ccircle cx='117' cy='201' r='2.1'/%3E%3Ccircle cx='123' cy='56' r='2.8'/%3E%3Ccircle cx='149' cy='72' r='2.1'/%3E%3Ccircle cx='180' cy='86' r='2.6'/%3E%3Ccircle cx='181' cy='127' r='2.4'/%3E%3Ccircle cx='172' cy='177' r='2.1'/%3E%3Ccircle cx='69' cy='156' r='2.4'/%3E%3Ccircle cx='140' cy='182' r='2.2'/%3E%3Ccircle cx='163' cy='149' r='3'/%3E%3Ccircle cx='94' cy='173' r='3'/%3E%3Ccircle cx='86' cy='98' r='2.7'/%3E%3Ccircle cx='103' cy='71' r='2.2'/%3E%3Ccircle cx='135' cy='88' r='2.7'/%3E%3Ccircle cx='142' cy='127' r='2.5'/%3E%3Ccircle cx='168' cy='103' r='2'/%3E%3C/g%3E%3Cg fill-opacity='0.9'%3E%3Ccircle cx='61' cy='127' r='2.1'/%3E%3Ccircle cx='127' cy='162' r='3.1'/%3E%3Ccircle cx='97' cy='140' r='2.6'/%3E%3Ccircle cx='115' cy='108' r='2.1'/%3E%3C/g%3E%3C/svg%3E"); }
-.dg-first__card[data-stage="fetching"] .dg-first__sphere::before { opacity: 0.3; }
-.dg-first__card[data-stage="ready"] .dg-first__sphere::before { opacity: 0.65; }
-.dg-first__card[data-stage="error"] .dg-first__sphere { opacity: 0.35; filter: grayscale(1); }
-.dg-first__copy { margin-top: var(--space-5); }
-.dg-first__h2 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: var(--tracking-tight); }
-.dg-first__sub { max-width: 40ch; margin: var(--space-1) auto 0; color: var(--color-text-tertiary); font-size: var(--text-base); }
-.dg-first__steps { display: flex; align-items: center; gap: var(--space-2-5); max-width: 420px; margin: var(--space-6) auto 0; padding: 0; list-style: none; }
-.dg-first__step { display: flex; align-items: center; gap: var(--space-2); }
-.dg-first__step:not(:last-child) { flex: 1; }
-.dg-first__marker { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-strong); transition: background-color var(--dur-slow) ease; }
-.dg-first__marker .dg-icon { width: 12px; height: 12px; }
-.dg-first__step.is-done .dg-first__marker { background: var(--color-primary); box-shadow: none; color: var(--color-on-primary); }
-.dg-first__step[aria-current="step"] .dg-first__marker { box-shadow: inset 0 0 0 1.5px var(--color-primary), 0 0 0 3px var(--color-primary-subtle); }
-.dg-first__pulse { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-primary); animation: dg-first-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-@keyframes dg-first-pulse { 50% { opacity: 0.5; } }
-.dg-first__label { color: var(--color-text-tertiary); font-size: 13.5px; white-space: nowrap; }
-.dg-first__step.is-done .dg-first__label { color: var(--color-text-secondary); }
-.dg-first__step[aria-current="step"] .dg-first__label { color: var(--color-text); font-weight: 500; }
-.dg-first__line { flex: 1; min-width: var(--space-3); height: 1px; background: var(--color-border-strong); }
-.dg-first__step.is-done .dg-first__line { background: var(--color-primary-muted); }
-.dg-first__note { display: flex; align-items: flex-start; gap: var(--space-2-5); width: fit-content; max-width: 100%; margin: 28px auto 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-primary-wash); color: var(--color-text-secondary); font-size: 13.5px; line-height: 1.375; text-align: left; }
-.dg-first__note .dg-icon { width: 18px; height: 18px; margin-top: 1px; color: var(--color-primary); }
-.dg-first__email { color: var(--color-text); font-weight: 500; }
-.dg-first__cta.dg-btn { height: 48px; margin-top: 28px; padding: 0 28px; font-size: var(--text-lg); }
-.dg-first__card .dg-error { margin-top: var(--space-2); }
-/* Narrow: only the current step keeps its label on screen; the others stay readable to screen readers */
-@container (max-width: 431px) {
-  .dg-first__step:not([aria-current]) .dg-first__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@container (min-width: 592px) {
-  .dg-first__h1 { font-size: 34px; }
-  .dg-first__card { margin-top: var(--space-10); padding: var(--space-8) var(--space-10) var(--space-10); }
-}`,
-      examples: [
-        {
-          name: "Fetching filings",
-          note: "The first stage. The links are faint while filings arrive.",
-          width: 760,
-          html: String.raw`<main class="dg-first">
-  <h1 class="dg-first__h1">Welcome to Datags</h1>
-  <section class="dg-first__card" data-stage="fetching" aria-labelledby="dg-ex-fa1-title">
-    <div class="dg-first__sphere" aria-hidden="true"></div>
-    <div class="dg-first__copy" aria-live="polite"><h2 class="dg-first__h2" id="dg-ex-fa1-title">Fetching your filings from MCA</h2><p class="dg-first__sub">A few minutes</p></div>
-    <ol class="dg-first__steps" aria-label="Progress">
-      <li class="dg-first__step" aria-current="step"><span class="dg-first__marker"><span class="dg-first__pulse" aria-hidden="true"></span></span><span class="dg-first__label">Fetching filings<span class="dg-sr-only"> (in progress)</span></span><span class="dg-first__line" aria-hidden="true"></span></li>
-      <li class="dg-first__step"><span class="dg-first__marker"></span><span class="dg-first__label">Analysing</span><span class="dg-first__line" aria-hidden="true"></span></li>
-      <li class="dg-first__step"><span class="dg-first__marker"></span><span class="dg-first__label">Ready</span></li>
-    </ol>
-    <p class="dg-first__note">{{icon:EnvelopeSimple}}<span>You can leave this page. We’ll email <span class="dg-first__email">aditiya@samparkisu.in</span> when it’s ready.</span></p>
-  </section>
-</main>`,
-        },
-        {
-          name: "Analysing, phone",
-          note: "Under 432px only the current step keeps its label on screen.",
-          width: 358,
-          html: String.raw`<main class="dg-first">
-  <h1 class="dg-first__h1">Welcome to Datags</h1>
-  <section class="dg-first__card" data-stage="analysing" aria-labelledby="dg-ex-fa2-title">
-    <div class="dg-first__sphere" aria-hidden="true"></div>
-    <div class="dg-first__copy" aria-live="polite"><h2 class="dg-first__h2" id="dg-ex-fa2-title">Analysing your filings</h2><p class="dg-first__sub">Scoring revenue and financial health against comparable companies</p></div>
-    <ol class="dg-first__steps" aria-label="Progress">
-      <li class="dg-first__step is-done"><span class="dg-first__marker">{{icon:Check:bold}}</span><span class="dg-first__label">Fetching filings<span class="dg-sr-only"> (done)</span></span><span class="dg-first__line" aria-hidden="true"></span></li>
-      <li class="dg-first__step" aria-current="step"><span class="dg-first__marker"><span class="dg-first__pulse" aria-hidden="true"></span></span><span class="dg-first__label">Analysing<span class="dg-sr-only"> (in progress)</span></span><span class="dg-first__line" aria-hidden="true"></span></li>
-      <li class="dg-first__step"><span class="dg-first__marker"></span><span class="dg-first__label">Ready</span></li>
-    </ol>
-    <p class="dg-first__note">{{icon:EnvelopeSimple}}<span>You can leave this page. We’ll email <span class="dg-first__email">aditiya@samparkisu.in</span> when it’s ready.</span></p>
-  </section>
-</main>`,
-        },
-        {
-          name: "Ready",
-          width: 760,
-          html: String.raw`<main class="dg-first">
-  <h1 class="dg-first__h1">Welcome to Datags</h1>
-  <section class="dg-first__card" data-stage="ready" aria-labelledby="dg-ex-fa3-title">
-    <div class="dg-first__sphere" aria-hidden="true"></div>
-    <div class="dg-first__copy" aria-live="polite"><h2 class="dg-first__h2" id="dg-ex-fa3-title">Your first assessment is ready</h2><p class="dg-first__sub">Built from your MCA filings, pitch deck and MIS</p></div>
-    <ol class="dg-first__steps" aria-label="Progress">
-      <li class="dg-first__step is-done"><span class="dg-first__marker">{{icon:Check:bold}}</span><span class="dg-first__label">Fetching filings<span class="dg-sr-only"> (done)</span></span><span class="dg-first__line" aria-hidden="true"></span></li>
-      <li class="dg-first__step is-done"><span class="dg-first__marker">{{icon:Check:bold}}</span><span class="dg-first__label">Analysing<span class="dg-sr-only"> (done)</span></span><span class="dg-first__line" aria-hidden="true"></span></li>
-      <li class="dg-first__step is-done"><span class="dg-first__marker">{{icon:Check:bold}}</span><span class="dg-first__label">Ready<span class="dg-sr-only"> (done)</span></span></li>
-    </ol>
-    <button class="dg-btn dg-btn--primary dg-first__cta" type="button">See where you stand</button>
-  </section>
-</main>`,
-        },
-        {
-          name: "Error",
-          note: "Not in the prototype yet. The sphere greys out and the stage stays where it stopped.",
-          width: 760,
-          html: String.raw`<main class="dg-first">
-  <h1 class="dg-first__h1">Welcome to Datags</h1>
-  <section class="dg-first__card" data-stage="error" aria-labelledby="dg-ex-fa4-title">
-    <div class="dg-first__sphere" aria-hidden="true"></div>
-    <div class="dg-error" role="alert">
-      <span class="dg-error__icon" aria-hidden="true">{{icon:WarningCircle}}</span>
-      <p class="dg-error__title" id="dg-ex-fa4-title">Couldn’t fetch your filings from MCA</p>
-      <p class="dg-error__body">MCA didn’t respond. We’ll try again in a few minutes and email aditiya@samparkisu.in when your assessment is ready.</p>
-      <div class="dg-error__action"><button class="dg-retry" type="button">{{icon:ArrowClockwise}}Try now</button></div>
-    </div>
-  </section>
-</main>`,
-        },
-      ],
-    },
+    firstAssessment,
     /* ------------------------------------------------------------------------------------------------ Login story */
     loginStory,
   ],

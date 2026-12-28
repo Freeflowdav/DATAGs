@@ -17,13 +17,12 @@
 */
 import { useState } from "react";
 import { ArrowDownIcon, ArrowUpIcon, CaretDownIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import type { ClaimAnalysisDTO, ClaimCheckDTO, ClaimTier, ClaimType, ClaimVerdict, CustomerBaseDTO, CustomerPoolDTO } from "@/data/mock/kpi-api";
 import { Pill } from "../primitives";
 import { EASE, useDrawn } from "../report/financial-gap/motion";
 import { revealFold } from "@/lib/report-folds";
-import { useV2 } from "@/lib/v2";
 import { PANEL, Tag } from "./chart-panels";
 import { claimRows, pop, type ClaimRow, type Outcome } from "./chart-utils";
 
@@ -234,7 +233,6 @@ function ClaimItem({ row, outcome, pools, drawn, instant, delay }: { row: ClaimR
   const { claim, primary, others } = row;
   const fitsElsewhere = outcome === "off" ? others.find((o) => o.verdict === "fits" && o.market) : undefined;
   const id = `claim-${claim.id}-more`;
-  const v2 = useV2();
   const more = (
     <div className="mt-3 rounded-[12px] bg-ink/[0.025] px-3.5 py-3">
       <q className="block text-[13px] leading-snug text-ink">{claim.quote}</q>
@@ -304,27 +302,10 @@ function ClaimItem({ row, outcome, pools, drawn, instant, delay }: { row: ClaimR
           <CaretDownIcon aria-hidden className={cn("size-3 transition-transform", open && "rotate-180")} />
         </button>
       </div>
-      {/* v2 (4.12): stays in the page while closed, so printing includes it. */}
-      {v2 ? (
-        <div id={id} hidden={!open}>
+      {/* Stays in the page while closed, so printing includes it. */}
+      <div id={id} hidden={!open}>
           {more}
         </div>
-      ) : (
-      <AnimatePresence initial={false}>
-        {open ? (
-          <motion.div
-            id={id}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: EASE }}
-            className="overflow-hidden"
-          >
-            {more}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-      )}
     </li>
   );
 }
@@ -445,7 +426,6 @@ export function ClaimsOverview({ analysis, bare }: {
     </span>
   );
   const blank = <span className="hidden sm:block" />;
-
 
   return (
     <section aria-labelledby="claims-overview-title" className={cn(!bare && PANEL, !bare && "px-4 pb-4 pt-4 sm:px-5")}>
