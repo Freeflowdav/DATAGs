@@ -79,6 +79,8 @@ import { ListPanel, PANEL, Tag } from "./chart-panels";
 import { pop } from "./chart-utils";
 import { chartTable, describeTrend, type ChartTable } from "./chart-a11y";
 import { TableIcon } from "@phosphor-icons/react";
+import { useNewLook } from "@/lib/new-look";
+import { TrendRibbon } from "@/components/new-look/trend-ribbon";
 
 export type ChartKind =
   | "bar"
@@ -603,6 +605,7 @@ export function MetricChart({
   const rows = useMemo(() => toTimeRows(metric.series), [metric.series]);
   const labels = useMemo(() => metric.series.map((p) => p.period), [metric.series]);
   const paints = usePaints();
+  const newLook = useNewLook();
   const aspect = ASPECT_V2;
   const plot = PLOT_V2;
   const margin = MARGIN_V2;
@@ -750,6 +753,44 @@ export function MetricChart({
           </BarChart>
         </Frame>
       </div>
+    );
+  }
+
+  // The new look draws every single-line trend as one ribbon, with the same target, expected path and key.
+  if (newLook && metric.series.length && spec.kind !== "ring") {
+    const forecast = metric.forecast ?? [];
+    const last = forecast[forecast.length - 1] ?? metric.series[metric.series.length - 1];
+    const loss = metric.series.some((p) => p.value < 0);
+    return (
+      <Frame
+        metric={metric}
+        interactive
+        range={`${metric.series[0].period} – ${last.period}`}
+        keys={
+          spec.kind === "projection" ? (
+            <>
+              <Key swatch="line">Actual</Key>
+              <Key swatch="projection">On-track path</Key>
+            </>
+          ) : loss ? (
+            <>
+              <Key swatch="line">Above zero</Key>
+              <Key swatch="line-coral">Below zero</Key>
+            </>
+          ) : spec.band ? (
+            <Key swatch="target">{spec.band.label}</Key>
+          ) : undefined
+        }
+      >
+        <TrendRibbon
+          name={metric.name}
+          series={metric.series}
+          forecast={spec.kind === "projection" ? forecast : undefined}
+          unit={metric.seriesUnit}
+          target={spec.band?.at}
+          description={describeTrend(metric, spec) ?? describe(metric)}
+        />
+      </Frame>
     );
   }
 
@@ -1027,7 +1068,7 @@ function SkillRow({ part, fit, open, onToggle, drawn, instant, delay }: { part: 
   const holders = fit.founders.map((f, i) => ({ f, months: part.months[i] })).filter((h) => h.months > 0);
   const none = holders.length === 0;
   return (
-    <li data-tour={none ? "no-founder" : undefined}>
+    <li>
       <button
         type="button"
         aria-expanded={open}
@@ -1259,7 +1300,7 @@ function CoverageChart({ metric, departments }: { metric: MetricDTO; departments
     <Frame metric={metric} interactive bare>
       <div ref={ref} className="flex flex-col gap-4">
         {empty.length ? (
-          <div data-tour="needs-someone">
+          <div>
             <ListPanel title="Needs someone" count={`${empty.length} of ${total}`} open>
               {empty.map((d) => (
                 <li key={d.id} className="grid items-baseline gap-x-4 gap-y-1.5 px-2 py-3 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
@@ -1331,7 +1372,7 @@ function FlowChart({ metric, flow }: { metric: MetricDTO; flow: TeamFlowDTO[] })
         </>
       }
     >
-      <div ref={ref} data-tour="who-left" className="pt-1">
+      <div ref={ref} className="pt-1">
         <div className="grid items-end gap-x-[3px] border-b border-ink/20 pb-[3px] sm:gap-x-1" style={grid}>
           {flow.map((f, qi) => (
             <div key={f.period} className="flex flex-col-reverse items-center gap-[2px]">

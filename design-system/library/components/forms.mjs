@@ -142,7 +142,7 @@ const composer = ({ id, value = "", placeholder = "Ask about your company…", t
         <input class="dg-sr-only" type="file" multiple aria-label="Attach files"${disabled ? " disabled" : ""}>
         {{icon:Plus}}
       </label>
-      <button class="dg-composer__model" type="button" aria-haspopup="menu" aria-expanded="false"${disabled ? " disabled" : ""}>{{icon:Robot}}<span class="dg-composer__model-name">Datags Analyst</span>{{icon:CaretDown}}</button>
+      <button class="dg-composer__model" type="button" aria-haspopup="menu" aria-expanded="false"${disabled ? " disabled" : ""}>{{icon:Robot}}<span class="dg-composer__model-name">Flowmate</span>{{icon:CaretDown}}</button>
       ${sendButton(disabled ? "disabled" : send)}
     </div>
     <div class="dg-composer__drop" aria-hidden="true">Drop files to attach</div>
@@ -903,7 +903,7 @@ ${uploadEmpty("mis")}
       source: "src/components/kokonutui/ai-prompt.tsx · src/components/datags/ask-datags.tsx",
       guidelines: [
         "One per screen, pinned to the bottom of Ask me, up to 760px wide. Suggestion chips sit above it.",
-        "Send fills in black only when there is text or a file. While Datags answers it turns into Stop, and Esc stops too.",
+        "Send fills in black only when there is text or a file. While Flowmate answers it turns into Stop, and Esc stops too.",
         "Enter sends and Shift+Enter adds a line. Typing / at the start opens the commands: Explain, Compare, Plan, Trend.",
         "The box grows with the text from 56px to 280px, then scrolls. Files can be attached, dropped or pasted.",
       ],

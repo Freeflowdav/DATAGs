@@ -26,6 +26,8 @@ import { KPIS, kpiLabel, metricPath, type Kpi } from "@/config/kpis";
 import { PAGE_FRAME } from "@/lib/page-frame";
 import { SampleDataLabel } from "@/components/datags/sample-data-label";
 import { HowWorkedOut } from "@/components/datags/how-worked-out";
+import { useNewLook } from "@/lib/new-look";
+import { ScoreMeter } from "@/components/new-look/score-meter";
 
 const RFH = KPIS[0] as Kpi;
 
@@ -115,7 +117,7 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
       <div className={cn(PAGE_FRAME, "flex h-[72px] items-center justify-between gap-4")}>
         <div className="flex min-w-0 items-center gap-3">
           {onOpenMenu ? (
-            <span data-tour="menu" className="lg:hidden">
+            <span className="lg:hidden">
               <IconButton label="Open navigation" onClick={onOpenMenu} className="glass-control" aria-haspopup="dialog">
                 <ListIcon className="size-[18px]" aria-hidden />
               </IconButton>
@@ -128,7 +130,7 @@ export function PageHeader({ onOpenMenu }: { onOpenMenu?: () => void }) {
           <span className="hidden md:block"><CinChip /></span>
           <SampleDataLabel />
         </div>
-        <div data-tour="alerts" className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <FilingCheckControl />
           <NotificationsMenu />
         </div>
@@ -302,9 +304,25 @@ export function SubmetricExtremes({ summary = rfhSummary() }: { summary?: ScoreS
   );
 }
 
-export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary }) {
+/** The new look's version of SubmetricExtremes: every scored measure, best first, in the colour of its band. */
+function MeasureMeter({ summary }: { summary: ScoreSummary }) {
+  const reduce = useReducedMotion();
+  if (summary.measures.length === 0) return null;
   return (
-    <Card data-tour="breakdown" className="@container p-6 sm:p-8" aria-labelledby="health-title">
+    <section aria-label="Scored measures" className="flex h-full flex-col gap-4">
+      <ScoreMeter measures={summary.measures.map((m) => ({ id: m.id, name: m.name, score: m.score, href: m.href, band: bandLabel(m.band), color: ZONE_COLOR[m.band] }))} />
+      <Button className="mt-auto self-start" onClick={() => scrollToMeasures(reduce)}>
+        View all metrics
+        <ArrowDownIcon className="size-3.5" aria-hidden />
+      </Button>
+    </section>
+  );
+}
+
+export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary }) {
+  const newLook = useNewLook();
+  return (
+    <Card className="@container p-6 sm:p-8" aria-labelledby="health-title">
       <CardTitle
         id="health-title"
         title="Score breakdown"
@@ -320,7 +338,7 @@ export function HealthCard({ summary = rfhSummary() }: { summary?: ScoreSummary 
         <ScoreDial score={summary.score} band={summary.band} />
         <BandLegend band={summary.band} />
         <div className="border-t border-line pt-6 @[36rem]:col-span-2 @[48rem]:col-span-1 @[48rem]:h-full @[48rem]:border-l @[48rem]:border-t-0 @[48rem]:pl-8 @[48rem]:pt-0 @[60rem]:pl-10">
-          <SubmetricExtremes summary={summary} />
+          {newLook ? <MeasureMeter summary={summary} /> : <SubmetricExtremes summary={summary} />}
         </div>
       </div>
 

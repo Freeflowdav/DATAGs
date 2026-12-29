@@ -1,5 +1,5 @@
 /*
-  Draws Dot's body with WebGL: an orb made of see-through half shells that turn around its centre, two looser outer
+  Draws Flowmate's body with WebGL: an orb made of see-through half shells that turn around its centre, two looser outer
   layers, and a pixel orbit that passes behind the orb and in front of it, below the eyes.
 
   It can also start as loose pixels (dot-assembly.ts) that take other shapes first. Once they have all flown home,
@@ -95,7 +95,7 @@ export interface OrbFrame {
   lift: number;
   solid: number;
   dark: boolean;
-  /** The pixel orbit. Too coarse to read on a small Dot. */
+  /** The pixel orbit. Too coarse to read on a small Flowmate. */
   ring: boolean;
 }
 
@@ -138,7 +138,7 @@ export function createOrb(canvas: HTMLCanvasElement, progress?: Progress): Orb |
       const even = (css: number) => Math.max(2, Math.round((css * ratio) / 2) * 2);
       const w = even(canvas.clientWidth);
       const h = even(canvas.clientHeight);
-      // Nothing to lay out while Dot is being taken off the page.
+      // Nothing to lay out while Flowmate is being taken off the page.
       if (!across || (w === width && h === height)) return;
       width = canvas.width = w;
       height = canvas.height = h;

@@ -35,7 +35,7 @@ const ANSWER = {
   fallback: chatAnswer(
     "I can answer questions about your Revenue &amp; Financial Health score, its metrics and how you compare with similar companies. Try asking why your score changed, or how to improve cash conversion.",
   ),
-  thinking: `<output class="dg-chat__thinking" aria-live="polite"><span class="dg-sr-only">Datags is answering</span><span class="dg-thinking" aria-hidden="true" data-dg-thinking="Reading your filings…|Checking the metrics…|Comparing with peers…">Reading your filings…</span></output>`,
+  thinking: `<output class="dg-chat__thinking" aria-live="polite"><span class="dg-sr-only">Flowmate is answering</span><span class="dg-thinking" aria-hidden="true" data-dg-thinking="Reading your filings…|Checking the metrics…|Comparing with peers…">Reading your filings…</span></output>`,
   stopped: `<p class="dg-chat__stopped">Stopped. Ask again or pick a suggestion.</p>`,
   failed: `<p class="dg-inline-error" role="alert">{{icon:WarningCircle}}<span class="dg-inline-error__text">I couldn’t answer that just now. Check your connection and try again.</span><button class="dg-inline-error__retry" type="button">Retry</button></p>`,
 };
@@ -336,7 +336,7 @@ export default {
   id: "report",
   name: "Report and chat",
   intro:
-    "Where Datags answers back: the Ask me conversation, the report's soft-glow charts, ranked actions, the data that would sharpen the read, the founder's documents and the score dial.",
+    "Where Flowmate answers back: the Ask me conversation, the report's soft-glow charts, ranked actions, the data that would sharpen the read, the founder's documents and the score dial.",
   components: [
     /* ======================================================================================================== */
     {
@@ -352,7 +352,7 @@ export default {
       ],
       a11y: [
         "An <ol aria-label=\"Conversation\"> with one <li> per question and answer.",
-        "The working line is a polite live region with a steady label (Datags is answering); the cycling words are aria-hidden.",
+        "The working line is a polite live region with a steady label (Flowmate is answering); the cycling words are aria-hidden.",
         "A failed answer is role=\"alert\" and its Retry is a real button.",
       ],
       stage: "canvas",

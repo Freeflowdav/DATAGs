@@ -73,6 +73,24 @@ button { font: inherit; }
 .p-nav a[aria-current="page"] { background: var(--p-card); color: var(--p-ink); font-weight: 500; box-shadow: inset 0 0 0 1px var(--p-rule), 0 1px 2px rgb(40 30 90 / 0.06); }
 .p-nav a small { color: var(--p-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 .p-nav a:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 1px; }
+.p-nav summary, .p-pages summary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; border-radius: 10px; color: var(--p-ink-2); font-size: 14px; cursor: pointer; list-style: none; }
+.p-nav summary::-webkit-details-marker, .p-pages summary::-webkit-details-marker { display: none; }
+.p-nav summary:hover { background: color-mix(in oklab, var(--p-ink) 5%, transparent); color: var(--p-ink); }
+.p-nav summary:focus-visible, .p-pages summary:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 1px; }
+.p-nav summary small, .p-pages summary small { margin-left: auto; color: var(--p-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.p-nav summary svg, .p-pages summary svg { flex: none; width: 12px; height: 12px; fill: var(--p-ink-3); transition: transform 160ms ease; }
+.p-nav details[open] > summary, .p-pages details[open] > summary { color: var(--p-ink); font-weight: 500; }
+.p-nav details[open] > summary svg, .p-pages details[open] > summary svg { transform: rotate(90deg); }
+.p-nav details ul { margin: 0 0 8px 16px; padding-left: 8px; border-left: 1px solid var(--p-rule); }
+.p-pages { border: 1px solid var(--p-rule); border-radius: 16px; background: var(--p-card); }
+.p-pages details + details { border-top: 1px solid var(--p-rule); }
+.p-pages summary { min-height: 52px; padding: 8px 20px; font-size: 15px; }
+.p-pages summary span { flex: none; }
+.p-pages summary code { overflow: hidden; min-width: 0; color: var(--p-ink-3); font-size: 12.5px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.p-pages ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 4px 20px 20px 40px; list-style: none; }
+.p-pages li a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--p-rule-2); border-radius: 10px; color: var(--p-ink); font-size: 14px; text-decoration: none; }
+.p-pages li a:hover { border-color: var(--p-ink-3); }
+.p-pages li a:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
 .p-nav .p-none { padding: 10px; color: var(--p-ink-3); font-size: 14px; }
 .p-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 8px 16px 0; padding: 4px; border-radius: 999px; background: color-mix(in oklab, var(--p-ink) 6%, transparent); }
 .p-theme button { min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--p-ink-2); font-size: 13px; font-weight: 500; cursor: pointer; }
@@ -367,8 +385,18 @@ const DARK = new Map([...(DATA.tokens.match(/\[data-theme="dark"\] \{([\s\S]*?)\
 const tokenGroup = (name) => TOKENS.find((g) => g.name.toLowerCase().startsWith(name.toLowerCase()));
 const allTokens = TOKENS.flatMap((g) => g.items.map((t) => ({ ...t, group: g.name })));
 
+/* ---------- Pages: a dropdown for each app page, with the components it uses ---------- */
+const PAGES = (DATA.pages || []).map((p) => ({ ...p, items: p.components.map((id) => byId.get(id)).filter(Boolean) }));
+const CARET = `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M181.7 133.7l-80 80a8 8 0 0 1-11.4-11.4L164.7 128 90.3 53.7a8 8 0 0 1 11.4-11.4l80 80a8 8 0 0 1 0 11.4z"/></svg>`;
+const pageCount = (p) => `<small aria-label="${p.items.length} components">${p.items.length}</small>`;
+const openPages = new Set();
+
 /* ---------- Navigation ---------- */
 const nav = $("#nav");
+nav.addEventListener("toggle", (e) => {
+  const id = e.target.dataset?.page;
+  if (id && !q.value.trim()) openPages[e.target.open ? "add" : "delete"](id);
+}, true);
 function renderNav(q = "") {
   const query = q.trim().toLowerCase();
   const hit = (...xs) => !query || xs.some((x) => String(x).toLowerCase().includes(query));
@@ -377,6 +405,10 @@ function renderNav(q = "") {
   const start = hit("getting started", "start", "how to use", "tokens");
   if (start || found.length) {
     html += `<h2>Library</h2><ul>${start ? `<li><a href="#start">Getting started</a></li>` : ""}${found.map((f) => `<li><a href="#${f.id}">${esc(f.name)}</a></li>`).join("")}</ul>`;
+  }
+  const pages = PAGES.filter((p) => hit(p.name, "pages"));
+  if (pages.length) {
+    html += `<h2>Pages</h2>${pages.map((p) => `<details data-page="${p.id}"${openPages.has(p.id) || (query && pages.length === 1) ? " open" : ""}><summary>${CARET}${esc(p.name)}${pageCount(p)}</summary><ul>${p.items.map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join("")}</ul></details>`).join("")}`;
   }
   for (const cat of DATA.categories) {
     const items = cat.components.filter((c) => hit(c.name, c.summary, cat.name, c.id, ...c.examples.map((e) => e.name)));
@@ -435,7 +467,10 @@ document.addEventListener("click", async (e) => {
     say("Copying was blocked here. Open the code and select it instead.");
   }
 });
-const jsName = (c) => "init" + c.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+// A published artifact runs in a sandboxed frame that blocks downloads, so there the script is copied instead.
+const FRAMED = window.self !== window.top;
+const motionScript = () => document.getElementById("datags-motion").textContent.trim();
+const jsName = (c) => "init" + c.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 const jsSnippet = (c) => `// ${c.name}: run once after the markup is on the page.\n${c.motion ? `// Load the animation first: <script src="datags-motion.js"><\/script>\n` : ""}function ${jsName(c)}(root = document) {\n${c.js.split("\n").map((l) => (l ? "  " + l : l)).join("\n")}\n}\n${jsName(c)}();`;
 const cssWithDeps = (c) => [c, ...depsOf(c)].map((x) => `/* ${x.name} */\n${x.css}`).join("\n\n");
 const bundleCss = () => [`@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");`, DATA.tokens.trim(), ...COMPONENTS.map((c) => `/* ${c.cat.name} · ${c.name} */\n${c.css}`)].join("\n\n") + "\n";
@@ -643,11 +678,16 @@ function renderStart() {
         <li>This copy was built on ${esc(DATA.built)}. Light is the default. For dark, put class="dark" on the html element; no component changes.</li>
       </ul></div>
     </div>
+    ${PAGES.length ? `<section class="p-cat" aria-labelledby="cat-pages">
+      <h2 class="p-h2" id="cat-pages" style="margin-bottom:0">Pages</h2>
+      <p>Open a page of the app to see the components it uses. The parts around every page are listed once, under Every page.</p>
+      <div class="p-pages">${PAGES.map((p) => `<details><summary>${CARET}<span>${esc(p.name)}</span><code>${esc(p.path)}</code>${pageCount(p)}</summary><ul>${p.items.map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join("")}</ul></details>`).join("")}</div>
+    </section>` : ""}
     ${DATA.categories.map((cat) => `
       <section class="p-cat" aria-labelledby="cat-${cat.id}">
         <h2 class="p-h2" id="cat-${cat.id}" style="margin-bottom:0">${esc(cat.name)}</h2>
         <p>${esc(cat.intro)}</p>
-        <div class="p-grid">${cat.components.map((c) => `<a class="p-tile" href="#${c.id}"><b>${esc(c.name)}</b><span>${esc(c.summary)}</span><small>${c.examples.length} states</small></a>`).join("")}</div>
+        <div class="p-grid">${cat.components.map((c) => `<a class="p-tile" href="#${c.id}"><b>${esc(c.name)}</b><span>${esc(c.summary)}</span><small>${c.examples.length} ${esc(c.unit)}</small></a>`).join("")}</div>
       </section>`).join("")}
     <section class="p-cat" aria-labelledby="cat-foundations">
       <h2 class="p-h2" id="cat-foundations" style="margin-bottom:0">Foundations</h2>
@@ -662,17 +702,17 @@ function renderComponent(c) {
     <p class="p-crumb"><a href="#start">Library</a> / ${esc(c.cat.name)}</p>
     <h1 class="p-h1">${esc(c.name)}</h1>
     <p class="p-lede">${esc(c.summary)}</p>
-    <p class="p-meta"><span>${c.examples.length} states</span>${c.source ? `<span>From the app: <code>${esc(c.source)}</code></span>` : ""}</p>
+    <p class="p-meta"><span>${c.examples.length} ${esc(c.unit)}</span>${c.source ? `<span>From the app: <code>${esc(c.source)}</code></span>` : ""}</p>
     <div class="p-actions">
       <button class="p-btn" type="button" data-clip="${clip(standaloneCss(c, analyse(c)), `${c.name} standalone CSS`)}">${ICON.copy}Copy standalone CSS</button>
       <button class="p-btn p-btn--ghost" type="button" data-clip="${clip(c.css, `${c.name} CSS`)}">${ICON.copy}Copy CSS only</button>
       ${c.js ? `<button class="p-btn p-btn--ghost" type="button" data-clip="${clip(jsSnippet(c), `${c.name} JS`)}">${ICON.copy}Copy JS</button>` : ""}
-      ${c.motion ? `<button class="p-btn p-btn--ghost" type="button" data-motion>${ICON.code}Download datags-motion.js</button>` : ""}
+      ${c.motion ? `<button class="p-btn p-btn--ghost" type="button" ${FRAMED ? `data-clip="${clip(motionScript(), "datags-motion.js")}">${ICON.copy}Copy` : `data-motion>${ICON.code}Download`} datags-motion.js</button>` : ""}
 
     </div>
     ${deps.length ? `<p class="p-deps">Also uses ${deps.map((d) => `<a href="#${d.id}">${esc(d.name)}</a>`).join(", ")}. Standalone CSS includes them and the tokens.</p>` : `<p class="p-deps">Needs only the tokens. Standalone CSS includes them.</p>`}
-    <nav class="p-jump" aria-label="On this page">${[["states", "States"], ["specs", "Specs"], ["palette", "Palette"], ["effects", "Gradients and effects"], ["icons", "Icons"], ["tokens", "Tokens"], ["code", "Code"]].map(([k, t]) => `<a href="#${k}-${c.id}" data-jump>${t}</a>`).join("")}</nav>
-    <h2 class="p-h2" id="states-${c.id}">States</h2>
+    <nav class="p-jump" aria-label="On this page">${[["states", c.unit === "cards" ? "Cards" : "States"], ["specs", "Specs"], ["palette", "Palette"], ["effects", "Gradients and effects"], ["icons", "Icons"], ["tokens", "Tokens"], ["code", "Code"]].map(([k, t]) => `<a href="#${k}-${c.id}" data-jump>${t}</a>`).join("")}</nav>
+    <h2 class="p-h2" id="states-${c.id}">${c.unit === "cards" ? "Cards" : "States"}</h2>
     <div class="p-states">${c.examples.map((ex, i) => `
       <article class="p-state${ex.width >= 420 ? " is-wide" : ""}" aria-label="${esc(ex.name)}">
         <div class="p-stage" data-stage="${esc(ex.stage || c.stage)}"><div class="p-box" data-i="${i}" style="${ex.width ? `max-width:${ex.width}px;` : ""}"></div></div>
@@ -708,7 +748,7 @@ function renderComponent(c) {
     }
   });
   view.querySelector("[data-motion]")?.addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([document.getElementById("datags-motion").textContent.trim()], { type: "text/javascript" }));
+    const url = URL.createObjectURL(new Blob([motionScript()], { type: "text/javascript" }));
     Object.assign(document.createElement("a"), { href: url, download: "datags-motion.js" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });

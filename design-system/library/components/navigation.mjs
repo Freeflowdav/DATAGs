@@ -189,7 +189,7 @@ function toc(prefix, active) {
 
 const modelTrigger = (attrs = "") => `<button class="dg-menu__trigger" type="button" aria-haspopup="menu"${attrs}>
     <span class="dg-menu__trigger-icon">{{icon:Robot}}</span>
-    <span class="dg-menu__value">Datags Analyst</span>
+    <span class="dg-menu__value">Flowmate</span>
     <span class="dg-menu__caret">{{icon:CaretDown}}</span>
   </button>`;
 const commandItem = (icon, name, desc, extra = "") => `
@@ -1625,7 +1625,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
     <div class="dg-menu__label" id="dg-ex-menu-open-label" aria-hidden="true">Model</div>
     <div class="dg-menu__item" role="menuitemradio" aria-checked="true" tabindex="-1">
       <span class="dg-menu__item-icon">{{icon:Robot}}</span>
-      <span class="dg-menu__item-text"><span class="dg-menu__item-name">Datags Analyst</span><span class="dg-menu__item-desc">Answers from your filings and scores</span></span>
+      <span class="dg-menu__item-text"><span class="dg-menu__item-name">Flowmate</span><span class="dg-menu__item-desc">Answers from your filings and scores</span></span>
       <span class="dg-menu__check">{{icon:Check}}</span>
     </div>
   </div>
@@ -1660,7 +1660,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
           width: 288,
           html: String.raw`<div class="dg-menu__item" role="menuitemradio" aria-checked="true" tabindex="-1">
   <span class="dg-menu__item-icon">{{icon:Robot}}</span>
-  <span class="dg-menu__item-text"><span class="dg-menu__item-name">Datags Analyst</span><span class="dg-menu__item-desc">Answers from your filings and scores</span></span>
+  <span class="dg-menu__item-text"><span class="dg-menu__item-name">Flowmate</span><span class="dg-menu__item-desc">Answers from your filings and scores</span></span>
   <span class="dg-menu__check">{{icon:Check}}</span>
 </div>`,
         },

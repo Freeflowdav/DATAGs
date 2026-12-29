@@ -10,6 +10,9 @@ import { COMING_SOON_KPIS, KPIS, kpiPath, type Kpi } from "@/config/kpis";
 import { FOUNDERS } from "@/data/mock/talent";
 import { CompanyMonogram } from "./company/monogram";
 import { startTour } from "@/lib/tour";
+import { useNewLook } from "@/lib/new-look";
+import { getKpiDetail } from "@/data/mock/kpi-api";
+import { KpiBranches } from "@/components/new-look/kpi-branches";
 
 import datagsLogo from "@/assets/datags-logo.png";
 import datagsLogoDark from "@/assets/datags-logo-dark.png";
@@ -247,6 +250,7 @@ function KpiGroup({
   onNavigate?: () => void;
 }) {
   const listId = `${idPrefix}-kpis`;
+  const newLook = useNewLook();
   const childActive = (kpi: Kpi) => pathname === kpiPath(kpi) || pathname.startsWith(`${kpiPath(kpi)}/`);
   const parentActive = KPIS.some((k) => k.enabled && childActive(k));
   const showList = expanded && groupOpen;
@@ -288,6 +292,18 @@ function KpiGroup({
             transition={DISCLOSE}
             className="overflow-hidden"
           >
+            {newLook ? (
+              <>
+                <KpiBranches
+                  kpis={KPIS.filter((k) => k.enabled).map((k) => {
+                    const headline = getKpiDetail(k.id)?.data.headline;
+                    return { id: k.id, name: k.name, to: kpiPath(k), active: childActive(k), score: headline?.value.display, change: headline?.change };
+                  })}
+                  onNavigate={onNavigate}
+                />
+                <MoreComing className="ml-9 px-2 py-1.5" />
+              </>
+            ) : (
             <ul className="ml-[21px] flex flex-col gap-1 border-l border-ink/[0.08] py-1 pl-2">
               {(KPIS.filter((k) => k.enabled)).map((kpi) => {
                 if (!kpi.enabled) {
@@ -309,6 +325,7 @@ function KpiGroup({
                   <MoreComing className="px-3 py-1.5" />
                 </li>
             </ul>
+            )}
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -429,7 +446,7 @@ function NavContent({
     <>
       {/* pt-1 leaves room above the Ask me pill for its selected halo, which this scrolling box would otherwise clip. */}
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-3 pt-1 [scrollbar-width:thin]">
-        <ul data-tour="nav" className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-1">
           {NAV.map((entry) => (
             <li key={entry.kind === "kpis" ? "kpis" : entry.key} className={entry.kind === "ask" ? "mb-1" : undefined}>
               {entry.kind === "ask" ? (

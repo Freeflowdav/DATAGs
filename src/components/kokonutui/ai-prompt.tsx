@@ -26,6 +26,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useAutoResizeTextarea } from "@/hooks/use-auto-resize-textarea";
 import { cn } from "@/lib/utils";
+import { PromptLight, SendGlyph } from "@/components/new-look/prompt-light";
 
 export interface PromptCommand {
   id: string;
@@ -95,6 +96,8 @@ interface AIPromptProps {
   hideSingleModel?: boolean;
   /** Extra classes for the box itself (DATAGS addition). */
   boxClassName?: string;
+  /** The new look (DATAGS addition): a light along the bottom edge while typing, in this #rrggbb colour. */
+  light?: string;
   className?: string;
 }
 
@@ -456,7 +459,9 @@ function SendButton({
   canSend,
   onSend,
   onStop,
+  star = false,
 }: {
+  star?: boolean;
   responding: boolean;
   canSend: boolean;
   onSend: () => void;
@@ -482,7 +487,10 @@ function SendButton({
       disabled={!(responding || canSend)}
       onClick={responding ? onStop : onSend}
       type="button"
+      data-star={star ? "send" : undefined}
     >
+      {star ? <span className="absolute inset-0 grid place-items-center"><SendGlyph busy={responding} /></span> : (
+        <>
       <span
         aria-hidden="true"
         className={cn(
@@ -501,6 +509,8 @@ function SendButton({
       >
         <span className="size-2.5 rounded-[2px] bg-current" />
       </span>
+        </>
+      )}
     </button>
   );
 }
@@ -748,6 +758,7 @@ export default function AI_Prompt({
   draft,
   hideSingleModel = false,
   boxClassName,
+  light,
 }: AIPromptProps) {
   const [value, setValue] = useState("");
   // DATAGS: copy an outside draft into the box while rendering, so it lands in one pass.
@@ -981,7 +992,7 @@ export default function AI_Prompt({
 
   return (
     <div className={cn("w-full max-w-lg py-4", className)}>
-      <div className="rounded-[26px] border border-white/90 bg-white/55 p-1.5 shadow-[0_1px_0_#fff_inset,0_18px_40px_-24px_rgb(85_70_224/0.35)] backdrop-blur-xl dark:bg-white/[0.04]">
+      <div className={light ? undefined : "rounded-[26px] border border-white/90 bg-white/55 p-1.5 shadow-[0_1px_0_#fff_inset,0_18px_40px_-24px_rgb(85_70_224/0.35)] backdrop-blur-xl dark:bg-white/[0.04]"}>
         {headerText && (
           <PromoHeader
             action={headerAction}
@@ -1000,6 +1011,7 @@ export default function AI_Prompt({
         )}
         {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: drop target for files; keyboard users have the attach button */}
         <div
+          data-star={light ? "box" : undefined}
           className={cn(
             "relative flex flex-col rounded-[20px] bg-white ring-1 ring-line dark:bg-zinc-900 dark:ring-white/10",
             boxClassName,
@@ -1027,6 +1039,7 @@ export default function AI_Prompt({
             addFiles(e.dataTransfer.files);
           }}
         >
+          {light ? <PromptLight text={value} accent={light} /> : null}
           <AnimatePresence initial={false}>
             {hasTray && (
               <motion.div
@@ -1124,6 +1137,7 @@ export default function AI_Prompt({
                 "has-focus-visible:ring-2 has-focus-visible:ring-action/50",
                 "transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
               )}
+              data-star={light ? "attach" : undefined}
               title="Attach files, or drop or paste them"
             >
               <input
@@ -1157,6 +1171,7 @@ export default function AI_Prompt({
             )}
             <div className="flex-1" />
             <SendButton
+              star={!!light}
               canSend={canSend}
               onSend={submit}
               onStop={stop}

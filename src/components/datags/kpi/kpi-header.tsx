@@ -1,3 +1,4 @@
+import { useNewLook } from "@/lib/new-look";
 import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -154,6 +155,7 @@ export function KpiHeader({
   const h = state === "empty" ? null : detail.headline;
   // A <dl> may hold a <div> around each dt/dd pair, but not a div inside a div, so the column padding moves
   // onto the pair's own div.
+  const newLook = useNewLook();
   const Col = ({ children }: { children: React.ReactElement<{ className?: string }> }) =>
     cloneElement(children, { className: "lg:pl-6" });
   return (
@@ -161,8 +163,8 @@ export function KpiHeader({
       {/* Aurora wash + light beams behind the title — decorative only. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(60%_90%_at_0%_0%,color-mix(in_oklab,var(--color-aura-violet)_75%,transparent),transparent_70%)]" />
-        {/* Talent Pool adds rose and peach on the far side, the start of its groups' colours. */}
-        {(kpi.id === "talent-pool") ? (
+        {/* Talent Pool adds rose and peach on the far side, the start of its groups' colours. Not in the new look. */}
+        {kpi.id === "talent-pool" && !newLook ? (
           <div className="absolute inset-0 bg-[radial-gradient(48%_85%_at_100%_0%,color-mix(in_oklab,var(--color-aura-rose)_50%,transparent),transparent_72%),radial-gradient(42%_70%_at_74%_0%,color-mix(in_oklab,var(--color-aura-peach)_38%,transparent),transparent_75%)]" />
         ) : null}
         <div className="beams absolute inset-x-0 top-0 h-[70%] opacity-70" />
@@ -202,7 +204,7 @@ export function KpiHeader({
           </div>
         </div>
       ) : (
-        <dl data-tour="kpi-figures" className="relative mt-7 grid gap-6 rounded-2xl border border-raise/90 bg-raise/75 p-5 shadow-[inset_0_1px_0_var(--color-raise)] backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
+        <dl className="relative mt-7 grid gap-6 rounded-2xl border border-raise/90 bg-raise/75 p-5 shadow-[inset_0_1px_0_var(--color-raise)] backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
           <HeadStat label="Score">
             <span className="inline-flex items-baseline gap-1">
               <span className="tabular text-[44px] leading-none tracking-[-0.03em] text-ink">{h.value.display}</span>

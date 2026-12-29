@@ -1,11 +1,11 @@
 /*
-  Dot's tour: whether the person has answered the offer (kept in this browser), what the tour is doing now, and a way
-  to start it from anywhere (the profile menu, or Dot on Ask me). The tour itself runs in the portal shell, because it
+  Flowmate's tour: whether the person has answered the offer (kept in this browser), what the tour is doing now, and a way
+  to start it from anywhere (the profile menu, or Flowmate on Ask me). The tour itself runs in the portal shell, because it
   goes from page to page (components/guide/guide-tour.tsx).
 */
 import { useSyncExternalStore } from "react";
 
-/** closed · offer: Dot asks whether to show the person around · stops: the tour is running */
+/** closed · offer: Flowmate asks whether to show the person around · stops: the tour is running */
 export type TourPhase = "closed" | "offer" | "stops";
 
 const KEY = "datags.tour";
@@ -31,7 +31,7 @@ export function startTour() {
   setPhase("stops");
 }
 
-/** Dot's question on the first visit. Does nothing if the tour is already running. */
+/** Flowmate's question on the first visit. Does nothing if the tour is already running. */
 export function offerTour() {
   if (phase === "closed") setPhase("offer");
 }

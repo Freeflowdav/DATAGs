@@ -1,0 +1,126 @@
+/*
+  The New look theme, from the React Bits Pro "Default" theming guide: one corner knob, one accent, neutral greys.
+  It applies only while <html> has the `new-look` class (src/lib/new-look.ts). Pages keep their token names, so this
+  file changes values, not components.
+
+  Kept on purpose: the KPI header gradient, the "Your next moves" gradient, the Ask me pill, the score dial, and every
+  chart and band colour.
+*/
+html.new-look {
+  /* Corners. Every rung is a fixed step from the knob, so nested corners stay concentric. */
+  --rb-radius: 10px;
+  --rb-r-xs: max(0px, calc(var(--rb-radius) - 6px));
+  --rb-r-sm: max(0px, calc(var(--rb-radius) - 4px));
+  --rb-r-md: max(0px, calc(var(--rb-radius) - 2px));
+  --rb-r-lg: var(--rb-radius);
+  --rb-r-xl: calc(var(--rb-radius) + min(2px, var(--rb-radius)));
+  --rb-r-2xl: calc(var(--rb-radius) + min(4px, var(--rb-radius)));
+  --rb-r-3xl: calc(var(--rb-radius) + min(6px, var(--rb-radius)));
+  --rb-r-4xl: calc(var(--rb-radius) + min(8px, var(--rb-radius)));
+  --rb-r-5xl: calc(var(--rb-radius) + min(12px, var(--rb-radius) * 2));
+
+  /* The accent is the DATAGs action violet, in both themes. */
+  --rb-accent: var(--color-action);
+  --rb-accent-fg: var(--color-on-action);
+
+  --radius-card: var(--rb-r-3xl);
+
+  --color-canvas: #f4f4f5;
+  --color-panel: #fafafa;
+  --color-surface: #ffffff;
+  --color-page: #fafafa;
+  --color-sunk: #f4f4f5;
+  --color-line: #e4e4e7;
+  --color-line-2: #d4d4d8;
+  --color-ink: #18181b;
+  --color-ink-2: #45454d;
+  --color-ink-3: #66666f;
+  --color-na: #66666f;
+
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04);
+  --shadow-float: 0 1px 2px rgb(24 24 27 / 0.06), 0 8px 24px -8px rgb(24 24 27 / 0.12);
+}
+html.new-look.dark {
+  --color-canvas: #101012;
+  --color-panel: #141416;
+  --color-surface: #19191b;
+  --color-raise: #27272a;
+  --color-page: #141416;
+  --color-sunk: #141416;
+  --color-line: #2a2a2d;
+  --color-line-2: #3f3f46;
+  --color-ink: #fafafa;
+  --color-ink-2: #c6c6cc;
+  --color-ink-3: #96969f;
+  --color-na: #96969f;
+  --color-on-ink: #18181b;
+}
+
+/* Corners written as fixed values in the components, moved onto the ladder. */
+html.new-look :is(.rounded-\[28px\], .rounded-\[24px\], .rounded-\[20px\]) { border-radius: var(--rb-r-3xl); }
+html.new-look :is(.rounded-\[16px\], .rounded-\[14px\], .rounded-2xl) { border-radius: var(--rb-r-xl); }
+html.new-look .rounded-xl { border-radius: var(--rb-r-lg); }
+html.new-look :is(.rounded-\[12px\], .rounded-\[10px\]):not(nav) { border-radius: var(--rb-r-md); }
+
+/* Buttons and links that were pills take the control corner. Switches, radios and the Ask me pill stay round. */
+html.new-look :is(button, a, label).rounded-full:not([role="switch"], [role="radio"], :has(.ask-pill), [data-tour="dot"]),
+html.new-look [data-chart-button] {
+  border-radius: var(--rb-r-md);
+}
+
+/* The primary action: one flat accent fill. */
+html.new-look :is(.btn-ink, .btn-ink-selected):not(:disabled) {
+  color: var(--rb-accent-fg);
+  background: var(--rb-accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+html.new-look .btn-ink:hover:not(:disabled) { background: color-mix(in oklab, var(--rb-accent) 90%, var(--color-ink)); }
+html.new-look .btn-ink:active:not(:disabled) { background: color-mix(in oklab, var(--rb-accent) 82%, var(--color-ink)); transform: scale(0.98); }
+
+/* The page header and its controls go flat: a hairline in place of frost and highlights. */
+html.new-look header.sticky { box-shadow: none; border-bottom-color: var(--color-line); }
+html.new-look .glass-control {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  box-shadow: none;
+}
+
+/* The Ask me box (PromptBar from React Bits): one solid field, square-cornered buttons, a light along its foot. */
+html.new-look [data-star="box"] {
+  isolation: isolate;
+  border-radius: var(--rb-r-5xl);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line), 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 16px -8px rgb(0 0 0 / 0.14);
+}
+html.new-look [data-star="box"]:has(textarea:focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--color-ink-3), 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 16px -8px rgb(0 0 0 / 0.14);
+}
+html.new-look [data-star="attach"],
+html.new-look [data-star="send"] {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--rb-r-xl) !important;
+}
+html.new-look [data-star="send"]:not(:disabled) {
+  background: var(--rb-accent);
+  color: var(--rb-accent-fg);
+}
+.star-light {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: 100px;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 340ms cubic-bezier(0.32, 0, 0.18, 1);
+}
+.star-light[data-on] { opacity: 1; }
+
+/* The phone's "On this page" bar matches the buttons. */
+html.new-look div.rounded-full:has(> div > #on-this-page-select) { border-radius: var(--rb-r-xl); }
+
+/* `nest` boxes have no box (see index.css), so their one hairline must end square. */
+html.new-look .nest { border-radius: 0; }

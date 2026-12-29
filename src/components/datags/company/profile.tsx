@@ -325,7 +325,7 @@ function Fact({ label, children, wide }: { label: string; children: React.ReactN
 
 function Facts() {
   return (
-    <dl data-tour="company-facts" className="grid grid-cols-2 gap-x-8 gap-y-6">
+    <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
       <Fact label="Location">
         <span className="inline-flex items-center gap-2">
           <IndiaFlag />

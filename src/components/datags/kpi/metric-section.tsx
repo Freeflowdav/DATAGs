@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { groupAccent, groupHue, type GroupAccent, type Hue } from "@/config/group-accents";
 import { ChangeIndicator, HealthBadge } from "./change";
 import { splitFigure } from "@/lib/figure";
+import { useNewLook } from "@/lib/new-look";
 import { MeasureCard } from "./compliance-records";
 import { MetricChart } from "./metric-chart";
 import { SourceTag } from "../report/financial-gap/shared";
@@ -223,7 +224,9 @@ export function MetricGroupSection({ kpi, group, startIndex }: { kpi: Kpi; group
   const id = `group-${group.id}`;
   const accent = groupAccent(group.id);
   const Icon = accent.icon;
-  const hue = groupHue(kpi.id, group.id);
+  // In the new look Talent Pool is as plain as the other KPIs: colour only in its charts.
+  const newLook = useNewLook();
+  const hue = newLook ? undefined : groupHue(kpi.id, group.id);
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <div id={id} tabIndex={-1} className="flex scroll-mt-[156px] items-center gap-3.5 pt-2 outline-none xl:scroll-mt-[104px]">

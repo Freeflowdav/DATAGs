@@ -16,6 +16,8 @@ import RegisterPage from "@/pages/RegisterPage";
 import { isSignedOut, useSignedOutRedirect } from "@/lib/session";
 import { GuideTour } from "@/components/guide/guide-tour";
 import HelpPage from "@/pages/HelpPage";
+import { NewLookSwitch } from "@/components/new-look/new-look-switch";
+import { useNewLookTheme } from "@/lib/new-look";
 
 /** The first focusable item on every portal page. Hidden until it has keyboard focus. */
 function SkipLink() {
@@ -39,6 +41,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   useSignedOutRedirect();
+  useNewLookTheme();
   // Logged out: every portal page goes back to registration until the person signs in again.
   if (isSignedOut()) return <Navigate to="/register" replace />;
   return (
@@ -58,6 +61,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </LayoutGroup>
       <MobileNavDrawer open={drawerOpen} onClose={closeDrawer} />
       <GuideTour />
+      <NewLookSwitch />
     </div>
     </MotionConfig>
   );

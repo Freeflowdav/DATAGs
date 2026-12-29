@@ -13,12 +13,12 @@ ${STAGES.map((label, i) => {
   return `        <li class="dg-first__step${done ? " is-done" : ""}"${now ? ` aria-current="step"` : ""}><span class="dg-first__marker" aria-hidden="true">{{icon:Check:bold}}<span class="dg-first__pulse"></span></span><span class="dg-first__label">${label}<span class="dg-sr-only">${done ? " (done)" : now ? " (in progress)" : ""}</span></span>${i < 2 ? `<span class="dg-first__line" aria-hidden="true"></span>` : ""}</li>`;
 }).join("\n")}
       </ol>`;
-const screen = (uid, stage, { play = false, error = "" } = {}) => `<main class="dg-first"${play ? ` data-play="loop"` : ""}>
+const screen = (uid, stage, { play = false, error = "", stars = false } = {}) => `<main class="dg-first${stars ? " dg-first--stars" : ""}"${play ? ` data-play="loop"` : ""}>
   <div class="dg-first__field" aria-hidden="true"></div>
   <h1 class="dg-first__h1">Welcome to Datags</h1>
   <div class="dg-first__frame">
-    <div class="dg-first__glow" aria-hidden="true"></div>
-    <section class="dg-first__card" data-stage="${stage}" aria-labelledby="dg-ex-${uid}-title">
+${stars ? "" : `    <div class="dg-first__glow" aria-hidden="true"></div>
+`}    <section class="dg-first__card" data-stage="${stage}" aria-labelledby="dg-ex-${uid}-title">
       <div class="dg-first__scene" aria-hidden="true"></div>
       ${error || `<div class="dg-first__copy" aria-live="polite"><h2 class="dg-first__h2" id="dg-ex-${uid}-title">${COPY[stage][0]}</h2><p class="dg-first__sub">${COPY[stage][1]}</p></div>
       ${steps(Object.keys(COPY).indexOf(stage))}
@@ -31,14 +31,15 @@ const screen = (uid, stage, { play = false, error = "" } = {}) => `<main class="
 export default {
   id: "first-assessment",
   name: "First assessment",
-  summary: "The screen straight after registration: particles build a globe, then a bar graph, then Dot, while the first assessment is prepared.",
+  summary: "The screen straight after registration: particles build a globe, then a bar graph, then Flowmate, while the first assessment is prepared.",
   motion: true,
   source: "src/components/datags/first-assessment.tsx (FirstAssessmentView) · src/components/guide/dot-assembly.ts",
   guidelines: [
-    "Three stages. Fetching filings: fine particles stream in from eight directions, just enough to build a globe. The streams then stop, the globe turns, and a faint band of light crosses it now and then. Analysing: the globe unrolls flat and every particle slides into a bar graph, with no score because there is none yet. Ready: everything spirals into the middle and becomes Dot, who says the assessment is ready.",
+    "Three stages. Fetching filings: fine particles stream in from eight directions, just enough to build a globe. The streams then stop, the globe turns, and a faint band of light crosses it now and then. Analysing: the globe unrolls flat and every particle slides into a bar graph, with no score because there is none yet. Ready: everything spirals into the middle and becomes Flowmate, who says the assessment is ready.",
     "The picture is the app's own animation from datags-motion.js, not a copy. Analysis animation has it on its own. Without the script the space stays empty and the words still work.",
     "In the prototype each stage lasts 6 seconds. With a backend, call setStage(1) and setStage(2) on the handle when the work is really done.",
-    "The words wait for Dot: the Ready text appears when Dot opens its eyes (onAwake). Ask me opens by itself 3.2 seconds later, counted only while the tab is in view.",
+    "The words wait for Flowmate: the Ready text appears when Flowmate opens its eyes (onAwake). Ask me opens by itself 3.2 seconds later, counted only while the tab is in view.",
+    "New look: add dg-first--stars. Slow stars drift across the whole page behind a plain card, and the shadow and characters go. Analysis background has the stars on their own.",
     "A violet and rose shadow drifts behind the card over 8 seconds each way. Behind that sits a very faint field of characters.",
     "data-play plays the stages and then sends dg-first-done from the screen, where a page opens Ask me. data-play=\"loop\" starts again instead, for demos like this one.",
     "The error state isn't in the prototype yet; it follows the shared one (dg-error with dg-retry).",
@@ -54,7 +55,10 @@ export default {
 .dg-first__frame { position: relative; isolation: isolate; width: 100%; max-width: 600px; margin: var(--space-6) auto 0; }
 /* The faint characters, fading out at the edges */
 .dg-first__field { position: absolute; inset: 0; opacity: 0.5; pointer-events: none; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent); mask-image: radial-gradient(closest-side, #000 35%, transparent); }
-/* The drifting shadow sits under the card's edge, so only its glow shows. Its pink and lilac are Dot's: no tokens. */
+/* New look: stars across the whole page, behind a plain card */
+.dg-first--stars { min-height: 800px; }
+.dg-first--stars .dg-first__field { opacity: 1; -webkit-mask-image: none; mask-image: none; }
+/* The drifting shadow sits under the card's edge, so only its glow shows. Its pink and lilac are Flowmate's: no tokens. */
 .dg-first__glow { position: absolute; inset: var(--space-6) 0 calc(-1 * var(--space-4)); overflow: hidden; border-radius: 36px; opacity: var(--glow-strength); filter: blur(28px); pointer-events: none; }
 .dg-first__glow::before { content: ""; position: absolute; inset: 0 -30%; background: linear-gradient(90deg, var(--color-primary), #ff9fcf, var(--color-primary), #b38cff, var(--color-primary)); animation: dg-first-drift 8s var(--ease-out) infinite alternate; }
 @keyframes dg-first-drift { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
@@ -65,7 +69,7 @@ export default {
 .dg-first__copy { margin-top: var(--space-5); }
 .dg-first__h2 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.5; letter-spacing: var(--tracking-tight); }
 .dg-first__sub { max-width: 40ch; margin: var(--space-1) auto 0; color: var(--color-text-tertiary); font-size: var(--text-base); line-height: 1.5; }
-/* Ready: Dot says it, in a speech bubble */
+/* Ready: Flowmate says it, in a speech bubble */
 .dg-first__card[data-stage="ready"] .dg-first__h2 { position: relative; width: fit-content; margin: calc(-1 * var(--space-10)) auto 0; padding: var(--space-2) var(--space-5); border-radius: 16px; background: var(--color-primary-wash); }
 .dg-first__card[data-stage="ready"] .dg-first__h2::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; border-top-left-radius: 3px; background: inherit; transform: translateX(-50%) rotate(45deg); }
 .dg-first__card[data-stage="ready"] .dg-first__sub { margin-top: var(--space-4); }
@@ -113,7 +117,7 @@ const COPY = [
   ["Your assessment is ready", "Built from your MCA filings, pitch deck and MIS"],
 ];
 const STAGE_MS = 6000; // how long each stage lasts in the prototype
-const HOLD_MS = 3200; // how long Dot's message stays up
+const HOLD_MS = 3200; // how long Flowmate's message stays up
 root.querySelectorAll(".dg-first").forEach((screen) => {
   if (screen.dataset.ready) return;
   screen.dataset.ready = "true";
@@ -136,7 +140,7 @@ root.querySelectorAll(".dg-first").forEach((screen) => {
       step.querySelector(".dg-sr-only").textContent = done ? " (done)" : now ? " (in progress)" : "";
     });
   };
-  // Dot is there: say so, wait while the tab is in view, then move on.
+  // Flowmate is there: say so, wait while the tab is in view, then move on.
   const awake = () => {
     if (!playing) return;
     say(2);
@@ -171,16 +175,17 @@ root.querySelectorAll(".dg-first").forEach((screen) => {
     view.disconnect();
     if (motion) {
       picture = motion.firstAssessment(screen.querySelector(".dg-first__scene"), { stage: playing ? 0 : start, onAwake: awake });
-      motion.asciiField(screen.querySelector(".dg-first__field"));
+      motion[screen.classList.contains("dg-first--stars") ? "starField" : "asciiField"](screen.querySelector(".dg-first__field"));
     }
     if (playing) play();
   }, { threshold: 0.25 }).observe(card);
 });`,
   examples: [
+    { name: "Playing, New look", note: "The page while the first assessment loads: stars drift behind the card through all three stages, then it starts again.", width: 1040, html: screen("fa5", "fetching", { play: true, stars: true }) },
     { name: "Playing", note: "All three stages, as after registration, then again from the start.", width: 760, html: screen("fa0", "fetching", { play: true }) },
     { name: "Fetching filings", note: "Particles arrive from eight directions, build the globe and stop. It turns, and a faint band of light crosses it.", width: 760, html: screen("fa1", "fetching") },
     { name: "Analysing, phone", note: "The globe unrolls and its particles become a bar graph. On narrow screens each label sits under its circle.", width: 390, html: screen("fa2", "analysing") },
-    { name: "Ready", note: "The bars spiral in and become Dot.", width: 760, html: screen("fa3", "ready") },
+    { name: "Ready", note: "The bars spiral in and become Flowmate.", width: 760, html: screen("fa3", "ready") },
     {
       name: "Error",
       note: "Not in the prototype yet. The picture greys out.",

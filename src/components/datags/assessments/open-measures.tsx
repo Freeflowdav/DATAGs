@@ -23,7 +23,7 @@ export function OpenMeasures({ items }: { items: { metricId: string; name: strin
   return (
     <Popover.Root>
       <Popover.Trigger
-        data-tour="runs-open"
+       
         className="group flex min-h-14 w-full items-center gap-3 rounded-[16px] border border-line-2 bg-surface px-6 py-3 text-left transition-colors duration-150 hover:border-ink/30 data-popup-open:border-ink/30"
       >
         <WarningCircleIcon aria-hidden className="size-[18px] shrink-0 text-warn" />

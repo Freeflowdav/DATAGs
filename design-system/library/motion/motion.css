@@ -4,6 +4,7 @@
 @source "../../../src/components/register/login-story.tsx";
 @source "../../../src/components/guide/guide-avatar.tsx";
 @import "../../../src/components/GradientASCII.css";
+@import "../../../src/components/new-look/galaxy.css";
 
 @theme {
   --font-sans: "Figtree", ui-sans-serif, system-ui, "Segoe UI", sans-serif;

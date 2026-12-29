@@ -110,7 +110,7 @@ export default function AssessmentHistory() {
       </Reveal>
 
       <Reveal i={2}>
-        <section aria-labelledby="runs-title" data-tour="runs-list">
+        <section aria-labelledby="runs-title">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-baseline gap-3">
               <h2 id="runs-title" className="text-[22px] font-medium tracking-[-0.02em] text-ink">Runs</h2>

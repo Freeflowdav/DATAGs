@@ -1,11 +1,11 @@
 /*
-  The pixels that become Dot while the first assessment is prepared. One set of pixels takes three shapes:
+  The pixels that become Flowmate while the first assessment is prepared. One set of pixels takes three shapes:
 
     0 fetching    they stream in from eight places around the card and settle into a turning globe. There are just enough
                   to fill it, so the streams run dry; then it turns, and a faint band of light passes over it now and then
     1 analysing   the globe stops, unrolls flat like a map, and every pixel slides into the bar in front of it: seven
                   bars, each rising and falling on its own, because there is no score to show yet
-    2 ready       everything spirals into the middle and lands on Dot's own pixel grid
+    2 ready       everything spirals into the middle and lands on Flowmate's own pixel grid
 
   Each change waits for the one before it to finish. Distances are in orb radii from the middle of the canvas, y up.
 */
@@ -157,7 +157,7 @@ uniform vec4 uStep;   // how far the pixels have arrived, become the bars, gone 
 uniform float uTime;
 uniform float uSpin;
 uniform float uPx;    // one CSS pixel, device pixels
-in vec3 home;    // its square on Dot's grid, counted from the centre; then how far out that is
+in vec3 home;    // its square on Flowmate's grid, counted from the centre; then how far out that is
 in vec3 globe;   // its longitude and latitude, then 1 on land
 in vec4 bar;     // its place on the bar graph: x, how far up, which bar, how long it waits
 in vec4 path;    // where it comes in; hue; a number of its own
@@ -208,7 +208,7 @@ void main() {
   col = mix(col, uDark > 0.5 ? vec3(1.0) : ROSE, 0.55 * glint);
   col = mix(col, mix(high, low, path.z), 0.6 * (1.0 - in1));
 
-  // Everything spirals into the middle and lands on Dot's grid.
+  // Everything spirals into the middle and lands on Flowmate's grid.
   vec2 place = home.xy * uPitch / uRadius;
   float leaving = share(uStep.z, 0.7 * home.z + 0.3 * own, 0.8);
   float in3 = ease(leaving);

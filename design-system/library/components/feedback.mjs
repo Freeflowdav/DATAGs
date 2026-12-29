@@ -1203,7 +1203,7 @@ export default {
         "For data with a known shape, a skeleton is better. Thinking text is for answers and charts in progress.",
       ],
       a11y: [
-        "role=\"status\" with one steady, visually hidden label (Datags is answering); the changing words are aria-hidden.",
+        "role=\"status\" with one steady, visually hidden label (Flowmate is answering); the changing words are aria-hidden.",
         "When the text itself is the status, as over a chart, leave it visible to screen readers.",
       ],
       stage: "surface",
@@ -1263,7 +1263,7 @@ export default {
           note: "Cycles through three lines while an answer loads.",
           width: 320,
           html: String.raw`<p class="dg-thinking" role="status" data-lines="Reading your filings…|Checking the metrics…|Comparing with peers…">
-  <span class="dg-sr-only">Datags is answering</span>
+  <span class="dg-sr-only">Flowmate is answering</span>
   <span class="dg-thinking__text" aria-hidden="true">Reading your filings…</span>
 </p>`,
         },
@@ -1271,7 +1271,7 @@ export default {
           name: "One line",
           width: 320,
           html: String.raw`<p class="dg-thinking" role="status">
-  <span class="dg-sr-only">Datags is answering</span>
+  <span class="dg-sr-only">Flowmate is answering</span>
   <span class="dg-thinking__text" aria-hidden="true">Reading your filings…</span>
 </p>`,
         },
@@ -1288,7 +1288,7 @@ export default {
           note: "Out of view, or with reduced motion: plain grey text.",
           width: 320,
           html: String.raw`<p class="dg-thinking dg-thinking--paused" role="status">
-  <span class="dg-sr-only">Datags is answering</span>
+  <span class="dg-sr-only">Flowmate is answering</span>
   <span class="dg-thinking__text" aria-hidden="true">Checking the metrics…</span>
 </p>`,
         },
@@ -1297,7 +1297,7 @@ export default {
           width: 380,
           html: String.raw`<div style="max-width:92%;padding:12px 16px;border:1px solid var(--color-border);border-radius:20px 20px 20px 6px;background:var(--color-bg-surface)">
   <p class="dg-thinking" role="status" data-lines="Reading your filings…|Checking the metrics…|Comparing with peers…">
-    <span class="dg-sr-only">Datags is answering</span>
+    <span class="dg-sr-only">Flowmate is answering</span>
     <span class="dg-thinking__text" aria-hidden="true">Reading your filings…</span>
   </p>
 </div>`,

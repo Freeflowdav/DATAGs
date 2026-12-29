@@ -276,6 +276,18 @@
   --glass-control-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
+/* The New look: a theme scope. Put it on a card, or once on <html>. Token names stay the same. */
+.dg-new-look {
+  --radius-2xl: 16px; --radius-xl: 12px; --radius-lg: 10px; --radius-md: 8px;
+  --color-bg-canvas: #f4f4f5; --color-bg-sunken: #f4f4f5; --color-border: #e4e4e7; --color-border-strong: #d4d4d8;
+  --color-text: #18181b; --color-text-secondary: #45454d; --color-text-tertiary: #66666f;
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04);
+}
+:is(.dark, [data-theme="dark"]) .dg-new-look, :is(.dark, [data-theme="dark"]).dg-new-look {
+  --color-bg-canvas: #101012; --color-bg-surface: #19191b; --color-bg-sunken: #141416; --color-border: #2a2a2d; --color-border-strong: #3f3f46;
+  --color-text: #fafafa; --color-text-secondary: #c6c6cc; --color-text-tertiary: #96969f;
+}
+
 /* A picture for each theme, such as the logo: put both in the markup */
 .dg-on-dark { display: none !important; }
 :is(.dark, [data-theme="dark"]) .dg-on-light { display: none !important; }

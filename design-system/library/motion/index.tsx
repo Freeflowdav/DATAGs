@@ -3,8 +3,9 @@
   library plays the same code as the app and picks up its changes on the next build.
 
     DatagsMotion.loginStory(el)                          the panel beside the sign-in form
-    DatagsMotion.firstAssessment(el, { stage, onAwake })  the pixels: 0 globe, 1 bar graph, 2 Dot
+    DatagsMotion.firstAssessment(el, { stage, onAwake })  the pixels: 0 globe, 1 bar graph, 2 Flowmate
     DatagsMotion.asciiField(el)                          the faint characters behind the first assessment card
+    DatagsMotion.starField(el)                           the New look's stars, across the whole first assessment page
 
   Each draws inside a shadow root on `el`, so its styles stay out of the page and whatever `el` holds shows until the
   script runs. Each returns a handle with stop(), and stops by itself once `el` leaves the page.
@@ -16,6 +17,7 @@ import { LoginStory } from "@/components/register/login-story";
 import { GuideAvatar } from "@/components/guide/guide-avatar";
 import { useDarkTheme } from "@/lib/theme";
 import GradientASCII from "@/components/GradientASCII";
+import Galaxy from "@/components/new-look/galaxy";
 import css from "./motion.css?inline";
 
 type Stage = 0 | 1 | 2;
@@ -114,5 +116,29 @@ function Field() {
 export function asciiField(el: HTMLElement) {
   const { render, stop } = mount(el);
   render(<Field />);
+  return { stop };
+}
+
+/* The New look's stars: the same settings as the app's first assessment screen. */
+function Stars() {
+  const dark = useDarkTheme();
+  return (
+    <Galaxy
+      transparent
+      lightMode={!dark}
+      starColors={dark ? ["#8e83ff", "#cbc3ff", "#ffb0d3", "#ffc9a3"] : ["#5546e0", "#7a5cff", "#d6437f", "#e07a3f"]}
+      density={1.2}
+      glowIntensity={0.4}
+      starSpeed={0.4}
+      rotationSpeed={0.04}
+      mouseRepulsion={false}
+      clickWarp={false}
+    />
+  );
+}
+
+export function starField(el: HTMLElement) {
+  const { render, stop } = mount(el);
+  render(<Stars />);
   return { stop };
 }

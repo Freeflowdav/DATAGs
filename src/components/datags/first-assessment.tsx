@@ -4,8 +4,8 @@
   One card in the middle of the page: the animation; the stage in words; three steps (Fetching filings, Analysing,
   Ready); and the promise that the founder can leave and will get an email.
 
-  Pixels come in from all around the card and build a globe, stop, and unroll into a bar graph, then Dot, the guide
-  (guide/dot-assembly.ts). The card has a soft gradient shadow that drifts behind it. Dot says the assessment is ready,
+  Pixels come in from all around the card and build a globe, stop, and unroll into a bar graph, then Flowmate, the guide
+  (guide/dot-assembly.ts). The card has a soft gradient shadow that drifts behind it. Flowmate says the assessment is ready,
   and after a moment the page opens by itself. That moment only counts while the tab is in view, so nobody misses it.
 */
 import { useEffect, useState } from "react";
@@ -17,6 +17,8 @@ import type { FirstAssessment } from "@/lib/first-assessment";
 import { GuideAvatar } from "@/components/guide/guide-avatar";
 import { useDarkTheme } from "@/lib/theme";
 import GradientASCII from "@/components/GradientASCII";
+import Galaxy from "@/components/new-look/galaxy";
+import { useNewLook } from "@/lib/new-look";
 
 const STAGES = ["Fetching filings", "Analysing", "Ready"] as const;
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -24,13 +26,17 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const ASCII_LIGHT = ["#5546e0", "#ffffff", "#cbc3ff", "#ffc8e4"];
 const ASCII_DARK = ["#8e83ff", "#0e0d12", "#3b3172", "#4a2341"];
 
+/* The new look's stars: violet, rose and peach. Deeper in light, paler in dark. */
+const STARS_LIGHT = ["#5546e0", "#7a5cff", "#d6437f", "#e07a3f"];
+const STARS_DARK = ["#8e83ff", "#cbc3ff", "#ffb0d3", "#ffc9a3"];
+
 const COPY = [
   { title: "Fetching your filings from MCA", sub: "A few minutes" },
   { title: "Analysing your filings", sub: "Scoring revenue and financial health against comparable companies" },
   { title: "Your first assessment is ready", sub: "Built from your MCA filings, pitch deck and MIS" },
 ] as const;
 
-/** How long Dot's message stays up before Ask me opens. */
+/** How long Flowmate's message stays up before Ask me opens. */
 const HOLD_MS = 3200;
 
 /* ---------- the card ---------- */
@@ -45,7 +51,7 @@ function Heading({ className }: { className?: string }) {
   return <h1 className={cn("text-[28px] font-medium tracking-[-0.03em] text-ink sm:text-[34px]", className)}>Welcome to Datags</h1>;
 }
 
-/** The stage in words. `spoken` puts the title in Dot's speech bubble. */
+/** The stage in words. `spoken` puts the title in Flowmate's speech bubble. */
 function StageText({ stage, title, sub, spoken = false }: { stage: number; title: string; sub: string; spoken?: boolean }) {
   const reduce = useReducedMotion();
   return (
@@ -111,9 +117,10 @@ function EmailNote({ email }: { email: string }) {
 export function FirstAssessmentView({ record, stage, onOpen }: ViewProps) {
   const reduce = useReducedMotion();
   const dark = useDarkTheme();
+  const newLook = useNewLook();
   const [awake, setAwake] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  // The words wait for Dot: the assessment is announced once Dot is there to say it.
+  // The words wait for Flowmate: the assessment is announced once Flowmate is there to say it.
   const shown = stage === 2 && !awake ? 1 : stage;
 
   useEffect(() => {
@@ -142,10 +149,17 @@ export function FirstAssessmentView({ record, stage, onOpen }: ViewProps) {
       }}
       className="relative isolate -mt-[73px] min-h-dvh w-full overflow-hidden lg:min-h-[calc(100dvh-26px)] lg:rounded-[31px]"
     >
+      {/* New look: stars across the whole page, behind the plain card. */}
+      {newLook ? (
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <Galaxy transparent lightMode={!dark} starColors={dark ? STARS_DARK : STARS_LIGHT} density={1.2} glowIntensity={0.4} starSpeed={0.4} rotationSpeed={0.04} mouseRepulsion={false} clickWarp={false} />
+        </div>
+      ) : null}
       <PageContainer className="flex flex-col pb-16 pt-[89px] sm:pt-[97px]">
         <Heading />
         <div className="relative isolate mx-auto mt-6 w-full max-w-[600px] sm:mt-10">
           {/* A very faint ASCII field behind the card, fading out at its edges. */}
+          {newLook ? null : (
           <div aria-hidden className="pointer-events-none absolute -inset-x-[40vw] -inset-y-32 -z-10 opacity-50 [mask-image:radial-gradient(closest-side,#000_35%,transparent)]">
             <GradientASCII
               colors={dark ? ASCII_DARK : ASCII_LIGHT}
@@ -164,7 +178,9 @@ export function FirstAssessmentView({ record, stage, onOpen }: ViewProps) {
               intro
             />
           </div>
+          )}
           {/* A gradient shadow behind the card that drifts side to side. It sits under the card's edge, so only its glow shows. */}
+          {newLook ? null : (
           <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-4 top-6 overflow-hidden rounded-[36px] opacity-60 blur-[28px] dark:opacity-40">
             <motion.div
               className="absolute inset-y-0 left-[-30%] right-[-30%] bg-[linear-gradient(90deg,var(--color-data),#ff9fcf,var(--color-data),#b38cff,var(--color-data))]"
@@ -172,6 +188,7 @@ export function FirstAssessmentView({ record, stage, onOpen }: ViewProps) {
               transition={{ duration: 8, repeat: Infinity, repeatType: "mirror", ease: EASE }}
             />
           </div>
+          )}
           <section aria-labelledby="first-title" className="card relative px-6 pb-8 text-center sm:px-10 sm:pb-10">
             {/* The full width of the card, so the pixels can come in from its sides. */}
             <div className="-mx-6 grid h-[292px] place-items-center overflow-hidden rounded-t-[inherit] [container-type:size] sm:-mx-10">

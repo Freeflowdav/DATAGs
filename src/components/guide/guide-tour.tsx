@@ -1,15 +1,15 @@
 /*
-  Dot's tour of the portal. It runs in the shell and goes from page to page; tour-stops.ts holds what it says.
+  Flowmate's tour of the portal. It runs in the shell and goes from page to page; tour-stops.ts holds what it says.
 
-    offer   Once, on the first visit to Ask me: the page goes grey and Dot asks whether to show the person around
+    offer   Once, on the first visit to Ask me: the page goes grey and Flowmate asks whether to show the person around
             (dot-welcome.tsx).
-    stops   Dot leaves the greeting for a card that opens the page, brings the thing it describes into view and lights
-            it. Dot sits half in the card and half out, and the card's edge wraps around it. The rest of the page dims
+    stops   One for each page. Flowmate leaves the greeting for a card that opens the page, says in a line what it is for
+            and lights the top of it. Flowmate sits half in the card and half out, and the card's edge wraps around it. The rest of the page dims
             and can't be clicked. Back and Next, the arrow keys, the page steps to jump ahead, and Escape or Skip to
             leave, which stays on the page being shown.
 
   Something too tall to fit beside the card is lit from its top down to the card. A stop whose target isn't on its page
-  is passed over. Dot in the greeting, and "Take the tour" in the profile menu, start the tour again.
+  is passed over. Flowmate in the greeting, and "Take the tour" in the profile menu, start the tour again.
 */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -19,21 +19,23 @@ import { cn } from "@/lib/utils";
 import { closeTour, offerTour, startTour, tourAnswered, useTourPhase, withdrawOffer } from "@/lib/tour";
 import { DotWelcome } from "./dot-welcome";
 import { GuideAvatar } from "./guide-avatar";
-import { CHAPTERS, STOPS, type Side } from "./tour-stops";
+import { STOPS } from "./tour-stops";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 /** Space around the ring, between the ring and the card, and at the screen edge. */
 const PAD = 8;
 const GAP = 12;
 const EDGE = 16;
-/** How far the part of the card that wraps around Dot stands above its top edge. */
+/** Where the card goes: under what is lit, or beside it when that is too tall. */
+const SIDES = ["below", "left"] as const;
+/** How far the part of the card that wraps around Flowmate stands above its top edge. */
 const DOT = 48;
 
-/* The wrap, in pixels from the middle of Dot, which lies on the card's top edge: a half circle that leaves 8px around
-   a 72px Dot, running into the edge through a small curve on each side. */
+/* The wrap, in pixels from the middle of Flowmate, which lies on the card's top edge: a half circle that leaves 8px around
+   a 72px Flowmate, running into the edge through a small curve on each side. */
 const WRAP = 44;
 const BEND = 10;
-/** Dot's middle from the card's left side: clear of the rounded corner. */
+/** Flowmate's middle from the card's left side: clear of the rounded corner. */
 const DOT_X = 76;
 const FOOT = Math.sqrt(WRAP * WRAP + 2 * WRAP * BEND);
 const SHARE = WRAP / (WRAP + BEND);
@@ -41,12 +43,10 @@ const OUTLINE = `M${-FOOT} 0A${BEND} ${BEND} 0 0 0 ${-FOOT * SHARE} ${-BEND * SH
 
 type Box = { x: number; y: number; w: number; h: number };
 
-function visible(selectors: string[]): HTMLElement | null {
-  for (const selector of selectors) {
-    for (const el of document.querySelectorAll<HTMLElement>(selector)) {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) return el;
-    }
+function visible(selector: string): HTMLElement | null {
+  for (const el of document.querySelectorAll<HTMLElement>(selector)) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return el;
   }
   return null;
 }
@@ -56,29 +56,21 @@ function boxOf(el: HTMLElement): Box {
   return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
 }
 
-/** Where a target's top goes when the page scrolls to it: under the top bar, and under whatever sticks below it (the KPI
-    tabs on Metrics; "On this page" on narrower KPI and Report pages). */
-const readingLine = (path: string) => ((window.innerWidth < 1280 || path === "/metrics") && /^\/(kpi|report|metrics)/.test(path) ? 152 : 96);
-
-/** The first side with room for the card and Dot. With no room on any, the card goes to the foot of the screen and the
+/** The first side with room for the card and Flowmate. With no room on any, the card goes to the foot of the screen and the
     light stops above it. */
-function place(target: Box, card: { w: number; h: number }, sides: Side[]): { target: Box; at: { x: number; y: number } } {
+function place(target: Box, card: { w: number; h: number }): { target: Box; at: { x: number; y: number } } {
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
   const off = PAD + GAP;
   const middle = target.x + target.w / 2 - card.w / 2;
   let at = { x: 0, y: 0 };
   let roomy = false;
-  for (const side of sides) {
+  for (const side of SIDES) {
     at =
-      side === "right"
-        ? { x: target.x + target.w + off, y: target.y + target.h / 2 - card.h / 2 }
-        : side === "above"
-          ? { x: middle, y: target.y - off - card.h }
-          : side === "left"
-            ? { x: target.x - off - card.w, y: (Math.max(target.y, 0) + Math.min(target.y + target.h, vh)) / 2 - card.h / 2 }
-            : { x: middle, y: target.y + target.h + off + DOT };
-    const fits = side === "right" ? at.x + card.w <= vw - EDGE : side === "left" ? at.x >= EDGE : at.y - DOT >= EDGE && at.y + card.h <= vh - EDGE;
+      side === "left"
+        ? { x: target.x - off - card.w, y: (Math.max(target.y, 0) + Math.min(target.y + target.h, vh)) / 2 - card.h / 2 }
+        : { x: middle, y: target.y + target.h + off + DOT };
+    const fits = side === "left" ? at.x >= EDGE : at.y - DOT >= EDGE && at.y + card.h <= vh - EDGE;
     if (fits) {
       roomy = true;
       break;
@@ -96,7 +88,7 @@ export function TourOffer() {
     if (tourAnswered()) return;
     const t = window.setTimeout(() => {
       const typing = document.querySelector<HTMLTextAreaElement>('[data-tour="composer"] textarea')?.value;
-      if (!typing && visible(['[data-tour="dot"]'])) offerTour();
+      if (!typing && visible('[data-tour="dot"]')) offerTour();
     }, 700);
     return () => {
       window.clearTimeout(t);
@@ -150,12 +142,12 @@ export function GuideTour() {
   useEffect(() => {
     if (!stop) return;
     if (pathname !== stop.path) {
-      if (arrived.current === stop.id) return skip();
+      if (arrived.current === stop.path) return skip();
       setSpot((s) => (s ? { ...s, target: null } : s));
       navigate(stop.path);
       return;
     }
-    arrived.current = stop.id;
+    arrived.current = stop.path;
     let frame = 0;
     let shown = "";
     let previous = "";
@@ -168,10 +160,10 @@ export function GuideTour() {
       frame = requestAnimationFrame(follow);
       if (!card.current) return;
       const size = { w: card.current.offsetWidth, h: card.current.offsetHeight };
-      const el = visible(stop.narrow && window.innerWidth < 1024 ? [...stop.narrow, ...stop.target] : stop.target);
+      const el = visible(stop.target);
       if (!el) {
         // The page is up but has nothing for this stop, or it never came up: go on.
-        if (!readyAt && visible(["main h1", "main h2", '[data-tour="composer"]'])) readyAt = t;
+        if (!readyAt && visible("main h1, main h2")) readyAt = t;
         setSpot((s) => s ?? { target: null, at: { x: Math.round((document.documentElement.clientWidth - size.w) / 2), y: Math.round((window.innerHeight - size.h) / 2) } });
         if ((readyAt && t - readyAt > 800) || t - began > 6000) {
           cancelAnimationFrame(frame);
@@ -180,13 +172,11 @@ export function GuideTour() {
         }
         return;
       }
-      if (!scrolled && stop.path !== "/ask-me") {
-        const by = el.getBoundingClientRect().top - readingLine(stop.path);
-        const limit = document.documentElement.scrollHeight - window.innerHeight;
-        const to = Math.max(0, Math.min(limit, window.scrollY + by));
-        if (Math.abs(to - window.scrollY) > 4) {
+      if (!scrolled) {
+        // Every stop is the top of its page.
+        if (window.scrollY > 4) {
           setSpot((s) => (s ? { ...s, target: null } : s));
-          window.scrollTo({ top: to, behavior: still ? "auto" : "smooth" });
+          window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
           shown = "";
           previous = "";
           calm = -6; // smooth scrolling takes a few frames to start
@@ -201,7 +191,7 @@ export function GuideTour() {
       if (!shown && calm < 4 && t - began < 2500) return;
       if (now !== shown) {
         shown = now;
-        setSpot(place(box, size, stop.sides));
+        setSpot(place(box, size));
       }
     };
     frame = requestAnimationFrame(follow);
@@ -235,7 +225,7 @@ export function GuideTour() {
     return () => document.removeEventListener("keydown", onKey, true);
   }, [phase, index, go, skip]);
 
-  // Focus goes to the card at each stop (a new page takes it for itself), and back to Dot or the page at the end.
+  // Focus goes to the card at each stop (a new page takes it for itself), and back to Flowmate or the page at the end.
   const settled = !!spot?.target;
   useEffect(() => {
     if (phase !== "stops") return;
@@ -245,7 +235,7 @@ export function GuideTour() {
   useEffect(() => {
     if (!open) return;
     return () => {
-      window.setTimeout(() => (visible(['[data-tour="dot"]']) ?? document.getElementById("main-content"))?.focus({ preventScroll: true }), 0);
+      window.setTimeout(() => (visible('[data-tour="dot"]') ?? document.getElementById("main-content"))?.focus({ preventScroll: true }), 0);
     };
   }, [open]);
 
@@ -256,7 +246,7 @@ export function GuideTour() {
       }
     : undefined;
   const last = index === STOPS.length - 1;
-  // With nothing to light yet, the light is a point behind Dot.
+  // With nothing to light yet, the light is a point behind Flowmate.
   const light = spot?.target
     ? { x: spot.target.x - PAD, y: spot.target.y - PAD, width: spot.target.w + PAD * 2, height: spot.target.h + PAD * 2 }
     : spot
@@ -288,18 +278,18 @@ export function GuideTour() {
           aria-modal
           aria-labelledby={titleId}
           aria-describedby={bodyId}
-          className="fixed left-0 top-0 z-[71] w-[min(380px,calc(100vw-32px))] isolate p-5 pt-3 text-left"
+          className="fixed left-0 top-0 z-[71] w-[min(340px,calc(100vw-32px))] isolate p-5 pt-3 text-left"
           initial={{ opacity: 0 }}
           animate={spot ? { opacity: 1, x: spot.at.x, y: spot.at.y } : { opacity: 0 }}
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           transition={{ x: move, y: move, opacity: { duration: 0.2 } }}
         >
-          {/* The light Dot throws behind the card. */}
+          {/* The light Flowmate throws behind the card. */}
           <span aria-hidden className="absolute inset-x-3 -bottom-3 -top-5 -z-20 rounded-[32px] bg-[linear-gradient(115deg,var(--color-data),#b38cff_45%,#ff9fcf)] opacity-50 blur-[24px] dark:opacity-30" />
           <span aria-hidden className="absolute inset-0 -z-10 rounded-[20px] bg-raise ring-1 ring-line" />
           <span aria-hidden className="absolute top-0 -z-10" style={{ left: DOT_X }}>
             <svg width="1" height="1" className="absolute left-0 top-0 overflow-visible">
-              {/* Reaches into the card, over the stretch of its edge that would cross behind Dot. */}
+              {/* Reaches into the card, over the stretch of its edge that would cross behind Flowmate. */}
               <path d={`${OUTLINE}V2H${-FOOT}Z`} className="fill-raise" />
               <path d={OUTLINE} transform="translate(0 -0.5)" fill="none" className="stroke-line" />
             </svg>
@@ -307,33 +297,31 @@ export function GuideTour() {
           </span>
           <GuideAvatar mood="talk" beat={index} look={look} ring={false} className="absolute -top-9 left-10 size-[72px]" />
           <p className="mb-5 truncate pl-24 text-right text-xs tabular-nums leading-5 text-ink-3">
-            <span className="font-medium text-ink-2">{CHAPTERS[stop.chapter]!.page}</span> · {index + 1} of {STOPS.length}
+            {index + 1} of {STOPS.length}
           </p>
 
-          <motion.div key={stop.id} aria-live="polite" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+          <motion.div key={stop.path} aria-live="polite" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
             <h2 id={titleId} className="text-base font-medium text-ink">
-              {stop.title}
+              {stop.page}
             </h2>
-            <div id={bodyId} className="text-sm leading-[1.6]">
-              <p className="mt-1 text-pretty text-ink-2">{stop.body}</p>
-              <p className="mt-3 text-xs text-ink-3">Pay attention to</p>
-              <p className="mt-0.5 text-pretty text-ink">{stop.watch}</p>
-            </div>
+            <p id={bodyId} className="mt-1 text-pretty text-sm leading-[1.6] text-ink-2">
+              {stop.body}
+            </p>
           </motion.div>
 
           {/* One step for each page: filled up to this one. Press a step to go straight to that page. */}
           <div role="group" aria-label="Pages in this tour" className="mt-3 flex gap-1">
-            {CHAPTERS.map((c, i) => (
+            {STOPS.map((s, i) => (
               <button
-                key={i}
+                key={s.path}
                 type="button"
-                onClick={() => go(STOPS.findIndex((s) => s.chapter === i))}
-                aria-label={i === CHAPTERS.length - 1 ? "Last stop" : c.page}
-                aria-current={i === stop.chapter ? "step" : undefined}
-                title={i === CHAPTERS.length - 1 ? "Last stop" : c.page}
+                onClick={() => go(i)}
+                aria-label={s.page}
+                aria-current={i === index ? "step" : undefined}
+                title={s.page}
                 className="group h-6 flex-1 rounded-md focus-visible:outline-2 focus-visible:outline-action"
               >
-                <span className={cn("block h-1 rounded-full transition-colors duration-150", i <= stop.chapter ? "bg-action" : "bg-ink/[0.12] group-hover:bg-ink/30")} />
+                <span className={cn("block h-1 rounded-full transition-colors duration-150", i <= index ? "bg-action" : "bg-ink/[0.12] group-hover:bg-ink/30")} />
               </button>
             ))}
           </div>

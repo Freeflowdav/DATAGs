@@ -1,8 +1,10 @@
 /*
-  "Ask Datags" on the Ask me page: three cards that sum up where the company stands,
+  "Ask Flowmate" on the Ask me page: three cards that sum up where the company stands,
   then a chat box (Kokonut AI Prompt, restyled to DATAGS tokens) inviting a question.
   Each card offers a question that drops into the box, so the cards lead into the chat.
 */
+import { useNewLook } from "@/lib/new-look";
+import { useDarkTheme } from "@/lib/theme";
 import { skiperUnderline } from "@/components/ui/skiper-ui/skiper40";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -19,7 +21,7 @@ import { Reveal } from "./overview-sections";
 import { InlineError, LoadingLabel, Skeleton, type DataState } from "./states";
 import { nextTurnId, useChatTurns } from "@/lib/chat-session";
 
-const MODELS: PromptModel[] = [{ name: "Datags Analyst", description: "Answers from your filings and scores" }];
+const MODELS: PromptModel[] = [{ name: "Flowmate", description: "Answers from your filings and scores" }];
 
 const COMMANDS: PromptCommand[] = [
   { id: "explain", label: "Explain", description: "A metric, in plain words", icon: <FileMagnifyingGlassIcon /> },
@@ -192,7 +194,7 @@ export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (tur
               ) : (
                 <AITextLoading
                   className="justify-start text-[14px] font-medium text-ink-3"
-                  label="Datags is answering"
+                  label="Flowmate is answering"
                   texts={["Reading your filings…", "Checking the metrics…", "Comparing with peers…"]}
                   interval={1100}
                   live={false}
@@ -209,7 +211,7 @@ export function Conversation({ turns, onRetry }: { turns: Turn[]; onRetry?: (tur
 /* ---------------- Announcer ---------------- */
 
 /**
- * One polite live region for the chat: says "Datags is answering" while it waits, then reads the finished reply
+ * One polite live region for the chat: says "Flowmate is answering" while it waits, then reads the finished reply
  * once. Turns restored from the session are not read out again.
  */
 function ChatAnnouncer({ turns }: { turns: Turn[] }) {
@@ -224,9 +226,9 @@ function ChatAnnouncer({ turns }: { turns: Turn[] }) {
     const state = stateOf(last);
     if (seen.current.get(last.id) === state) return;
     seen.current.set(last.id, state);
-    if (state === "waiting") setMessage("Datags is answering.");
-    else if (state === "answered") setMessage(`Datags: ${last.answer!.text}${last.answer!.missing ? ` What’s missing: ${last.answer!.missing}` : ""}`);
-    else if (state === "failed") setMessage("Datags couldn’t answer that. Try again.");
+    if (state === "waiting") setMessage("Flowmate is answering.");
+    else if (state === "answered") setMessage(`Flowmate: ${last.answer!.text}${last.answer!.missing ? ` What’s missing: ${last.answer!.missing}` : ""}`);
+    else if (state === "failed") setMessage("Flowmate couldn’t answer that. Try again.");
     else setMessage("Stopped.");
   }, [turns]);
   return (
@@ -246,6 +248,8 @@ function stateOf(t: Turn) {
     Before the first question: hero (flexes to fit) → cards → suggestions → chat box.
     Once a conversation starts, the hero gives its space to the conversation, which scrolls on its own. */
 export function AskDatags({ hero }: { hero?: React.ReactNode }) {
+  const newLook = useNewLook();
+  const dark = useDarkTheme();
   const [draft, setDraft] = useState<{ text: string; send?: boolean } | undefined>();
   // The conversation is kept for the session, so it survives a change of page.
   const [turns, setTurns] = useChatTurns<Turn>();
@@ -341,7 +345,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
       ) : null}
       {chatting && !showMore ? null : (
       <Reveal i={1} className={cn("shrink-0", chatting && "pt-3")}>
-        <section aria-label="Where you stand" data-tour="score" className="mx-auto w-full max-w-[760px]">
+        <section aria-label="Where you stand" className="mx-auto w-full max-w-[760px]">
           {/* Keeps the outline h1 then h2 then h3 (the cards' names). */}
           <h2 className="sr-only">Where you stand</h2>
           <div id={chatting ? moreId : undefined}>
@@ -351,8 +355,8 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
       </Reveal>
       )}
 
-      <section aria-label="Ask Datags" className={cn("mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-5", turns.length ? "min-h-0 flex-1" : "shrink-0")}>
-        <h2 className="sr-only">Ask Datags</h2>
+      <section aria-label="Ask Flowmate" className={cn("mx-auto flex w-full max-w-[760px] flex-col gap-3 pt-5", turns.length ? "min-h-0 flex-1" : "shrink-0")}>
+        <h2 className="sr-only">Ask Flowmate</h2>
         <ChatAnnouncer turns={turns} />
         {/* Right after the cards, before a chat and inside the opened panel. */}
         {!(chatting && !showMore) ? suggestions : null}
@@ -382,6 +386,7 @@ export function AskDatags({ hero }: { hero?: React.ReactNode }) {
           placeholder="Ask about your company…"
           draft={draft}
           hideSingleModel
+          light={newLook ? (dark ? "#8e83ff" : "#6a55f2") : undefined}
           onSubmit={(value, model, { signal }) => submit(value, model, { signal })}
         />
         </div>

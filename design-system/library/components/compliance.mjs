@@ -212,6 +212,9 @@ const recordsWindow = ({ title, tabs, figure, note, def, body, id }) => `<div cl
   </div>
 </div>`;
 
+// The KPI directory (kpis.mjs) shows the same records on its Compliance cards.
+export { measure, pill, finding, tile, statusList, delay, delayBlock, meetings, attended, Y2024, Y2023 };
+
 export default {
   id: "compliance",
   name: "Compliance",

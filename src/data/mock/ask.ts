@@ -1,5 +1,5 @@
 /*
-  Mock "Ask Datags" answers.
+  Mock "Ask Flowmate" answers.
 
   Matches the question against a few topics and answers from the RFH mock data,
   so the Ask me chat feels real before the analyst API exists. Swap

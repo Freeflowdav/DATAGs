@@ -35,7 +35,7 @@ export default function AskMePage() {
   // Straight after registration: the first assessment is still being prepared.
   const first = useFirstAssessment();
   const dark = useDarkTheme();
-  // Dot stands in the greeting, and leaves it while showing someone around.
+  // Flowmate stands in the greeting, and leaves it while showing someone around.
   const tour = useTourPhase();
   // Under the greeting, what matters most right now across the whole company.
   const highlights = getHighlights();
@@ -111,7 +111,7 @@ export default function AskMePage() {
               type="button"
               data-tour="dot"
               onClick={startTour}
-              aria-label="Take the tour with Dot"
+              aria-label="Take the tour with Flowmate"
               className={cn(
                 "rounded-full px-7 py-1 transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-action",
                 tour !== "closed" && "opacity-0",

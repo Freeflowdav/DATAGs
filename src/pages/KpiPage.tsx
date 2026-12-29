@@ -8,6 +8,7 @@ import { HealthCard, NextMoves, Reveal, type MovesSummary, type ScoreSummary } f
 import { KpiHeader } from "@/components/datags/kpi/kpi-header";
 import { MetricGroupSection } from "@/components/datags/kpi/metric-section";
 import { OnThisPage, OnThisPageSelect, SUMMARY_ID } from "@/components/datags/kpi/on-this-page";
+import { useNewLook } from "@/lib/new-look";
 import NotBuilt from "./NotBuilt";
 import { PageContainer } from "@/components/datags/page-container";
 
@@ -63,6 +64,7 @@ function summaryFor(kpi: Kpi, detail: KpiDetailDTO): { score?: ScoreSummary; mov
  */
 export default function KpiPage() {
   const { kpiId } = useParams();
+  const newLook = useNewLook();
   const kpi = findKpi(kpiId);
   const detail = kpi?.enabled ? getKpiDetail(kpi.id)?.data : undefined;
   const groups = useMemo(() => detail?.metricGroups ?? [], [detail]);
@@ -92,7 +94,7 @@ export default function KpiPage() {
         {/* Desktop: sticky metric navigation, to the left of the main content */}
         <aside className="hidden xl:block">
           <div className="sticky top-[96px] max-h-[calc(100dvh-120px)] overflow-y-auto pb-6 [scrollbar-width:thin]">
-            <OnThisPage groups={groups} hueFor={kpi.id} activeId={activeId} onSelect={scrollTo} />
+            <OnThisPage groups={groups} hueFor={newLook ? undefined : kpi.id} activeId={activeId} onSelect={scrollTo} />
           </div>
         </aside>
 

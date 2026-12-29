@@ -1,5 +1,6 @@
-// Guide: the pieces added in December 2026. Dot, the Ask me cards and their loading shapes, and the switches.
+// Guide: the pieces added in December 2026. Flowmate, the Ask me cards and their loading shapes, and the switches.
 import analysisAnimation from "./analysis-animation.mjs";
+import analysisBackground from "./analysis-background.mjs";
 
 const track = `<span class="dg-switch__track" aria-hidden="true"></span>`;
 const flip = (label, on) => `<button class="dg-switch" type="button" role="switch" aria-checked="${on}">${track}<span>${label}</span><span class="dg-switch__state" aria-hidden="true">${on ? "On" : "Off"}</span></button>`;
@@ -20,20 +21,20 @@ const theme = (pick) => `<fieldset class="dg-theme">
 
 export default {
   id: "guide",
-  name: "Dot and Ask me",
-  intro: "Dot the guide, the analysis animation, the three cards on Ask me and the shapes that stand in while it loads, and the switches for theme and demos.",
+  name: "Flowmate and Ask me",
+  intro: "Flowmate the guide, the analysis animation, the three cards on Ask me and the shapes that stand in while it loads, and the switches for theme and demos.",
   components: [
     {
       id: "dot",
-      name: "Dot",
+      name: "Flowmate",
       summary: "The guide: a see-through violet and rose orb with two white pill eyes and a turning pixel ring.",
       source: "src/components/guide/guide-avatar.tsx, dot-orb.ts, dot-shader.ts",
       guidelines: [
-        "This is a still picture for mocks. In the app Dot is drawn live with WebGL and blinks, looks around and waves.",
-        "The pixel ring shows only when Dot is full size and centred. In the tour card Dot has no ring.",
+        "This is a still picture for mocks. In the app Flowmate is drawn live with WebGL and blinks, looks around and waves.",
+        "The pixel ring shows only when Flowmate is full size and centred. In the tour card Flowmate has no ring.",
         "Never on the register screens.",
       ],
-      a11y: ["Decorative: an empty alt. The words beside Dot say everything."],
+      a11y: ["Decorative: an empty alt. The words beside Flowmate say everything."],
       stage: "surface",
       css: String.raw`.dg-dot { display: block; flex: none; object-fit: contain; user-select: none; }`,
       examples: [
@@ -42,15 +43,16 @@ export default {
       ],
     },
     analysisAnimation,
+    analysisBackground,
     {
       id: "dot-welcome",
-      name: "Dot's welcome",
+      name: "Flowmate's welcome",
       summary: "Shown once, on the first visit to Ask me: one question, two answers.",
       source: "src/components/guide/dot-welcome.tsx",
       guidelines: [
-        "The page behind goes grey and blurs, and Dot floats from the greeting to the middle of the screen.",
+        "The page behind goes grey and blurs, and Flowmate floats from the greeting to the middle of the screen.",
         "Say how many pages the tour covers, and that the person can stop at any point.",
-        "Uses Button and Dot.",
+        "Uses Button and Flowmate.",
       ],
       a11y: ["role=\"dialog\" with aria-modal, labelled by the heading. Focus starts on Show me around and stays inside.", "Escape means Not now."],
       stage: "canvas",
@@ -69,8 +71,8 @@ export default {
           html: `<div class="dg-welcome">
   ${dot()}
   <div class="dg-welcome__card" role="dialog" aria-modal="true" aria-labelledby="dg-welcome-title" aria-describedby="dg-welcome-text">
-    <h2 class="dg-welcome__title" id="dg-welcome-title">Hi, I’m Dot</h2>
-    <p class="dg-welcome__text" id="dg-welcome-text">New here? I can take you through the 7 main pages and point out what to look for. You can stop at any point.</p>
+    <h2 class="dg-welcome__title" id="dg-welcome-title">Hi, I’m Flowmate</h2>
+    <p class="dg-welcome__text" id="dg-welcome-text">New here? I’ll open the 6 main pages and tell you what each one is for. You can stop at any point.</p>
     <div class="dg-welcome__actions">
       <button class="dg-btn dg-btn--primary dg-btn--block" type="button">Show me around</button>
       <button class="dg-welcome__skip" type="button">Not now</button>

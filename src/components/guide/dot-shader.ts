@@ -1,5 +1,5 @@
 /*
-  What Dot's finished orb (dot-orb.ts) and the pixels that build it (dot-assembly.ts) share: the shader inputs, the
+  What Flowmate's finished orb (dot-orb.ts) and the pixels that build it (dot-assembly.ts) share: the shader inputs, the
   portal's colours, the orb's surface, and the helper that compiles a pair of shaders.
 */
 
@@ -10,8 +10,8 @@ uniform float uRadius;  // orb radius, device pixels
 uniform float uPitch;   // pixel grid, device pixels
 uniform float uTurn;    // how far the shells have turned
 uniform float uOrbit;   // how far along the orbit the bright head is
-uniform float uLift;    // 0 at rest, 1 while Dot is greeting or talking
-uniform float uSolid;   // 0 while Dot is loose pixels, 1 once it is whole
+uniform float uLift;    // 0 at rest, 1 while Flowmate is greeting or talking
+uniform float uSolid;   // 0 while Flowmate is loose pixels, 1 once it is whole
 uniform float uDark;
 
 const float TAU = 6.2831853;

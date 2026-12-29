@@ -1,11 +1,11 @@
 /*
-  Dot, the guide: an orb with two eyes. See-through layers turn around the eyes and a pixel orbit circles the orb
-  (both drawn in dot-orb.ts). The eyes blink and look towards whatever Dot is describing, or follow the pointer.
-  When Dot has something new to say (`beat` changes) the layers and the orbit speed up for a moment, with a wink for
+  Flowmate, the guide: an orb with two eyes. See-through layers turn around the eyes and a pixel orbit circles the orb
+  (both drawn in dot-orb.ts). The eyes blink and look towards whatever Flowmate is describing, or follow the pointer.
+  When Flowmate has something new to say (`beat` changes) the layers and the orbit speed up for a moment, with a wink for
   a hello or a small bounce of the eyes for talking, then settle. Under reduced motion it is a still picture.
 
-  With `building`, Dot isn't there yet: its pixels take other shapes while the first assessment is prepared
-  (dot-assembly.ts). When the last stage starts they fly together into the orb, the eyes open and Dot says hello.
+  With `building`, Flowmate isn't there yet: its pixels take other shapes while the first assessment is prepared
+  (dot-assembly.ts). When the last stage starts they fly together into the orb, the eyes open and Flowmate says hello.
 */
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
@@ -21,7 +21,7 @@ const TURN = 0.42;
 const ORBIT = 1.5;
 const LIFT_TURN = 1.6;
 const LIFT_ORBIT = 3.4;
-/** Where a still Dot is drawn: the bright part of the orbit is in front. */
+/** Where a still Flowmate is drawn: the bright part of the orbit is in front. */
 const STILL = { turn: 2.2, orbit: 5.4 };
 
 const clamp = (n: number) => Math.max(-1, Math.min(1, n));
@@ -41,14 +41,14 @@ export function GuideAvatar({
   beat?: string | number;
   /** Where the eyes point, each from -1 to 1 (y down). Without it they follow the pointer. */
   look?: { x: number; y: number };
-  /** Puts Dot together from pixels, stage by stage; 2 finishes it. The pixels are drawn across the nearest size
-      container around Dot, not just around the orb. */
+  /** Puts Flowmate together from pixels, stage by stage; 2 finishes it. The pixels are drawn across the nearest size
+      container around Flowmate, not just around the orb. */
   building?: Stage;
-  /** Dot has formed and opened its eyes. */
+  /** Flowmate has formed and opened its eyes. */
   onAwake?: () => void;
-  /** Dot is over a greyed-out page, so its orbit uses the light colours. */
+  /** Flowmate is over a greyed-out page, so its orbit uses the light colours. */
   dimmed?: boolean;
-  /** The pixel orbit, for a Dot that stands on its own. Leave it out where Dot is small or set into a card. */
+  /** The pixel orbit, for a Flowmate that stands on its own. Leave it out where Flowmate is small or set into a card. */
   ring?: boolean;
   /** Sets the size of the orb. The orbit reaches about a quarter of that size past it on each side. */
   className?: string;
@@ -115,7 +115,7 @@ export function GuideAvatar({
       frame = requestAnimationFrame(tick);
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
       last = now;
-      // Goes on while scrolled out of view, because the page waits for Dot to wake up.
+      // Goes on while scrolled out of view, because the page waits for Flowmate to wake up.
       if (loose && progress.solid < 1) build(dt);
       if (!seen) return;
       lift.current *= Math.exp(-dt * 1.3);

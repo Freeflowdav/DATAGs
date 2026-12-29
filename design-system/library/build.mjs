@@ -22,7 +22,7 @@ const OUT_PORTAL = join(HERE, "..", "components.html");
 const OUT_CSS = join(HERE, "dist", "datags.css");
 
 /** Category files, in portal order. Add a new one here. */
-const CATEGORIES = ["actions", "forms", "feedback", "navigation", "layout", "data", "charts", "insights", "report", "compliance", "assessments", "guide"];
+const CATEGORIES = ["actions", "forms", "feedback", "navigation", "layout", "data", "charts", "insights", "report", "compliance", "kpis", "assessments", "guide"];
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
@@ -61,7 +61,7 @@ const assetPath = (file) => [join(APP, "src", "assets", file), join(HERE, file)]
 function inlineIcons(where, text) {
   // {{logo}}: the supplied DATAGs logo. Copied HTML points at datags-logo.png; the portal shows the real image.
   text = text.replace(/\{\{logo\}\}/g, "datags-logo.png").replace(/\{\{logo-dark\}\}/g, "datags-logo-dark.png");
-  // {{asset:file}}: an image from src/assets, or from this folder when only the library uses it (Dot's still picture). Copied HTML points at the file name; the portal shows the real image.
+  // {{asset:file}}: an image from src/assets, or from this folder when only the library uses it (Flowmate's still picture). Copied HTML points at the file name; the portal shows the real image.
   text = text.replace(/\{\{asset:([\w.-]+)\}\}/g, (m, file) => {
     if (!assetPath(file)) { fail(where, `no src/assets/${file}`); return file; }
     usedAssets.add(file);
@@ -166,11 +166,20 @@ for (const cat of CATEGORIES) {
       css: (c.css || "").trim(),
       js: (c.js || "").trim(),
       motion: Boolean(c.motion),
+      unit: c.unit || "states",
       icons: [...new Set((c.examples || []).flatMap((ex) => [...(ex.html || "").matchAll(/\{\{icon:([A-Za-z0-9]+)/g)].map((m) => m[1])))],
       examples,
     });
   }
   categories.push(out);
+}
+
+/* ---------- Pages: which components each app page uses ---------- */
+const pages = only ? [] : (await import("./pages.mjs")).default;
+for (const p of pages) {
+  checkProse(`pages/${p.id}`, "name", p.name);
+  for (const id of p.components) if (!ids.has(id)) fail(`pages/${p.id}`, `no component called "${id}"`);
+  if (new Set(p.components).size !== p.components.length) fail(`pages/${p.id}`, "lists a component twice");
 }
 
 for (const w of warnings) console.warn(`warn  ${w}`);
@@ -233,7 +242,7 @@ const logo = png("datags-logo.png");
 const logoDark = png("datags-logo-dark.png");
 const MIME = { png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", gif: "image/gif" };
 const assets = Object.fromEntries([...usedAssets].map((f) => [f, `data:${MIME[f.split(".").pop()] || "application/octet-stream"};base64,${readFileSync(assetPath(f)).toString("base64")}`]));
-const data = { built: new Date().toISOString().slice(0, 10), tokens, categories, icons, count, exampleCount, logo, logoDark, assets };
+const data = { built: new Date().toISOString().slice(0, 10), tokens, categories, pages, icons, count, exampleCount, logo, logoDark, assets };
 const json = JSON.stringify(data).replace(/</g, "\\u003c");
 const template = readFileSync(join(HERE, "portal.template.html"), "utf8");
 const componentCss = categories.flatMap((c) => c.components.map((x) => x.css)).join("\n\n");

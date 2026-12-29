@@ -61,7 +61,7 @@ export default {
     "Playing runs the app's own animation from datags-motion.js: the mark's orbits swing in and its dots pop, the pills fly out, the sphere turns, the ring fills and the score rises.",
     "Without that script it cross-fades between four still pictures, one for each chapter. They are the app's own SVG, in design-system/library/components/login-story.frames.mjs. When the story changes, run design-system/library/capture-login-story.mjs with the dev server up, then build again.",
     "Ids inside the SVG start with ls- and a name for the panel (ls-play-, ls-c1-). Two panels on one page need different names, or the second one's gradients and filters point at the first.",
-    "Two layers sit behind the story: the haze photo (src/assets/register-haze.webp, cover, centred) and a violet shade in the top left so the white caption reads. Dot never appears here.",
+    "Two layers sit behind the story: the haze photo (src/assets/register-haze.webp, cover, centred) and a violet shade in the top left so the white caption reads. Flowmate never appears here.",
     "On wide screens the panel fills the left 60% of the page, sticky at full height. On narrow screens it is a 320 to 520px tall panel under the logo, on the first step only.",
     "A panel under 600px tall crops the empty sky and floor so the story draws larger. The script switches every frame's view box to 0 -20 480 580 and adds the compact class; a static copy can do the same by hand.",
   ],

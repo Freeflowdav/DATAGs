@@ -1,11 +1,11 @@
 /*
-  Dot's welcome, on the first visit to Ask me. The page behind turns grey and out of reach, and Dot floats
+  Flowmate's welcome, on the first visit to Ask me. The page behind turns grey and out of reach, and Flowmate floats
   from the greeting to the middle of the screen: the only colour left. One question, two answers. Escape is "Not now".
 */
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { animate, motion, useReducedMotion } from "motion/react";
 import { GuideAvatar } from "./guide-avatar";
-import { PAGE_COUNT } from "./tour-stops";
+import { STOPS } from "./tour-stops";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -17,7 +17,7 @@ export function DotWelcome({ onShow, onSkip }: { onShow: () => void; onSkip: () 
   const card = useRef<HTMLDivElement>(null);
   const show = useRef<HTMLButtonElement>(null);
 
-  // Dot starts where it stands in the greeting.
+  // Flowmate starts where it stands in the greeting.
   useLayoutEffect(() => {
     const el = dot.current;
     const from = document.querySelector('[data-tour="dot"] > span')?.getBoundingClientRect();
@@ -80,10 +80,10 @@ export function DotWelcome({ onShow, onSkip }: { onShow: () => void; onSkip: () 
             transition={{ duration: still ? 0 : 0.4, delay: still ? 0 : 0.35, ease: EASE }}
           >
             <h2 id={titleId} className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink">
-              Hi, I’m Dot
+              Hi, I’m Flowmate
             </h2>
             <p id={bodyId} className="mt-2 text-pretty text-[15px] leading-[1.6] text-ink-2">
-              New here? I can take you through the {PAGE_COUNT} main pages and point out what to look for. You can stop at any point.
+              New here? I’ll open the {STOPS.length} main pages and tell you what each one is for. You can stop at any point.
             </p>
             <div className="mt-6 flex flex-col gap-2">
               <button ref={show} type="button" onClick={onShow} className="btn-ink h-11 rounded-full px-6 text-[15px] font-medium">

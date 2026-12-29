@@ -280,6 +280,18 @@
   --glass-control-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
+/* The New look: a theme scope. Put it on a card, or once on <html>. Token names stay the same. */
+.dg-new-look {
+  --radius-2xl: 16px; --radius-xl: 12px; --radius-lg: 10px; --radius-md: 8px;
+  --color-bg-canvas: #f4f4f5; --color-bg-sunken: #f4f4f5; --color-border: #e4e4e7; --color-border-strong: #d4d4d8;
+  --color-text: #18181b; --color-text-secondary: #45454d; --color-text-tertiary: #66666f;
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04);
+}
+:is(.dark, [data-theme="dark"]) .dg-new-look, :is(.dark, [data-theme="dark"]).dg-new-look {
+  --color-bg-canvas: #101012; --color-bg-surface: #19191b; --color-bg-sunken: #141416; --color-border: #2a2a2d; --color-border-strong: #3f3f46;
+  --color-text: #fafafa; --color-text-secondary: #c6c6cc; --color-text-tertiary: #96969f;
+}
+
 /* A picture for each theme, such as the logo: put both in the markup */
 .dg-on-dark { display: none !important; }
 :is(.dark, [data-theme="dark"]) .dg-on-light { display: none !important; }
@@ -3284,7 +3296,10 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
 .dg-first__frame { position: relative; isolation: isolate; width: 100%; max-width: 600px; margin: var(--space-6) auto 0; }
 /* The faint characters, fading out at the edges */
 .dg-first__field { position: absolute; inset: 0; opacity: 0.5; pointer-events: none; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent); mask-image: radial-gradient(closest-side, #000 35%, transparent); }
-/* The drifting shadow sits under the card's edge, so only its glow shows. Its pink and lilac are Dot's: no tokens. */
+/* New look: stars across the whole page, behind a plain card */
+.dg-first--stars { min-height: 800px; }
+.dg-first--stars .dg-first__field { opacity: 1; -webkit-mask-image: none; mask-image: none; }
+/* The drifting shadow sits under the card's edge, so only its glow shows. Its pink and lilac are Flowmate's: no tokens. */
 .dg-first__glow { position: absolute; inset: var(--space-6) 0 calc(-1 * var(--space-4)); overflow: hidden; border-radius: 36px; opacity: var(--glow-strength); filter: blur(28px); pointer-events: none; }
 .dg-first__glow::before { content: ""; position: absolute; inset: 0 -30%; background: linear-gradient(90deg, var(--color-primary), #ff9fcf, var(--color-primary), #b38cff, var(--color-primary)); animation: dg-first-drift 8s var(--ease-out) infinite alternate; }
 @keyframes dg-first-drift { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
@@ -3295,7 +3310,7 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
 .dg-first__copy { margin-top: var(--space-5); }
 .dg-first__h2 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.5; letter-spacing: var(--tracking-tight); }
 .dg-first__sub { max-width: 40ch; margin: var(--space-1) auto 0; color: var(--color-text-tertiary); font-size: var(--text-base); line-height: 1.5; }
-/* Ready: Dot says it, in a speech bubble */
+/* Ready: Flowmate says it, in a speech bubble */
 .dg-first__card[data-stage="ready"] .dg-first__h2 { position: relative; width: fit-content; margin: calc(-1 * var(--space-10)) auto 0; padding: var(--space-2) var(--space-5); border-radius: 16px; background: var(--color-primary-wash); }
 .dg-first__card[data-stage="ready"] .dg-first__h2::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; border-top-left-radius: 3px; background: inherit; transform: translateX(-50%) rotate(45deg); }
 .dg-first__card[data-stage="ready"] .dg-first__sub { margin-top: var(--space-4); }
@@ -6188,6 +6203,178 @@ a.dg-sidenav__subrow:hover, a.dg-sidenav__subrow.is-hover { background: var(--dg
 .dg-attendance { margin: 0; }
 
 /* ==========================================================================================
+   KPIs · Revenue & Financial Health
+   ========================================================================================== */
+/* No CSS of its own: every part comes from KPI card parts. */
+
+/* ==========================================================================================
+   KPIs · Talent Pool
+   ========================================================================================== */
+/* No CSS of its own: every part comes from KPI card parts. */
+
+/* ==========================================================================================
+   KPIs · Compliance
+   ========================================================================================== */
+.dg-kpi-measure__change { margin: var(--space-3) 0 0; }
+
+/* ==========================================================================================
+   KPIs · KPI card parts
+   ========================================================================================== */
+/* A band is a dot and its word: no pill */
+.dg-new-look .dg-status { padding: 0; border: 0; background: none; }
+.dg-new-look .dg-measure__tile { border-radius: 12px; }
+
+/* A chart: caption and controls, then the chart or its table */
+.dg-kpi-chart { min-width: 0; font-family: var(--font-sans); }
+.dg-kpi-chart__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 32px; margin-bottom: var(--space-4); }
+.dg-kpi-chart__caption { flex: 1; min-width: 160px; margin: 0; color: var(--color-text-tertiary); font-size: var(--text-sm); line-height: 16px; }
+.dg-kpi-chart__sample { display: inline-block; padding: 2px var(--space-2); border-radius: 6px; background: rgb(var(--rgb-ink) / 0.07); color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 16px; }
+.dg-kpi-chart__button { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-bg-surface); color: var(--color-text); font: 500 var(--text-sm) / 16px var(--font-sans); cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out); }
+.dg-kpi-chart__button:hover, .dg-kpi-chart__button.is-hover { border-color: var(--color-border-hover); }
+.dg-kpi-chart__button:focus-visible, .dg-kpi-chart__button.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.dg-kpi-chart__button .dg-icon { width: 14px; height: 14px; }
+.dg-kpi-chart__legend { margin-top: var(--space-5); }
+.dg-kpi-chart__reason { margin: 0; color: var(--color-text-secondary); font-size: var(--text-base); line-height: 20px; }
+.dg-kpi-chart__table { overflow-x: auto; }
+.dg-kpi-pair { display: grid; gap: var(--space-8); }
+@container (min-width: 592px) { .dg-kpi-pair { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); } }
+
+.dg-kpi-table { width: 100%; border-collapse: collapse; color: var(--color-text); font-size: var(--text-md); font-variant-numeric: tabular-nums; line-height: 20px; }
+.dg-kpi-table th, .dg-kpi-table td { padding: var(--space-2); border-bottom: 1px solid var(--color-border); font-weight: 400; text-align: left; }
+.dg-kpi-table thead th { color: var(--color-text-tertiary); font-size: var(--text-sm); }
+.dg-kpi-table th:last-child, .dg-kpi-table td:last-child { text-align: right; }
+
+/* Trend */
+.dg-kpi-ribbon { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.dg-kpi-ribbon__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-5); }
+.dg-kpi-ribbon__value { font-size: 28px; font-weight: 500; letter-spacing: var(--tracking-tight); line-height: 36px; }
+.dg-kpi-ribbon__change { color: var(--color-text-secondary); font-size: var(--text-base); line-height: 20px; }
+.dg-kpi-ribbon__body { display: flex; gap: var(--space-3); padding-bottom: var(--space-10); }
+.dg-kpi-ribbon__scale { position: relative; flex: none; width: 32px; color: var(--color-text-tertiary); font-size: var(--text-sm); line-height: 16px; }
+.dg-kpi-ribbon__scale span { position: absolute; right: 0; transform: translateY(-50%); }
+.dg-kpi-ribbon__plot { --ink: var(--color-primary); position: relative; flex: 1; min-width: 0; height: 200px; margin-right: var(--space-2); border-radius: 4px; cursor: crosshair; touch-action: pan-y; user-select: none; }
+.dg-kpi-ribbon__plot.is-coral { --ink: var(--color-secondary); }
+.dg-kpi-ribbon__plot:focus-visible, .dg-kpi-ribbon__plot.is-focus { outline: 2px solid var(--color-focus); outline-offset: 8px; }
+.dg-kpi-ribbon__guide { position: absolute; right: 0; left: 0; height: 1px; background: var(--color-border); }
+.dg-kpi-ribbon__guide--zero { background: var(--color-border-strong); }
+.dg-kpi-ribbon__curve { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dg-kpi-ribbon__curve--read { clip-path: inset(-10% calc(100% - var(--x)) -10% -1%); }
+.dg-kpi-ribbon__stop { stop-color: var(--color-primary); }
+.dg-kpi-ribbon__stop--coral { stop-color: var(--color-secondary); }
+.dg-kpi-ribbon__line { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dg-kpi-ribbon__line--rest { stroke: var(--color-border-strong); }
+.dg-kpi-ribbon__line--path { stroke: var(--color-secondary); stroke-dasharray: 4 6; }
+.dg-kpi-ribbon__target { position: absolute; right: 0; left: 0; border-top: 1.5px dashed var(--color-secondary); transform: translateY(-50%); pointer-events: none; }
+.dg-kpi-ribbon__hairline { position: absolute; top: -4px; bottom: -8px; left: var(--x); width: 1px; background: var(--ink); opacity: 0.4; transform: translateX(-50%); pointer-events: none; }
+.dg-kpi-ribbon__point { position: absolute; top: var(--y); left: var(--x); width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--color-bg-surface); transform: translate(-50%, -50%); pointer-events: none; }
+.dg-kpi-ribbon__tick, .dg-kpi-ribbon__stamp { position: absolute; top: calc(100% + 12px); padding: 4px 0; font-size: var(--text-sm); line-height: 16px; white-space: nowrap; pointer-events: none; }
+.dg-kpi-ribbon__tick { color: var(--color-text-tertiary); }
+.dg-kpi-ribbon__stamp { left: clamp(32px, var(--x), 100% - 32px); padding: 4px 8px; border-radius: 6px; background: var(--color-text); color: var(--color-bg-surface); font-weight: 500; transform: translateX(-50%); }
+
+/* Bars */
+.dg-kpi-bars { --ghost: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 32%, var(--color-bg-surface)), color-mix(in oklab, var(--color-primary) 20%, var(--color-bg-surface))); --latest: linear-gradient(to top, var(--color-glow-base), var(--color-primary) 55%, var(--color-glow-tip)); --loss: color-mix(in oklab, var(--color-secondary) 24%, var(--color-bg-surface)); }
+.dg-kpi-bars { position: relative; height: 160px; margin: var(--space-6) var(--space-2) var(--space-14) var(--space-10); }
+.dg-kpi-bars__guide { position: absolute; right: 0; left: 0; height: 1px; background: var(--color-border); }
+.dg-kpi-bars__guide--zero { background: var(--color-border-strong); }
+.dg-kpi-bars__guide i { position: absolute; right: calc(100% + 8px); color: var(--color-text-tertiary); font-size: var(--text-sm); font-style: normal; font-variant-numeric: tabular-nums; line-height: 16px; transform: translateY(-50%); }
+.dg-kpi-bars__plot { position: absolute; inset: 0; }
+.dg-kpi-bars__bar { position: absolute; box-sizing: border-box; width: 5%; min-height: 3px; margin-left: 1.66%; border: 1px solid var(--color-primary-border); border-radius: 4px 4px 0 0; background: var(--ghost); }
+.dg-kpi-bars__bar--latest { border: 0; background: var(--latest); }
+.dg-kpi-bars__bar--loss { border: 1px dashed var(--color-secondary-text); border-radius: 0 0 4px 4px; background: var(--loss); }
+.dg-kpi-bars__line { position: absolute; right: 0; left: 0; height: 2px; --dash: var(--color-secondary); background: repeating-linear-gradient(90deg, var(--dash) 0 4px, transparent 4px 7px); transform: translateY(-50%); }
+.dg-kpi-bars__line--median { --dash: var(--color-text-tertiary); }
+.dg-kpi-bars__axis span { position: absolute; top: calc(100% + 12px); color: var(--color-text-tertiary); font-size: var(--text-sm); line-height: 16px; white-space: nowrap; transform: translateX(-50%); }
+.dg-kpi-bars__key { box-sizing: border-box; flex: none; width: 10px; height: 10px; border: 1px solid var(--color-primary-border); border-radius: 3px; background: color-mix(in oklab, var(--color-primary) 26%, var(--color-bg-surface)); }
+.dg-kpi-bars__key--latest { border: 0; background: linear-gradient(to top, var(--color-glow-base), var(--color-primary)); }
+.dg-kpi-bars__key--loss { border: 1px dashed var(--color-secondary-text); background: color-mix(in oklab, var(--color-secondary) 24%, var(--color-bg-surface)); }
+@container (max-width: 591px) { .dg-kpi-bars__minor { display: none; } }
+
+/* Ranked bars: a share of the year, by name */
+.dg-kpi-rank { display: grid; gap: var(--space-3); margin: 0; padding: 0; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 20px; list-style: none; }
+.dg-kpi-rank li { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--space-3); }
+.dg-kpi-rank__track { display: flex; align-items: center; gap: var(--space-2); }
+.dg-kpi-rank__track i { box-sizing: border-box; max-width: calc(100% - 20px); height: 20px; border: 1px solid var(--color-primary-border); border-radius: 0 4px 4px 0; background: color-mix(in oklab, var(--color-primary) 26%, var(--color-bg-surface)); }
+.dg-kpi-rank__track b { color: var(--color-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* One figure per person */
+.dg-kpi-people { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); color: var(--color-text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; line-height: 16px; text-align: center; }
+.dg-kpi-people__quarter i, .dg-kpi-people__key { --person: var(--color-primary-muted); display: block; flex: none; width: 12px; height: 12px; margin: 0 auto 4px; background: radial-gradient(circle at 50% 30%, var(--person) 3.4px, transparent 3.9px), radial-gradient(ellipse 50% 42% at 50% 100%, var(--person) 96%, transparent); }
+.dg-kpi-people__quarter--latest i, .dg-kpi-people__key--latest { --person: var(--color-primary); }
+.dg-kpi-people__left i, .dg-kpi-people__key--left { --person: var(--color-secondary); }
+.dg-kpi-people__key { margin: 0; }
+.dg-kpi-people b { display: block; font-weight: 400; }
+.dg-kpi-people__stayed { display: flex; flex-direction: column; justify-content: flex-end; height: 168px; border-bottom: 1px solid var(--color-border-strong); }
+.dg-kpi-people__stayed b { margin-bottom: 4px; }
+.dg-kpi-people__quarter--latest b { color: var(--color-text); font-weight: 500; }
+.dg-kpi-people__left { height: 40px; padding-top: 4px; color: var(--color-secondary-text); }
+.dg-kpi-people__year { grid-column: span 4; margin: 4px 4px 0 0; padding-top: 4px; border-top: 1px solid var(--color-border); color: var(--color-text-tertiary); }
+
+/* Lists */
+.dg-kpi-lists { display: grid; gap: var(--space-6); }
+.dg-kpi-list { color: var(--color-text); }
+.dg-kpi-list__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-4); padding: var(--space-4) var(--space-2); border-top: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong); }
+.dg-kpi-list__title { margin: 0; font-size: var(--text-lg); font-weight: 500; line-height: 20px; }
+.dg-kpi-list__count, .dg-kpi-list__note { margin: 0; color: var(--color-text-tertiary); font-size: var(--text-sm); line-height: 16px; }
+.dg-kpi-list__rows { margin: 0; padding: 0; list-style: none; }
+.dg-kpi-list__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-2); font-size: var(--text-sm); line-height: 20px; }
+.dg-kpi-list__row + .dg-kpi-list__row { border-top: 1px dashed var(--color-border-strong); }
+.dg-kpi-list__row p { margin: 0; }
+.dg-kpi-list__name { display: flex; flex-wrap: wrap; align-content: start; align-items: center; gap: 0 var(--space-2); font-size: var(--text-base); }
+.dg-kpi-list__name .dg-kpi-chart__sample { white-space: nowrap; }
+.dg-kpi-list__detail { grid-row: 2; grid-column: 1 / -1; color: var(--color-text-secondary); }
+.dg-kpi-list__who { display: flex; align-items: center; gap: var(--space-2); }
+.dg-kpi-list__more { color: var(--color-text-tertiary); }
+.dg-kpi-list__end { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.dg-kpi-list__seat { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(to top, var(--color-glow-base), var(--color-primary)); color: var(--color-on-ask); }
+.dg-kpi-list__seat .dg-icon { width: 12px; height: 12px; }
+@container (min-width: 592px) {
+  .dg-kpi-list__row { grid-template-columns: 240px minmax(0, 1fr) auto; }
+  .dg-kpi-list__detail { grid-row: auto; grid-column: auto; }
+}
+
+/* Founders against the skills the company needs */
+.dg-kpi-founder { color: var(--color-text); font-size: var(--text-sm); line-height: 20px; }
+.dg-kpi-founder__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-2); }
+.dg-kpi-founder__row > span:first-child { grid-column: 1 / -1; font-size: var(--text-md); }
+.dg-kpi-founder__row b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.dg-kpi-founder__row + .dg-kpi-founder__row { border-top: 1px dashed var(--color-border-strong); }
+.dg-kpi-founder__row--none, .dg-kpi-founder__row--none b { color: var(--color-text-tertiary); font-weight: 400; }
+.dg-kpi-founder__row--head { padding-bottom: 0; color: var(--color-text-secondary); }
+.dg-kpi-founder__row--head > span:last-child { text-align: right; }
+.dg-kpi-founder__key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1-5); }
+.dg-kpi-founder__key .dg-kpi-founder__half { margin-left: var(--space-2); }
+.dg-kpi-founder__dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dg-kpi-founder__dots i, .dg-kpi-founder__key i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); }
+.dg-kpi-founder__dots .dg-kpi-founder__half, .dg-kpi-founder__key .dg-kpi-founder__half { background: linear-gradient(90deg, var(--color-primary) 50%, var(--color-primary-subtle) 50%); }
+.dg-kpi-founder__none::before { content: ""; display: block; width: 12px; height: 2px; background: var(--color-border-strong); }
+.dg-kpi-founder__people { display: grid; gap: var(--space-8); margin-top: var(--space-6); }
+.dg-kpi-founder__who { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong); }
+.dg-kpi-founder__who > .dg-kpi-list__seat { width: 32px; height: 32px; }
+.dg-kpi-founder__who > .dg-kpi-list__seat .dg-icon { width: 16px; height: 16px; }
+.dg-kpi-founder__score { margin: 0 0 0 auto; color: var(--color-text-tertiary); text-align: right; }
+.dg-kpi-founder__score b { display: block; color: var(--color-text); font-size: 18px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.dg-kpi-founder__skills { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.dg-kpi-founder__skills li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; gap: var(--space-3); }
+.dg-kpi-founder__skills li > span:last-child { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; text-align: right; }
+.dg-kpi-founder__track { height: 6px; overflow: hidden; border-radius: 3px; background: rgb(var(--rgb-ink) / 0.07); }
+.dg-kpi-founder__track i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--color-primary-muted), var(--color-primary)); }
+@container (min-width: 592px) {
+  .dg-kpi-founder__row { grid-template-columns: minmax(0, 1fr) 160px 160px 72px; }
+  .dg-kpi-founder__row > span:first-child { grid-column: auto; font-size: var(--text-base); }
+  .dg-kpi-founder__row--head > span:first-child { font-size: var(--text-sm); }
+  .dg-kpi-founder__people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10); }
+}
+
+/* Loading and error */
+.dg-kpi-loading { display: grid; gap: var(--space-4); }
+.dg-kpi-loading .dg-skeleton { display: block; }
+.dg-kpi-loading__facts { display: flex; gap: var(--space-10); margin: var(--space-2) 0; }
+.dg-kpi-failed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-negative-border); border-radius: 12px; background: var(--color-negative-surface); font-size: var(--text-base); line-height: 20px; }
+.dg-kpi-failed > .dg-icon { width: 20px; height: 20px; color: var(--color-negative); }
+.dg-kpi-failed p { flex: 1; min-width: 180px; margin: 0; color: var(--color-text-secondary); }
+.dg-kpi-failed b { display: block; color: var(--color-text); font-weight: 500; }
+
+/* ==========================================================================================
    Assessments · Failure note
    ========================================================================================== */
 .dg-failure { display: flex; gap: var(--space-3); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-base); }
@@ -6325,19 +6512,25 @@ button.dg-open__bar:hover, button.dg-open__bar.is-hover, .dg-open__bar[aria-expa
 .dg-sample:focus-visible, .dg-sample.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* ==========================================================================================
-   Dot and Ask me · Dot
+   Flowmate and Ask me · Flowmate
    ========================================================================================== */
 .dg-dot { display: block; flex: none; object-fit: contain; user-select: none; }
 
 /* ==========================================================================================
-   Dot and Ask me · Analysis animation
+   Flowmate and Ask me · Analysis animation
    ========================================================================================== */
 .dg-analysis { width: 100%; margin: 0; font-family: var(--font-sans); }
 .dg-analysis__scene { height: 292px; overflow: hidden; }
 .dg-analysis__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); margin-top: var(--space-4); }
 
 /* ==========================================================================================
-   Dot and Ask me · Dot's welcome
+   Flowmate and Ask me · Analysis background
+   ========================================================================================== */
+.dg-analysis-bg { width: 100%; height: 480px; overflow: hidden; pointer-events: none; }
+.dg-analysis-bg[data-kind="characters"] { opacity: 0.5; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent); mask-image: radial-gradient(closest-side, #000 35%, transparent); }
+
+/* ==========================================================================================
+   Flowmate and Ask me · Flowmate's welcome
    ========================================================================================== */
 .dg-welcome { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); max-width: 360px; margin: 0 auto; font-family: var(--font-sans); }
 .dg-welcome__card { box-sizing: border-box; width: 100%; padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-bg-raise); box-shadow: var(--shadow-float); text-align: center; }
@@ -6349,7 +6542,7 @@ button.dg-open__bar:hover, button.dg-open__bar.is-hover, .dg-open__bar[aria-expa
 .dg-welcome__skip:focus-visible, .dg-welcome__skip.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* ==========================================================================================
-   Dot and Ask me · Ask me summary card
+   Flowmate and Ask me · Ask me summary card
    ========================================================================================== */
 .dg-ask-card { display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-bg-surface); color: var(--color-text); font-family: var(--font-sans); }
 .dg-ask-card__body { flex: 1; padding: var(--space-4) var(--space-5); }
@@ -6373,7 +6566,7 @@ button.dg-open__bar:hover, button.dg-open__bar.is-hover, .dg-open__bar[aria-expa
 @keyframes dg-ask-card-pulse { 50% { opacity: 0.5; } }
 
 /* ==========================================================================================
-   Dot and Ask me · Theme switch
+   Flowmate and Ask me · Theme switch
    ========================================================================================== */
 .dg-theme { display: inline-flex; gap: 2px; margin: 0; padding: 2px; border: 0; border-radius: var(--radius-full); background: rgb(var(--rgb-ink) / 0.05); }
 .dg-theme__choice { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); color: var(--color-text-tertiary); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
@@ -6384,7 +6577,7 @@ button.dg-open__bar:hover, button.dg-open__bar.is-hover, .dg-open__bar[aria-expa
 .dg-theme__choice:has(:focus-visible), .dg-theme__choice.is-focus { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 
 /* ==========================================================================================
-   Dot and Ask me · Floating switch
+   Flowmate and Ask me · Floating switch
    ========================================================================================== */
 .dg-switch { display: inline-flex; align-items: center; gap: var(--space-2-5); height: var(--control-md); padding: 0 var(--space-3-5); border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); background: var(--color-bg-surface); box-shadow: var(--shadow-float); color: var(--color-text); font: 500 var(--text-md) var(--font-sans); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .dg-switch__track { position: relative; flex: none; width: 28px; height: 16px; border-radius: var(--radius-full); background: color-mix(in srgb, currentColor 15%, transparent); }

@@ -72,6 +72,10 @@ gives the component, anything it composes, the shared helpers and only the token
 - **Logo.** Two pictures, one per theme: `<img class="dg-on-light" src="{{logo}}" …>` and
   `<img class="dg-on-dark" src="{{logo-dark}}" …>`, both `width="118" height="32"` (1428 × 386). Copied HTML points at
   `datags-logo.png` and `datags-logo-dark.png` in `src/assets`; the portal shows the real ones.
+- **Pages.** `pages.mjs` lists the components each page of the app uses. It fills the Pages dropdowns in the menu and on
+  Getting started. Update a page's list when the page changes; the build fails on a component that doesn't exist.
+- **KPI directory.** `components/kpis.mjs` has one component per live KPI, with a card for each of its submetrics, in the
+  app's New look. Its `unit: "cards"` makes the portal count cards, not states. A new KPI gets its own entry there.
 - **Images.** Write `{{asset:register-haze.webp}}` for any file in `src/assets` (or in this folder, as `dot.png` is). Copied HTML points at the file
   name; the portal shows the real image.
 - **Publishing.** The build also writes `public/library/index.html` and `datags.css`. Vite copies `public/` into
