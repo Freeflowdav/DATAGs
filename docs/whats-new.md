@@ -2,7 +2,7 @@
 
 28 December 2026
 
-**In short:** The app has a dark theme, a new logo, a guide called Dot and a new first-assessment animation. It is easier to read, easier to use with a keyboard or screen reader, and clearer about what it knows and what is missing. Figma and the component library match it, in light and dark.
+**In short:** The app has a dark theme, a new logo, a guide called Flowmate and a new first-assessment animation. It is easier to read, easier to use with a keyboard or screen reader, and clearer about what it knows and what is missing. Figma and the component library match it, in light and dark.
 
 **Status:** Everything here is on the `main` branch. The new design is now the only one: the Review changes switch and the old screens behind it were removed on 28 December. One floating switch stays in for demos:
 
@@ -19,14 +19,14 @@
 - **Upload slot for the FY 2021-22 MCA filing**, so the filing we could not read can be replaced
 - **"Sample data" label** in the top bar of every page
 - **"New chat" button** in Ask me
-- **Dot, a guide character** (an orb with two eyes, turning layers and a pixel orbit in the portal's violet and rose), who greets people on Ask me and offers a tour. It can be skipped, and replayed from Dot or the profile menu
-- **First assessment screen**: pixels stream into the card from eight directions. They build a globe while filings are fetched, then stop coming. The globe unrolls and its own pixels become a bar graph while the filings are analysed, then collapse into Dot, who says "Your assessment is ready". Ask me then opens by itself after about three seconds, with a grey outline of the page showing while it loads
+- **Flowmate, a guide character** (an orb with two eyes, turning layers and a pixel orbit in the portal's violet and rose), who greets people on Ask me and offers a tour. It can be skipped, and replayed from Flowmate or the profile menu
+- **First assessment screen**: pixels stream into the card from eight directions. They build a globe while filings are fetched, then stop coming. The globe unrolls and its own pixels become a bar graph while the filings are analysed, then collapse into Flowmate, who says "Your assessment is ready". Ask me then opens by itself after about three seconds, with a grey outline of the page showing while it loads
 - **Compliance KPI, with sample data**: two scored measures, each explained by two metrics. Statutory filings covers Filings up to date and Filed on time; Governance covers Board meetings and Governance records (who attended). Each measure is one card, and its details open in a window with a tab for each metric. Each filing shows its deadline and how late it was, and overdue ones are flagged in red. Each form is listed once, with its years under it. Under Filed on time, each form has a graph of how many days before or after the deadline it was filed. Board meetings has a switch between Dates, which opens first, and Heat map. Both show the four quarters of each calendar year, who came, how many days apart the two meetings were, and the earliest date that would have been far enough apart. Filings that don't apply, aren't due or couldn't be checked say so. A missing annual return counts as overdue and leaves Governance unscored. It is in the sidebar, Switch KPI, Metrics, Assessment history and Ask me
 - **Tests**: `npm test` checks the Compliance rules and what the screens say
 - **Colour on Metrics**: the KPI card and every measure card have the same faint purple tint as the KPI pages, with purple icons. Chart colours are unchanged
 - **Tour of every page**: 18 stops across Ask me, both KPI pages, Metrics, Assessment history, Company and Report. Each stop says what the page does and what to pay attention to. A progress bar jumps between pages
-- **Tour card with Dot built in**: Dot sits half in and half out of the card, and the card's edge wraps around it
-- **Welcome overlay** on the first visit to Ask me: the page goes grey, and Dot asks whether to show the person around or not now
+- **Tour card with Flowmate built in**: Flowmate sits half in and half out of the card, and the card's edge wraps around it
+- **Welcome overlay** on the first visit to Ask me: the page goes grey, and Flowmate asks whether to show the person around or not now
 - **A note on the first register screen** saying what to have ready before starting
 
 ## 2. Ask me (the chat)
@@ -95,8 +95,8 @@
 
 ## 9. Motion
 
-- **First assessment:** fine particles arrive from eight directions and build a globe, then stop. The globe turns with a faint band of light, unrolls, and the same particles become a bar graph, then Dot. Each stage takes about six seconds. A violet and rose shadow keeps moving behind the card, over a very faint layer of characters
-- **Dot** blinks, looks around and waves. The pixel ring turns only when Dot is full size and centred. On the first visit Dot floats from the greeting to the middle of the screen
+- **First assessment:** fine particles arrive from eight directions and build a globe, then stop. The globe turns with a faint band of light, unrolls, and the same particles become a bar graph, then Flowmate. Each stage takes about six seconds. A violet and rose shadow keeps moving behind the card, over a very faint layer of characters
+- **Flowmate** blinks, looks around and waves. The pixel ring turns only when Flowmate is full size and centred. On the first visit Flowmate floats from the greeting to the middle of the screen
 - **Tour card** moves to each thing it describes, with Skip, Back and Next, the arrow keys, or Escape
 - With reduced motion turned on, stages swap without moving
 
@@ -112,9 +112,9 @@
 
 - **Dark theme for all components.** Colours come from tokens, so nothing else changes: put `class="dark"` on the page
 - **Light and Dark buttons** in the library switch every preview. Each colour lists its light and dark value
-- **New section, "Dot and Ask me":** Dot, Dot's welcome, summary card (up, down, filing due, loading), theme switch and floating switch
+- **New section, "Flowmate and Ask me":** Flowmate, Flowmate's welcome, summary card (up, down, filing due, loading), theme switch and floating switch
 - New logo in both themes, at the app's sizes
-- **First assessment and login animations** play in the library as they do in the app, from one script other pages can use, `datags-motion.js`. The analysis animation is also there on its own, under Dot and Ask me, with a control for each stage
+- **First assessment and login animations** play in the library as they do in the app, from one script other pages can use, `datags-motion.js`. The analysis animation is also there on its own, under Flowmate and Ask me, with a control for each stage
 
 ## 12. Released earlier, on 18 December
 
